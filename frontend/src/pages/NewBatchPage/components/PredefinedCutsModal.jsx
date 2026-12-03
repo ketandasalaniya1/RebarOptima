@@ -30,9 +30,11 @@ export default function PredefinedCutsModal({
   isOpen,
   onClose,
   onApplyToOptimizer,
+  onApplyParts,
   projectId,
   initialTab = 'library'
 }) {
+  const applyHandler = onApplyToOptimizer || onApplyParts;
   const [activeTab, setActiveTab] = useState(initialTab); // 'library' | 'upload'
   const [records, setRecords] = useState([]);
   const [groups, setGroups] = useState([]);
@@ -203,10 +205,11 @@ export default function PredefinedCutsModal({
 
   // ─── Selection Handlers ───
   const toggleSelect = (id) => {
+    const sId = String(id);
     setSelectedIds((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (next.has(sId)) next.delete(sId);
+      else next.add(sId);
       return next;
     });
   };
@@ -215,25 +218,25 @@ export default function PredefinedCutsModal({
     if (selectedIds.size === filteredRecords.length && filteredRecords.length > 0) {
       setSelectedIds(new Set());
     } else {
-      setSelectedIds(new Set(filteredRecords.map((r) => r.id || r._id)));
+      setSelectedIds(new Set(filteredRecords.map((r) => String(r.id || r._id))));
     }
   };
 
   // ─── Apply to Optimizer ───
   const handleApplySelected = () => {
-    const toApply = records.filter((r) => selectedIds.has(r.id || r._id));
+    const toApply = records.filter((r) => selectedIds.has(String(r.id || r._id)));
     if (toApply.length === 0) return;
 
-    if (onApplyToOptimizer) {
-      onApplyToOptimizer(toApply);
+    if (applyHandler) {
+      applyHandler(toApply);
     }
     onClose();
   };
 
   const handleApplyAllFiltered = () => {
     if (filteredRecords.length === 0) return;
-    if (onApplyToOptimizer) {
-      onApplyToOptimizer(filteredRecords);
+    if (applyHandler) {
+      applyHandler(filteredRecords);
     }
     onClose();
   };
@@ -429,8 +432,8 @@ export default function PredefinedCutsModal({
       const importedItems = res.data || [];
 
       // If user opted to also load into the optimizer right now
-      if (autoApplyToOptimizer && onApplyToOptimizer && importedItems.length > 0) {
-        onApplyToOptimizer(importedItems);
+      if (autoApplyToOptimizer && applyHandler && importedItems.length > 0) {
+        applyHandler(importedItems);
       }
 
       setCsvRawText('');
@@ -837,7 +840,7 @@ export default function PredefinedCutsModal({
                   </thead>
                   <tbody>
                     {filteredRecords.map((r, idx) => {
-                      const id = r.id || r._id;
+                      const id = String(r.id || r._id);
                       const isSelected = selectedIds.has(id);
                       const isEditing = editingId === id;
 

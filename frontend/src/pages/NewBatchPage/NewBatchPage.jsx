@@ -362,14 +362,11 @@ export default function NewBatchPage({ onOptimize, editParams, clearEditParams }
     }))
 
     parts.setRows((prev) => {
-      if (
-        prev.length === 1 &&
-        (!prev[0].length || prev[0].length === '') &&
-        (!prev[0].quantity || prev[0].quantity === '')
-      ) {
+      const hasRealData = prev.some((r) => Number(r.length) > 0 || Number(r.quantity) > 0)
+      if (!hasRealData) {
         return newRows
       }
-      return [...prev, ...newRows]
+      return [...prev.filter((r) => Number(r.length) > 0 || Number(r.quantity) > 0), ...newRows]
     })
   }
 
@@ -1119,6 +1116,8 @@ export default function NewBatchPage({ onOptimize, editParams, clearEditParams }
         onClose={() => setShowPredefinedModal(false)}
         activeTab={predefinedModalTab}
         setActiveTab={setPredefinedModalTab}
+        projectId={projectId}
+        onApplyToOptimizer={handleApplyPredefinedParts}
         onApplyParts={handleApplyPredefinedParts}
       />
 

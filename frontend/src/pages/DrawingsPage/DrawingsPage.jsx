@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 import { setView } from '../../store/slices/routingSlice';
 import { useActiveProject } from '../../hooks/useActiveProject';
 import { drawingsApi } from '../../utils/drawingsApi';
-import RoleGate from '../../components/RoleGate';
+import RoleGate from '../../components/RoleGate/RoleGate';
 import AppModal from '../../components/ui/AppModal';
 import SimpleDrawingViewer from './components/SimpleDrawingViewer';
 import DrawingViewerScreen from './screens/DrawingViewerScreen';

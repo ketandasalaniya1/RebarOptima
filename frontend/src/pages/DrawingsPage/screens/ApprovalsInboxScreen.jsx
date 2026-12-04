@@ -3,7 +3,7 @@ import './ApprovalsInboxScreen.css';
 import StatusPill from '../../../components/Drawings/StatusPill';
 import ReviewApprovalModal from '../components/ReviewApprovalModal';
 import { useGetDrawingsQuery } from '../../../store/api/drawingsApi';
-import RoleGate from '../../../components/RoleGate';
+import RoleGate from '../../../components/RoleGate/RoleGate';
 import { ShieldCheck, Eye, CheckCircle, Search, Inbox } from 'lucide-react';
 
 export default function ApprovalsInboxScreen({

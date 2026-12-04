@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './PlanPassScreen.css';
 import StatusPill from '../../../components/Drawings/StatusPill';
-import RoleGate from '../../../components/RoleGate';
+import RoleGate from '../../../components/RoleGate/RoleGate';
 import AppModal from '../../../components/ui/AppModal';
 import { useGetDrawingsQuery } from '../../../store/api/drawingsApi';
 import {

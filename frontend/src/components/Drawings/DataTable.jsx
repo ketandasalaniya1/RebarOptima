@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './DataTable.css';
 import StatusPill from './StatusPill';
-import RoleGate from '../RoleGate';
+import RoleGate from '../RoleGate/RoleGate';
 import { MoreVertical, Upload, History, Send, Download, Trash2, FileSpreadsheet, CheckCircle2 } from 'lucide-react';
 
 export default function DataTable({

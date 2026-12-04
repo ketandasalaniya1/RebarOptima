@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './TransmittalsScreen.css';
-import RoleGate from '../../../components/RoleGate';
+import RoleGate from '../../../components/RoleGate/RoleGate';
 import { useGetDrawingsQuery } from '../../../store/api/drawingsApi';
 import {
   Send,

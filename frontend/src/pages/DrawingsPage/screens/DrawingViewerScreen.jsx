@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import './DrawingViewerScreen.css';
 import StatusPill from '../../../components/Drawings/StatusPill';
-import RoleGate from '../../../components/RoleGate';
+import RoleGate from '../../../components/RoleGate/RoleGate';
 import DxfViewerComponent from '../components/DxfViewerComponent';
 import PDFViewer from '../components/PDFViewer';
 import UploadVersionModal from '../components/UploadVersionModal';

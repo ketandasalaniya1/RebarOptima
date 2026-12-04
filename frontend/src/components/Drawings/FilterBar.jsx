@@ -1,6 +1,6 @@
 import React from 'react';
 import './FilterBar.css';
-import RoleGate from '../RoleGate';
+import RoleGate from '../RoleGate/RoleGate';
 import { Plus, Building2 } from 'lucide-react';
 
 const STANDARD_DISCIPLINES = [

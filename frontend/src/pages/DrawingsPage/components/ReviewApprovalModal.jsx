@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import './ReviewApprovalModal.css';
 import AppModal from '../../../components/ui/AppModal';
 import StatusPill from '../../../components/Drawings/StatusPill';
-import RoleGate from '../../../components/RoleGate';
+import RoleGate from '../../../components/RoleGate/RoleGate';
 import {
   FileText,
   Eye,

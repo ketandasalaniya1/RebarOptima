@@ -1,7 +1,6 @@
-import { useState, useEffect } from 'react'
-import { batchesApi } from '../../utils/api'
+import { useState, useEffect, useRef } from 'react'
+import { batchesApi, inventoryApi } from '../../utils/api'
 import { useActiveProject } from '../../hooks/useActiveProject'
-import html2pdf from 'html2pdf.js'
 import {
   Calendar,
   Layers,
@@ -9,6 +8,8 @@ import {
   ChevronDown,
   ChevronUp,
   Printer,
+  FileDown,
+  FileSpreadsheet,
   Pencil,
   Trash2,
   Save,
@@ -22,18 +23,14 @@ import {
 } from 'lucide-react'
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner'
 import { PageHeader, EmptyState } from '../../components/ui'
+import BatchReportView from '../../components/BatchReport/BatchReportView'
+import {
+  getTextStyle,
+  buildBatchReportMetrics,
+  exportBatchReportToExcel,
+  downloadBatchReportPdf
+} from '../../utils/batchReport'
 import './BatchHistoryPage.css'
-
-const getTextStyle = (hex) => {
-  if (!hex || hex.startsWith('var')) return {};
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return lum < 135 
-    ? { color: '#ffffff' } 
-    : { color: '#111827' };
-};
 
 export default function BatchHistoryPage({ onEditBatch }) {
   const [history, setHistory] = useState([])
@@ -48,10 +45,13 @@ export default function BatchHistoryPage({ onEditBatch }) {
   const [confirmDeleteBatchId, setConfirmDeleteBatchId] = useState(null)
   const [actionLoading, setActionLoading] = useState(false)
 
-  // Print Menu states
+  // Print & Export states
   const [printMenuBatchId, setPrintMenuBatchId] = useState(null)
-  const [printOption, setPrintOption] = useState('foreman')
+  const [printOption, setPrintOption] = useState('full')
   const [activePrintBatch, setActivePrintBatch] = useState(null)
+  const [scrapRulesMap, setScrapRulesMap] = useState({})
+  const [pdfExporting, setPdfExporting] = useState(false)
+  const pdfPortalRef = useRef(null)
 
   const triggerBatchPrint = (batch, mode) => {
     setPrintOption(mode)
@@ -63,6 +63,18 @@ export default function BatchHistoryPage({ onEditBatch }) {
   }
 
   const { projectId, projectEpoch, isStale, selectedProject } = useActiveProject()
+
+  useEffect(() => {
+    inventoryApi.getScrapRules()
+      .then((rules) => {
+        const map = {}
+        ;(rules || []).forEach((r) => {
+          map[Number(r.diameter)] = Number(r.scrapLengthThreshold)
+        })
+        setScrapRulesMap(map)
+      })
+      .catch(() => {})
+  }, [projectId])
 
   useEffect(() => {
     if (!projectId) return
@@ -155,34 +167,37 @@ export default function BatchHistoryPage({ onEditBatch }) {
     }
   }
 
-  const handlePrintBatch = (e, batch) => {
-    e.stopPropagation(); // Prevent toggling accordion expand
-    const element = document.getElementById(`batch-print-content-${batch._id}`);
-    if (!element) return;
-    
-    element.classList.remove('no-screen');
-    
-    const opt = {
-      margin: [15, 10, 15, 10],
-      filename: `${batch.batchName.toLowerCase().replace(/[^a-z0-9]/g, '_')}_report.pdf`,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { 
-        scale: 2, 
-        useCORS: true, 
-        logging: false,
-        windowWidth: 794
-      },
-      pagebreak: { mode: ['css', 'legacy'], after: '.pdf-page-break' },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
+  const handleDownloadPdf = async (e, batch) => {
+    e.stopPropagation()
+    if (pdfExporting) return
+    setPrintMenuBatchId(null)
+    setPrintOption('full')
+    setActivePrintBatch(batch)
+    setPdfExporting(true)
 
-    html2pdf().set(opt).from(element).save().then(() => {
-      element.classList.add('no-screen');
-    }).catch(err => {
-      console.error('PDF Generation Error:', err);
-      element.classList.add('no-screen');
-    });
-  };
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 120))
+      if (!pdfPortalRef.current) return
+      await downloadBatchReportPdf(pdfPortalRef.current, 'rebar_optima_report.pdf')
+    } catch (err) {
+      console.error('PDF Generation Error:', err)
+      setError('Failed to generate PDF report.')
+    } finally {
+      setPdfExporting(false)
+    }
+  }
+
+  const handleDownloadExcel = (e, batch) => {
+    e.stopPropagation()
+    setPrintMenuBatchId(null)
+    exportBatchReportToExcel(
+      {
+        ...batch,
+        projectName: batch.projectName || selectedProject?.name
+      },
+      scrapRulesMap
+    )
+  }
 
   if (loading) {
     return <LoadingSpinner message="Loading batch history..." minHeight="65vh" />
@@ -342,6 +357,24 @@ export default function BatchHistoryPage({ onEditBatch }) {
                         </div>
                       )}
                     </div>
+
+                    <button
+                      className="btn-download-pdf-sm animate-hover"
+                      onClick={(e) => handleDownloadPdf(e, batch)}
+                      disabled={pdfExporting}
+                      title="Download PDF Report"
+                    >
+                      <FileDown size={13} /> Download PDF
+                    </button>
+
+                    <button
+                      className="btn-download-excel-sm animate-hover"
+                      onClick={(e) => handleDownloadExcel(e, batch)}
+                      title="Download Cut-List CSV / Excel"
+                    >
+                      <FileSpreadsheet size={13} /> Download Excel
+                    </button>
+
                     {confirmDeleteBatchId === batch._id ? (
                       <div className="batch-delete-confirm-popover" onClick={(e) => e.stopPropagation()}>
                         <div className="delete-popover-header">
@@ -377,7 +410,7 @@ export default function BatchHistoryPage({ onEditBatch }) {
                       <>
                         <button 
                           className="btn-edit-batch animate-hover"
-                          onClick={() => onEditBatch(batch)}
+                          onClick={(e) => { e.stopPropagation(); onEditBatch(batch); }}
                           title="Edit Batch optimization input parameters"
                         >
                           <Pencil size={13} style={{ marginRight: '4px' }} /> Edit Batch
@@ -583,149 +616,23 @@ export default function BatchHistoryPage({ onEditBatch }) {
         </div>
       )}
 
-      {/* ── Native Browser A4 Printable Engine ── */}
-      {activePrintBatch && (
-        <div className={`batch-print-portal print-content-root print-mode-${printOption}`}>
-          {/* Print Header */}
-          <div className="print-header">
-            <div>
-              <h2 className="print-title">RebarOptima Cutting Optimization Report</h2>
-              <div className="print-badge-row">
-                <span className="print-batch-name">{activePrintBatch.batchName}</span>
-                <span className="print-mode-indicator">
-                  {printOption === 'foreman' ? '👷 Steel Foreman Cut-Sheet' : printOption === 'summary' ? '📊 1-Page Summary' : '📄 Full A4 Report'}
-                </span>
-              </div>
-            </div>
-            <div className="print-date">
-              Generated: {new Date(activePrintBatch.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
-            </div>
-          </div>
-
-          {/* KPI Dashboard (Hidden in Foreman mode) */}
-          <div className="print-kpi-grid">
-            <div className="print-kpi-card">
-              <span className="kpi-title">Average Utilization</span>
-              <span className="kpi-data text-emerald">{activePrintBatch.summary?.avgUtilization?.toFixed(2)}%</span>
-            </div>
-            <div className="print-kpi-card">
-              <span className="kpi-title">Total Cuts / Parts</span>
-              <span className="kpi-data">{(activePrintBatch.summary?.totalPartsLength / 1000).toFixed(1)} m</span>
-            </div>
-            <div className="print-kpi-card">
-              <span className="kpi-title">Yield Stock</span>
-              <span className="kpi-data">{(activePrintBatch.summary?.totalUsedStockLength / 1000).toFixed(1)} m</span>
-            </div>
-            <div className="print-kpi-card">
-              <span className="kpi-title">Scrap Generated</span>
-              <span className="kpi-data text-rose">{activePrintBatch.summary?.totalScrapKg?.toFixed(2)} kg</span>
-            </div>
-            <div className="print-kpi-card">
-              <span className="kpi-title">Remnants Saved</span>
-              <span className="kpi-data text-cyan">{activePrintBatch.summary?.totalRemnantKg?.toFixed(2)} kg</span>
-            </div>
-          </div>
-
-          {/* Cutting Layouts for Printing */}
-          <div className="print-layouts-section">
-            <h3 className="print-section-title">Cutting Layouts & Offcut Map</h3>
-            <div className="print-layouts-list">
-              {activePrintBatch.layouts?.map((rawLayout, lIdx) => {
-                const layout = {
-                  ...rawLayout,
-                  parts: rawLayout.parts && rawLayout.parts.length > 0
-                    ? rawLayout.parts
-                    : (rawLayout.stockLength > rawLayout.waste
-                      ? [{ length: rawLayout.stockLength - rawLayout.waste, color: '#71797E', label: 'Utilized' }]
-                      : [])
-                };
-                const cutsCount = layout.cutsCount ?? (layout.parts?.length > 0 ? (layout.waste > 0.1 ? layout.parts.length : layout.parts.length - 1) : 0);
-                const utilization = layout.utilization ?? (layout.parts?.length > 0 ? (layout.parts.reduce((s, p) => s + p.length, 0) / layout.stockLength) * 100 : 0);
-                return (
-                  <div key={lIdx} className="card layout-card-new print-layout-card" style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
-                    <div className="layout-grid-new">
-                      {/* Left Panel */}
-                      <div className="layout-left-panel">
-                        <div className="layout-avatar-id">{lIdx + 1}</div>
-                        <div className="layout-info-stack">
-                          <div className="layout-rep-info">
-                            <span className="layout-rep-val">{layout.repetition}x</span>
-                            <span className="layout-rep-label">Repetition</span>
-                          </div>
-                          <div className="layout-details-grid">
-                            <div className="detail-item">
-                              <span className="detail-lbl">Dia</span>
-                              <span className="detail-val">{layout.diameter || '12'} mm</span>
-                            </div>
-                            <div className="detail-item">
-                              <span className="detail-lbl">Stock</span>
-                              <span className="detail-val">{layout.stockLength.toLocaleString()} mm</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Middle Panel Ruler */}
-                      <div className="layout-middle-panel">
-                        <div className="visual-bar-wrapper">
-                          <div className="visual-bar-ruler">
-                            {layout.parts?.map((p, idx) => {
-                              const percent = (p.length / layout.stockLength) * 100;
-                              return (
-                                <div
-                                  key={idx}
-                                  className="bar-segment"
-                                  style={{
-                                    width: `${percent}%`,
-                                    backgroundColor: p.color,
-                                    ...getTextStyle(p.color)
-                                  }}
-                                >
-                                  {percent >= 5.5 ? p.length.toLocaleString() : ''}
-                                </div>
-                              );
-                            })}
-                            {/* Waste / Remnant Segment */}
-                            {(() => {
-                              const partsLen = layout.parts?.reduce((sum, p) => sum + p.length, 0) || 0;
-                              const remnantLen = layout.stockLength - partsLen;
-                              const wastePercent = (remnantLen / layout.stockLength) * 100;
-                              if (wastePercent > 0.1) {
-                                return (
-                                  <div className="bar-segment remnant-segment" style={{ width: `${wastePercent}%` }}>
-                                    {wastePercent >= 12 ? `Remnant: ${remnantLen} mm` : remnantLen}
-                                  </div>
-                                );
-                              }
-                              return null;
-                            })()}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Right Panel */}
-                      <div className="layout-right-panel">
-                        <div className="right-stat-box">
-                          <span className="right-stat-lbl">Cuts</span>
-                          <span className="right-stat-val">{cutsCount}</span>
-                        </div>
-                        <div className="right-stat-box">
-                          <span className="right-stat-lbl">Waste</span>
-                          <span className="right-stat-val">{layout.waste.toLocaleString()} mm</span>
-                        </div>
-                        <div className="right-stat-box">
-                          <span className="right-stat-lbl">Yield</span>
-                          <span className="right-stat-val text-green">{utilization.toFixed(1)}%</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* ── Unified A4 Print & PDF Export Engine (Matches Optimization Results) ── */}
+      <div
+        ref={pdfPortalRef}
+        className={`batch-print-portal results-page ${pdfExporting ? 'is-pdf-exporting' : ''}`}
+      >
+        {activePrintBatch && (
+          <BatchReportView
+            printOption={printOption}
+            data={{
+              ...activePrintBatch,
+              projectName: activePrintBatch.projectName || selectedProject?.name
+            }}
+            metrics={buildBatchReportMetrics(activePrintBatch, scrapRulesMap)}
+            scrapRulesMap={scrapRulesMap}
+          />
+        )}
+      </div>
     </div>
   )
 }

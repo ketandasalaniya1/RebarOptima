@@ -25,7 +25,7 @@ import { createDeveloperConsoleRouter } from './developer-console/developer.rout
 import { createNotificationRouter } from './notifications/notification.routes';
 import { createChatRouter } from './chat/chat.routes';
 import { ChatSocketGateway } from './chat/chat.socket';
-import { resolveUserAndCompany, assertProjectAccess } from './projects/project-access';
+import { resolveUserAndCompany, assertProjectAccess, extractProjectId } from './projects/project-access';
 
 try {
   dns.setServers(['8.8.8.8', '8.8.4.4', '1.1.1.1']);
@@ -1234,6 +1234,23 @@ function getSingleBarWeight(diameter: number, lengthMm = 12000): number {
 }
 
 const STD_DIAMETERS = [8, 10, 12, 16, 20, 25, 32];
+
+let stockItemIndexesChecked = false;
+async function ensureStockItemIndexes(db: Db) {
+  if (stockItemIndexesChecked || isInMemoryActive) return;
+  try {
+    const coll = db.collection('stockitems');
+    const indexes = await coll.indexes();
+    for (const idx of indexes) {
+      if (idx.unique && idx.key && !idx.key.projectId && idx.name && idx.name !== '_id_') {
+        await coll.dropIndex(idx.name);
+      }
+    }
+    stockItemIndexesChecked = true;
+  } catch {
+    // Collection may not exist yet on first insert; safe to retry once created
+  }
+}
 
 async function ensureScrapRules(db: Db, rawCompanyId: ObjectId | string) {
   if (!rawCompanyId) return [];
@@ -2804,19 +2821,59 @@ app.get('/api/inventory', authMiddleware, requirePermission('inventory', 'view')
 app.post('/api/inventory/inward', authMiddleware, requirePermission('inventory', 'inward'), async (req: any, res) => {
   try {
     const db = await connectDB();
-    const userDoc = await db.collection('users').findOne({ _id: new ObjectId(req.user.sub) });
-    const companyId = userDoc ? new ObjectId(userDoc.companyId) : null;
-    const { diameter, length = 12000, quantity: rawQty = 0, weightInKgs: rawWeight = 0, costPerKg, typeOfBar = '', brandName = '', vendorName = '', projectId } = req.body;
-    let quantity = Number(rawQty), weightInKgs = Number(rawWeight);
+    const ctx = await resolveUserAndCompany(req, db);
+    const projectId = req.body?.projectId || req.query?.projectId || extractProjectId(req);
+    if (!projectId) {
+      return res.status(400).json({ message: 'Project context is required (X-Project-Id or projectId)', code: 'PROJECT_REQUIRED' });
+    }
+    await assertProjectAccess(db, ctx, String(projectId), { requireActive: true });
+    await ensureStockItemIndexes(db);
+
+    const companyId = toObjectId(ctx.companyId) || ctx.companyId;
+    const projectObjId = toObjectId(projectId) || projectId;
+    const { diameter, length = 12000, quantity: rawQty = 0, weightInKgs: rawWeight = 0, costPerKg, typeOfBar = '', brandName = '', vendorName = '' } = req.body;
+    let quantity = Number(rawQty) || 0, weightInKgs = Number(rawWeight) || 0;
     const singleWeight = getSingleBarWeight(Number(diameter), Number(length));
     if (weightInKgs > 0 && quantity === 0) quantity = Math.round(weightInKgs / singleWeight);
     else if (quantity > 0 && weightInKgs === 0) weightInKgs = quantity * singleWeight;
-    const filter: any = { companyId, diameter: Number(diameter), length: Number(length), costPerKg: Number(costPerKg), typeOfBar, brandName, vendorName, isRemnant: false };
-    if (projectId) {
-      filter.projectId = toObjectId(projectId) || projectId;
+
+    if (quantity <= 0) {
+      return res.status(400).json({ message: 'Entered weight or quantity must equal at least 1 bar.' });
     }
-    const result = await db.collection('stockitems').findOneAndUpdate(filter, { $inc: { quantity, weightInKgs }, $setOnInsert: { createdAt: new Date() } }, { upsert: true, returnDocument: 'after' });
-    await db.collection('inventorytransactions').insertOne({ companyId, projectId: projectId ? (toObjectId(projectId) || projectId) : undefined, type: 'INWARD', diameter: Number(diameter), length: Number(length), quantity, weightInKgs, costPerKg: Number(costPerKg) || 0, brandName, vendorName, typeOfBar: typeOfBar || 'TMT500', referenceName: 'Manual Inward Entry', createdAt: new Date() });
+
+    const normalizedCostPerKg = Number(costPerKg) || 0;
+    const filter: any = {
+      companyId,
+      projectId: projectObjId,
+      diameter: Number(diameter),
+      length: Number(length),
+      costPerKg: normalizedCostPerKg,
+      typeOfBar,
+      brandName,
+      vendorName,
+      isRemnant: false,
+    };
+    const result = await db.collection('stockitems').findOneAndUpdate(
+      filter,
+      { $inc: { quantity, weightInKgs }, $setOnInsert: { createdAt: new Date() } },
+      { upsert: true, returnDocument: 'after' }
+    );
+    const stockId = result?._id?.toString() || result?.value?._id?.toString() || '';
+    await db.collection('inventorytransactions').insertOne({
+      companyId,
+      projectId: projectObjId,
+      type: 'INWARD',
+      diameter: Number(diameter),
+      length: Number(length),
+      quantity,
+      weightInKgs,
+      costPerKg: normalizedCostPerKg,
+      brandName,
+      vendorName,
+      typeOfBar: typeOfBar || 'TMT500',
+      referenceName: 'Manual Inward Entry',
+      createdAt: new Date()
+    });
 
     await logAudit(db, {
       actorId: req.user.sub,
@@ -2825,13 +2882,16 @@ app.post('/api/inventory/inward', authMiddleware, requirePermission('inventory',
       module: 'inventory',
       action: 'INVENTORY_INWARD',
       resource: 'stockitems',
-      resourceId: result?._id?.toString() || '',
+      resourceId: stockId,
       description: `Added inward stock of ${diameter}mm rebar (${quantity} pcs, ${weightInKgs.toFixed(1)} kg) - ${brandName || 'Standard'}${typeOfBar ? ` (${typeOfBar})` : ''}`,
-      newValue: { diameter: Number(diameter), length: Number(length), quantity, weightInKgs, costPerKg: Number(costPerKg) || 0, brandName, vendorName, typeOfBar }
+      newValue: { projectId: String(projectId), diameter: Number(diameter), length: Number(length), quantity, weightInKgs, costPerKg: normalizedCostPerKg, brandName, vendorName, typeOfBar }
     });
 
-    res.json(result);
-  } catch (e: any) { console.error(e); res.status(500).json({ message: e.message }); }
+    res.json(result?.value || result);
+  } catch (e: any) {
+    console.error(e);
+    res.status(e.status || 500).json({ message: e.message, code: e.code });
+  }
 });
 
 app.get('/api/inventory/scrap-rules', authMiddleware, requirePermission('settings', 'view'), async (req: any, res) => {
@@ -3122,12 +3182,21 @@ app.post('/api/batches/optimize', authMiddleware, requirePermission('optimizer',
 app.post('/api/batches', authMiddleware, requirePermission('optimizer', 'create'), async (req: any, res) => {
   try {
     const db = await connectDB();
-    const userDoc = await db.collection('users').findOne({ _id: new ObjectId(req.user.sub) });
-    const companyId = userDoc ? new ObjectId(userDoc.companyId) : null;
-    const { batchName, inputStock, requiredParts, layouts, summary, projectId } = req.body;
+    const ctx = await resolveUserAndCompany(req, db);
+    const projectId = req.body?.projectId || req.query?.projectId || extractProjectId(req);
+    if (!projectId) {
+      return res.status(400).json({ message: 'Project context is required (X-Project-Id or projectId)', code: 'PROJECT_REQUIRED' });
+    }
+    await assertProjectAccess(db, ctx, String(projectId), { requireActive: true });
+    await ensureStockItemIndexes(db);
+
+    const companyId = toObjectId(ctx.companyId) || ctx.companyId;
+    const projectObjId = toObjectId(projectId) || projectId;
+    const { batchName, inputStock, requiredParts, layouts, summary } = req.body;
     const scrapRules = await ensureScrapRules(db, companyId as any);
     const rulesMap = new Map(scrapRules.map((r: any) => [r.diameter, r.scrapLengthThreshold]));
     let totalScrapKg = 0, totalRemnantKg = 0;
+    const stockItemCache = new Map<string, any>();
 
     for (const layout of (layouts || [])) {
       const diameter = Number(layout.diameter);
@@ -3138,30 +3207,36 @@ app.post('/api/batches', authMiddleware, requirePermission('optimizer', 'create'
       const waste = Number(layout.waste);
 
       if (!layout.isVirtual && layout.dbId) {
-        const original = await db.collection('stockitems').findOne({ _id: new ObjectId(layout.dbId) }) as any;
+        const dbIdStr = String(layout.dbId);
+        let original = stockItemCache.get(dbIdStr);
+        if (original === undefined) {
+          original = await db.collection('stockitems').findOne({ _id: new ObjectId(dbIdStr) }) as any;
+          if (original) stockItemCache.set(dbIdStr, original);
+        }
         if (original) {
           const newQty = Math.max(0, original.quantity - repetition);
           const newWeight = Math.max(0, original.weightInKgs - layoutWeight);
+          original.quantity = newQty;
+          original.weightInKgs = newWeight;
           if (newQty === 0) await db.collection('stockitems').deleteOne({ _id: original._id });
           else await db.collection('stockitems').updateOne({ _id: original._id }, { $set: { quantity: newQty, weightInKgs: newWeight } });
-          await db.collection('inventorytransactions').insertOne({ companyId, projectId: projectId ? (toObjectId(projectId) || projectId) : undefined, type: 'OUTWARD', diameter, length: stockLength, quantity: repetition, weightInKgs: layoutWeight, brandName: original.brandName || '', vendorName: original.vendorName || '', typeOfBar: original.typeOfBar || '', referenceName: batchName || 'Cutting Batch', createdAt: new Date() });
+          await db.collection('inventorytransactions').insertOne({ companyId, projectId: projectObjId, type: 'OUTWARD', diameter, length: stockLength, quantity: repetition, weightInKgs: layoutWeight, brandName: original.brandName || '', vendorName: original.vendorName || '', typeOfBar: original.typeOfBar || '', referenceName: batchName || 'Cutting Batch', createdAt: new Date() });
 
           if (waste > 0) {
             const threshold = rulesMap.get(diameter) ?? 1000;
             const wasteWeight = getSingleBarWeight(diameter, waste) * repetition;
             if (waste < threshold) {
               totalScrapKg += wasteWeight;
-              await db.collection('inventorytransactions').insertOne({ companyId, projectId: projectId ? (toObjectId(projectId) || projectId) : undefined, type: 'SCRAP', diameter, length: waste, quantity: repetition, weightInKgs: wasteWeight, brandName: original.brandName || '', vendorName: original.vendorName || '', typeOfBar: original.typeOfBar || '', referenceName: batchName || 'Cutting Batch', createdAt: new Date() });
+              await db.collection('inventorytransactions').insertOne({ companyId, projectId: projectObjId, type: 'SCRAP', diameter, length: waste, quantity: repetition, weightInKgs: wasteWeight, brandName: original.brandName || '', vendorName: original.vendorName || '', typeOfBar: original.typeOfBar || '', referenceName: batchName || 'Cutting Batch', createdAt: new Date() });
             } else {
               totalRemnantKg += wasteWeight;
-              const remnantFilter: any = { companyId, diameter, length: waste, isRemnant: true, costPerKg: original.costPerKg, typeOfBar: original.typeOfBar || '', brandName: original.brandName || '', vendorName: original.vendorName || '' };
-              if (projectId) remnantFilter.projectId = toObjectId(projectId) || projectId;
+              const remnantFilter: any = { companyId, projectId: projectObjId, diameter, length: waste, isRemnant: true, costPerKg: original.costPerKg, typeOfBar: original.typeOfBar || '', brandName: original.brandName || '', vendorName: original.vendorName || '' };
               await db.collection('stockitems').findOneAndUpdate(
                 remnantFilter,
                 { $inc: { quantity: repetition, weightInKgs: wasteWeight }, $setOnInsert: { createdAt: new Date() } },
                 { upsert: true }
               );
-              await db.collection('inventorytransactions').insertOne({ companyId, projectId: projectId ? (toObjectId(projectId) || projectId) : undefined, type: 'REMNANT', diameter, length: waste, quantity: repetition, weightInKgs: wasteWeight, brandName: original.brandName || '', vendorName: original.vendorName || '', typeOfBar: original.typeOfBar || '', referenceName: batchName || 'Cutting Batch', createdAt: new Date() });
+              await db.collection('inventorytransactions').insertOne({ companyId, projectId: projectObjId, type: 'REMNANT', diameter, length: waste, quantity: repetition, weightInKgs: wasteWeight, brandName: original.brandName || '', vendorName: original.vendorName || '', typeOfBar: original.typeOfBar || '', referenceName: batchName || 'Cutting Batch', createdAt: new Date() });
             }
           }
         }
@@ -3171,7 +3246,7 @@ app.post('/api/batches', authMiddleware, requirePermission('optimizer', 'create'
           const wasteWeight = getSingleBarWeight(diameter, waste) * repetition;
           if (waste < threshold) {
             totalScrapKg += wasteWeight;
-            await db.collection('inventorytransactions').insertOne({ companyId, projectId: projectId ? (toObjectId(projectId) || projectId) : undefined, type: 'SCRAP', diameter, length: waste, quantity: repetition, weightInKgs: wasteWeight, referenceName: batchName || 'Cutting Batch', createdAt: new Date() });
+            await db.collection('inventorytransactions').insertOne({ companyId, projectId: projectObjId, type: 'SCRAP', diameter, length: waste, quantity: repetition, weightInKgs: wasteWeight, referenceName: batchName || 'Cutting Batch', createdAt: new Date() });
           } else {
             totalRemnantKg += wasteWeight;
           }
@@ -3181,6 +3256,7 @@ app.post('/api/batches', authMiddleware, requirePermission('optimizer', 'create'
 
     const batchDoc: any = {
       companyId,
+      projectId: projectObjId,
       batchName,
       inputStock,
       requiredParts,
@@ -3188,7 +3264,6 @@ app.post('/api/batches', authMiddleware, requirePermission('optimizer', 'create'
       summary: { ...summary, totalScrapKg, totalRemnantKg },
       createdAt: new Date(),
     };
-    if (projectId) batchDoc.projectId = toObjectId(projectId) || projectId;
 
     const batch = await db.collection('batches').insertOne(batchDoc);
 
@@ -3201,11 +3276,14 @@ app.post('/api/batches', authMiddleware, requirePermission('optimizer', 'create'
       resource: 'batches',
       resourceId: batch.insertedId.toString(),
       description: `Executed and saved cutting batch "${batchName || 'Cutting Batch'}" (${(layouts || []).length} cutting layouts, Scrap: ${totalScrapKg.toFixed(1)} kg, Remnants: ${totalRemnantKg.toFixed(1)} kg)`,
-      newValue: { batchName, summary: { ...summary, totalScrapKg, totalRemnantKg } }
+      newValue: { projectId: String(projectId), batchName, summary: { ...summary, totalScrapKg, totalRemnantKg } }
     });
 
-    res.status(201).json({ _id: batch.insertedId, batchName, summary: { ...summary, totalScrapKg, totalRemnantKg } });
-  } catch (e: any) { console.error(e); res.status(500).json({ message: e.message }); }
+    res.status(201).json({ _id: batch.insertedId, batchName, projectId: String(projectId), summary: { ...summary, totalScrapKg, totalRemnantKg } });
+  } catch (e: any) {
+    console.error(e);
+    res.status(e.status || 500).json({ message: e.message, code: e.code });
+  }
 });
 
 app.get('/api/batches', authMiddleware, requirePermission('history', 'view'), async (req: any, res) => {

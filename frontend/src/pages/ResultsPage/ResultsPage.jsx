@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import './ResultsPage.css'
 import html2pdf from 'html2pdf.js'
 import { batchesApi, inventoryApi } from '../../utils/api'
+import { useActiveProject } from '../../hooks/useActiveProject'
 import {
   ArrowLeft,
   Printer,
@@ -164,6 +165,7 @@ const getTextStyle = (hex) => {
 };
 
 export default function ResultsPage({ data, onBack, onSaveSuccess }) {
+  const { projectId } = useActiveProject();
   const [saveLoading, setSaveLoading] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [saveStep, setSaveStep] = useState(1);
@@ -228,7 +230,11 @@ export default function ResultsPage({ data, onBack, onSaveSuccess }) {
     const step3Timer = setTimeout(() => setSaveStep(3), 800);
 
     try {
+      if (!projectId) {
+        throw new Error('Please select an active project before committing this batch.');
+      }
       await batchesApi.commitBatch({
+        projectId,
         batchName: nameToSave,
         inputStock: data?.inputStock || [],
         requiredParts: data?.requiredParts || [],
@@ -238,7 +244,9 @@ export default function ResultsPage({ data, onBack, onSaveSuccess }) {
           stockLength: l.stockLength,
           isVirtual: !!l.isVirtual,
           dbId: l.dbId,
+          cutsCount: l.cutsCount,
           waste: l.waste,
+          utilization: l.utilization,
           isRemnant: !!l.isRemnant,
           parts: l.parts
         })),
@@ -469,14 +477,14 @@ export default function ResultsPage({ data, onBack, onSaveSuccess }) {
     const element = document.querySelector('.results-page');
     element.classList.add('print-mode');
     const opt = {
-      margin: [14, 12, 16, 12],
+      margin: [7, 6, 8, 6],
       filename: 'rebar_optima_report.pdf',
       image: { type: 'jpeg', quality: 0.99 },
       html2canvas: {
         scale: 3,
         useCORS: true,
         logging: false,
-        windowWidth: 794,
+        windowWidth: 1000,
         allowTaint: true
       },
       pagebreak: { mode: ['css', 'legacy'], after: '.pdf-page-break' },
@@ -951,8 +959,8 @@ export default function ResultsPage({ data, onBack, onSaveSuccess }) {
                         const getRemnantText = (rLen, wPercent, isRem) => {
                           const label = isRem ? 'Remnant' : 'Scrap';
                           if (wPercent >= 22) return `${label}: ${rLen.toLocaleString()} mm`;
-                          if (wPercent >= 12) return `${label}: ${rLen.toLocaleString()} mm`;
-                          if (wPercent >= 6) return rLen.toLocaleString();
+                          if (wPercent >= 10) return `${rLen.toLocaleString()} mm`;
+                          if (wPercent >= 5.5) return rLen.toLocaleString();
                           return '';
                         };
                         return (

@@ -57,7 +57,14 @@ export async function apiRequest(endpoint, options = {}) {
     config.body = JSON.stringify(options.body);
   }
   
-  let response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+  } catch {
+    throw new Error(
+      `Unable to reach the server (${API_BASE_URL}). Please ensure the backend server is running.`
+    );
+  }
   let data = await response.json().catch(() => null);
   
   if (response.status === 401 && !endpoint.startsWith('/auth/')) {

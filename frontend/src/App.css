@@ -96,14 +96,22 @@
     --accent-hover: #591cc2 !important;
   }
 
-  /* ── Reset body/html ── */
-  html, body {
+  /* ── Reset body/html/root ── */
+  html, body, #root {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
     background: #ffffff !important;
     color: #111827 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     margin: 0 !important;
     padding: 0 !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
   }
 
   /* ── Hide everything except main content ── */
@@ -111,11 +119,17 @@
     display: none !important;
   }
 
-  /* ── Remove sidebar ── */
+  /* ── Remove fixed 100vh flex containers & clipping ── */
+  .app-layout,
   .app-workspace {
     display: block !important;
     width: 100% !important;
-    min-height: unset !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
   }
 
   /* ── SideNavbar: hide completely ── */
@@ -125,15 +139,31 @@
     display: none !important;
   }
 
-  /* ── Main viewport: full width, no padding ── */
+  /* ── Hide any print scrollbars globally ── */
+  * {
+    scrollbar-width: none !important;
+  }
+  *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  /* ── Main viewport: full width, auto height, no scrollbar ── */
   .main-viewport {
     flex: none !important;
+    display: block !important;
     width: 100% !important;
     max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
     padding: 0 !important;
     margin: 0 !important;
     background: #ffffff !important;
     overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
     box-sizing: border-box !important;
   }
 }

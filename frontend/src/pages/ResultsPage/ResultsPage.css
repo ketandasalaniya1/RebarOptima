@@ -7,17 +7,17 @@
 .results-page {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
   width: 100%;
-  max-width: 1680px;
+  max-width: none;
   margin: 0 auto;
-  padding: 12px 16px 40px;
+  padding: 12px 20px 36px;
 }
 
 .print-content-root {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
   width: 100%;
 }
 
@@ -294,19 +294,19 @@
 /* ── Tables section ─────────────────────────────────────────────── */
 .tables-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 16px;
 }
 .tables-left-col {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 .table-card {
-  padding: 24px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   overflow-x: auto;
 }
 .table-card-heading {
@@ -391,8 +391,8 @@
 }
 .layout-card-new {
   border-radius: 10px;
-  margin-bottom: 16px;
-  padding: 18px 22px;
+  margin-bottom: 10px;
+  padding: 14px 18px;
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   box-shadow: var(--card-shadow);
@@ -404,8 +404,8 @@
 }
 .layout-grid-new {
   display: grid;
-  grid-template-columns: 330px 1fr 220px;
-  gap: 20px;
+  grid-template-columns: 245px 1fr 185px;
+  gap: 16px;
   align-items: center;
 }
 
@@ -1409,9 +1409,11 @@
     background: #ffffff !important;
     border: 1px solid #d1d5db !important;
     border-radius: 6px !important;
-    overflow: hidden !important;
+    overflow: visible !important;
     break-before: page !important;
     page-break-before: always !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
   }
   .wt-card-header {
     background: #f3f0fb !important;
@@ -1838,7 +1840,7 @@
 
 @page {
   size: A4 portrait;
-  margin: 10mm 8mm 12mm 8mm;
+  margin: 7mm 6mm 8mm 6mm;
 }
 
 @media print {
@@ -1853,10 +1855,17 @@
   }
 
   html, body {
+    display: block !important;
     width: 100% !important;
     max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
     margin: 0 !important;
     padding: 0 !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
     background: #ffffff !important;
     color: #0f172a !important;
     font-size: 12pt !important;
@@ -1879,30 +1888,34 @@
 
   /* Page Wrapper */
   .results-page {
+    display: block !important;
     width: 100% !important;
     max-width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
     margin: 0 auto !important;
     padding: 0 !important;
     background: #ffffff !important;
   }
 
   .print-content-root {
+    display: block !important;
     width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
     margin: 0 auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 16px !important;
   }
 
-  /* 2. Prevent Awkward Page Breaks */
+  /* 2. Prevent Awkward Page Breaks (never lock multi-page tables/containers) */
   .card,
   .layout-card-new,
   .table-card,
   .financial-summary-card,
-  .wt-card,
   .summary-icon-card,
   .bottom-card,
-  table,
+  .wt-card-header,
+  .wt-summary-strip,
+  .wt-grand-banner,
   tr {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
@@ -1912,103 +1925,189 @@
     color: #0f172a !important;
   }
 
+  .wt-card,
+  .wt-table,
+  table {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+    overflow: visible !important;
+  }
+
+  .wt-table thead {
+    display: table-header-group !important;
+  }
+
   .pdf-page-break {
     page-break-after: always !important;
     break-after: page !important;
   }
 
-  /* 3. A4 Large Readable Typography & Stacked Layout */
+  /* 3. A4 Wide, High-Density Executive Layout */
+  .print-report-header {
+    padding: 0 0 6px 0 !important;
+    margin-bottom: 8px !important;
+    border-bottom: 2px solid #7016d2 !important;
+  }
+
+  .print-report-header .prh-logo {
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 12px !important;
+  }
+
+  .print-report-header .prh-title {
+    font-size: 15px !important;
+  }
+
+  .print-report-header .prh-subtitle {
+    font-size: 8px !important;
+  }
+
+  .print-report-header .prh-meta-row {
+    font-size: 8.5px !important;
+    line-height: 1.35 !important;
+  }
+
   .results-title-section {
     display: flex !important;
     align-items: center !important;
-    gap: 12px !important;
-    margin-bottom: 4px !important;
+    gap: 10px !important;
+    margin-bottom: 6px !important;
   }
 
   .results-title {
-    font-size: 22pt !important;
+    font-size: 15pt !important;
     font-weight: 900 !important;
     color: #0f172a !important;
   }
 
   .badge-optimal {
-    font-size: 12pt !important;
-    padding: 4px 12px !important;
+    font-size: 9pt !important;
+    padding: 2px 9px !important;
   }
 
   .results-metadata-grid {
     display: grid !important;
     grid-template-columns: repeat(3, 1fr) !important;
     background: #f8fafc !important;
-    border: 1.5px solid #cbd5e1 !important;
-    border-radius: 8px !important;
-    padding: 12px 18px !important;
-    gap: 16px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    padding: 7px 12px !important;
+    gap: 10px !important;
+    margin-bottom: 8px !important;
   }
 
   .meta-lbl {
-    font-size: 10pt !important;
+    font-size: 7.5pt !important;
     font-weight: 700 !important;
     color: #64748b !important;
     text-transform: uppercase !important;
-    margin-bottom: 3px !important;
+    margin-bottom: 1px !important;
   }
 
   .meta-v {
-    font-size: 15pt !important;
-    font-weight: 900 !important;
+    font-size: 10.5pt !important;
+    font-weight: 800 !important;
     color: #0f172a !important;
   }
 
   .top-cards-grid {
     grid-template-columns: repeat(4, 1fr) !important;
-    gap: 10px !important;
+    gap: 8px !important;
+    margin-bottom: 8px !important;
   }
 
   .summary-icon-card {
-    padding: 14px !important;
+    padding: 8px 10px !important;
+  }
+
+  .stat-label {
+    font-size: 7.5pt !important;
   }
 
   .stat-value {
-    font-size: 16pt !important;
+    font-size: 12.5pt !important;
     color: #0f172a !important;
   }
 
-  .financial-grid {
-    gap: 12px !important;
+  .stat-sub,
+  .stat-unit {
+    font-size: 8.5pt !important;
   }
 
-  /* ── STACKED FULL-WIDTH TABLES (Big & Easy to Read) ── */
+  .card-icon {
+    width: 26px !important;
+    height: 26px !important;
+  }
+
+  .financial-summary-card {
+    padding: 8px 12px !important;
+    margin-bottom: 8px !important;
+  }
+
+  .financial-card-heading {
+    font-size: 9.5pt !important;
+    margin-bottom: 6px !important;
+    padding-bottom: 4px !important;
+  }
+
+  .financial-grid {
+    gap: 8px !important;
+  }
+
+  .financial-stat {
+    padding: 7px 10px !important;
+  }
+
+  .fin-lbl {
+    font-size: 7.5pt !important;
+  }
+
+  .fin-val {
+    font-size: 11.5pt !important;
+  }
+
+  .fin-hint {
+    font-size: 7pt !important;
+  }
+
+  /* ── WIDE 2-COLUMN TABLES FOR HIGH DATA DENSITY ── */
   .tables-grid {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 16px !important;
+    display: grid !important;
+    grid-template-columns: 1.45fr 0.85fr !important;
+    gap: 8px !important;
     width: 100% !important;
+    margin-bottom: 10px !important;
+    overflow: visible !important;
+  }
+
+  .print-mode-foreman .tables-grid {
+    display: block !important;
   }
 
   .tables-left-col {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 16px !important;
+    display: block !important;
     width: 100% !important;
+    overflow: visible !important;
   }
 
   .table-card {
     width: 100% !important;
-    padding: 16px 20px !important;
-    border: 1.5px solid #cbd5e1 !important;
-    border-radius: 8px !important;
+    padding: 9px 11px !important;
+    margin-bottom: 8px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
 
   .table-card-heading {
-    font-size: 15pt !important;
-    font-weight: 900 !important;
+    font-size: 9.5pt !important;
+    font-weight: 800 !important;
     color: #0f172a !important;
-    margin-bottom: 12px !important;
-    border-bottom: 2px solid #e2e8f0 !important;
-    padding-bottom: 8px !important;
+    margin-bottom: 6px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding-bottom: 4px !important;
   }
 
   .summary-table {
@@ -2017,51 +2116,52 @@
   }
 
   .summary-table th {
-    font-size: 11pt !important;
+    font-size: 7.5pt !important;
     font-weight: 800 !important;
-    color: #334155 !important;
+    color: #475569 !important;
     text-transform: uppercase !important;
-    padding: 10px 8px !important;
-    border-bottom: 2px solid #cbd5e1 !important;
+    padding: 4px 5px !important;
+    border-bottom: 1.5px solid #cbd5e1 !important;
   }
 
   .summary-table td {
-    font-size: 12pt !important;
+    font-size: 8.5pt !important;
     font-weight: 600 !important;
     color: #0f172a !important;
-    padding: 10px 8px !important;
+    padding: 4px 5px !important;
     border-bottom: 1px solid #e2e8f0 !important;
   }
 
   .summary-table .total-row td {
-    font-size: 13pt !important;
-    font-weight: 900 !important;
+    font-size: 9pt !important;
+    font-weight: 800 !important;
     color: #15803d !important;
-    border-top: 2px solid #cbd5e1 !important;
+    border-top: 1.5px solid #cbd5e1 !important;
     border-bottom: none !important;
-    padding-top: 14px !important;
+    padding-top: 6px !important;
   }
 
   .info-summary-table td {
-    font-size: 12pt !important;
-    padding: 8px 0 !important;
+    font-size: 8.5pt !important;
+    padding: 4px 0 !important;
   }
 
-  /* ── Cutting layouts section (A4 High Readability - Zero Inner Borders) ── */
+  /* ── Cutting layouts section (Wide Bar + Compact Multi-Row Density) ── */
   .layouts-section {
     display: block !important;
     padding-top: 0 !important;
     margin-top: 0 !important;
+    margin-bottom: 10px !important;
   }
 
   .layouts-heading-title {
     background: #0f172a !important;
     color: #ffffff !important;
-    font-size: 14pt !important;
-    font-weight: 900 !important;
-    padding: 10px 16px !important;
-    border-radius: 6px 6px 0 0 !important;
-    margin-bottom: 0 !important;
+    font-size: 10.5pt !important;
+    font-weight: 800 !important;
+    padding: 6px 12px !important;
+    border-radius: 5px 5px 0 0 !important;
+    margin-bottom: 4px !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     break-after: avoid !important;
@@ -2070,11 +2170,11 @@
 
   .layout-card-new {
     background: #ffffff !important;
-    border: 1.5px solid #cbd5e1 !important;
+    border: 1px solid #cbd5e1 !important;
     box-shadow: none !important;
-    border-radius: 6px !important;
-    margin-bottom: 12px !important;
-    padding: 12px 16px !important;
+    border-radius: 5px !important;
+    margin-bottom: 5px !important;
+    padding: 6px 10px !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
     transform: none !important;
@@ -2089,36 +2189,36 @@
     background: #f0fdfa !important;
   }
 
-  /* Compact 3-Column Grid with Clear Proportion */
+  /* Wide Middle Bar Grid: compact left/right columns give max width to cut ruler */
   .layout-grid-new {
     display: grid !important;
-    grid-template-columns: 180px 1fr 150px !important;
-    gap: 14px !important;
+    grid-template-columns: 132px 1fr 112px !important;
+    gap: 10px !important;
     align-items: center !important;
   }
 
-  /* Left panel - Zero Inner Borders, Large Readable Text */
+  /* Left panel */
   .layout-left-panel {
     display: flex !important;
     align-items: center !important;
-    gap: 12px !important;
+    gap: 8px !important;
     padding-right: 0 !important;
     border: none !important;
     border-right: none !important;
     border-bottom: none !important;
   }
   .layout-avatar-id {
-    width: 32px !important;
-    height: 32px !important;
+    width: 24px !important;
+    height: 24px !important;
     border-radius: 50% !important;
     background: #f8fafc !important;
-    border: 2px solid #6366f1 !important;
+    border: 1.5px solid #6366f1 !important;
     color: #6366f1 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    font-weight: 900 !important;
-    font-size: 13px !important;
+    font-weight: 800 !important;
+    font-size: 10px !important;
     flex-shrink: 0 !important;
   }
   .badge-virtual .layout-avatar-id,
@@ -2134,87 +2234,88 @@
   .layout-info-stack {
     display: flex !important;
     flex-direction: column !important;
-    gap: 3px !important;
+    gap: 2px !important;
   }
   .layout-rep-info {
     display: flex !important;
     align-items: baseline !important;
-    gap: 4px !important;
+    gap: 3px !important;
   }
   .layout-rep-val {
-    font-size: 18px !important;
+    font-size: 13.5px !important;
     font-weight: 900 !important;
     color: #0f172a !important;
     line-height: 1 !important;
   }
   .layout-rep-label {
-    font-size: 9px !important;
+    font-size: 7px !important;
     color: #64748b !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
   }
   .layout-details-grid {
     display: flex !important;
-    gap: 12px !important;
+    gap: 8px !important;
     border: none !important;
     border-bottom: none !important;
   }
   .detail-lbl {
-    font-size: 8.5px !important;
+    font-size: 6.5px !important;
     color: #94a3b8 !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
   }
   .detail-val {
-    font-size: 12.5px !important;
+    font-size: 9.5px !important;
     font-weight: 800 !important;
     color: #0f172a !important;
   }
 
-  /* Middle panel - Clear Legend & Tall Visual Bar */
+  /* Middle panel - Wide Visual Bar */
   .layout-middle-panel {
     display: flex !important;
     flex-direction: column !important;
-    gap: 6px !important;
+    gap: 3px !important;
+    min-width: 0 !important;
   }
   .layout-middle-header {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 6px !important;
+    gap: 4px !important;
   }
   .colors-indicator-legend {
     display: flex !important;
     flex-wrap: wrap !important;
-    gap: 6px !important;
+    gap: 4px !important;
     align-items: center !important;
   }
   .legend-item {
-    font-size: 10pt !important;
-    padding: 2px 8px !important;
+    font-size: 7.5pt !important;
+    padding: 1px 5px !important;
     background: transparent !important;
     border: 1px solid #cbd5e1 !important;
-    border-radius: 4px !important;
+    border-radius: 3px !important;
     color: #1e293b !important;
     font-weight: 700 !important;
   }
   .legend-dot {
-    width: 8px !important;
-    height: 8px !important;
+    width: 6px !important;
+    height: 6px !important;
     border-radius: 50% !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  /* Visual bar – 32px Tall for Crystal-Clear Numbers */
+  /* Visual bar – 22px crisp proportional bar */
   .visual-bar-wrapper { margin-top: 0 !important; }
   .visual-bar-ruler {
-    height: 32px !important;
-    padding: 2px !important;
-    gap: 2px !important;
+    height: 22px !important;
+    padding: 1.5px !important;
+    gap: 1.5px !important;
     border-radius: 4px !important;
     background: #f8fafc !important;
-    border: 1.5px solid #cbd5e1 !important;
+    border: 1px solid #cbd5e1 !important;
     box-shadow: none !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
@@ -2222,10 +2323,10 @@
   .bar-segment {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
-    font-size: 11pt !important;
+    font-size: 8pt !important;
     font-weight: 800 !important;
-    padding: 0 4px !important;
-    border-radius: 3px !important;
+    padding: 0 3px !important;
+    border-radius: 2px !important;
     border: none !important;
     transform: none !important;
   }
@@ -2233,7 +2334,7 @@
   .bar-segment.remnant-segment {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
-    font-size: 10pt !important;
+    font-size: 7.5pt !important;
     border: 1px dashed #94a3b8 !important;
   }
   .is-remnant-bar {
@@ -2249,7 +2350,7 @@
     print-color-adjust: exact !important;
   }
 
-  /* Right panel – Flat Clean Typography with Zero Square Boxes & Large Numbers */
+  /* Right panel – Compact 3-Row Metrics */
   .layout-right-panel {
     display: flex !important;
     flex-direction: column !important;
@@ -2263,14 +2364,14 @@
     border-bottom: none !important;
     background: transparent !important;
     box-shadow: none !important;
-    gap: 4px !important;
+    gap: 2px !important;
   }
   .right-stat-box {
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 6px !important;
+    gap: 4px !important;
     background: transparent !important;
     border: none !important;
     border-top: none !important;
@@ -2281,14 +2382,14 @@
     margin: 0 !important;
   }
   .right-stat-lbl {
-    font-size: 9pt !important;
+    font-size: 7pt !important;
     color: #64748b !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
     border: none !important;
   }
   .right-stat-val {
-    font-size: 13pt !important;
+    font-size: 9.5pt !important;
     font-weight: 800 !important;
     color: #0f172a !important;
     white-space: nowrap !important;
@@ -2297,6 +2398,44 @@
   .right-stat-val.text-green { color: #15803d !important; }
   .right-stat-val.text-cyan  { color: #0891b2 !important; }
   .right-stat-val.text-red   { color: #dc2626 !important; }
+
+  /* Compact Bottom Summary & Waste Tracker Rows */
+  .bottom-summary-grid {
+    gap: 8px !important;
+    margin-bottom: 10px !important;
+  }
+  .bottom-card {
+    padding: 7px 10px !important;
+    gap: 8px !important;
+  }
+  .wt-card-header {
+    padding: 8px 12px !important;
+  }
+  .wt-stat-card {
+    padding: 6px 10px !important;
+  }
+  .wt-stat-val {
+    font-size: 13px !important;
+  }
+  .wt-table {
+    font-size: 8.5pt !important;
+  }
+  .wt-table th {
+    padding: 4px 6px !important;
+    font-size: 7pt !important;
+  }
+  .wt-data-row td {
+    padding: 3.5px 6px !important;
+  }
+  .wt-group-inner {
+    padding: 3.5px 8px !important;
+  }
+  .wt-subtotal-row td {
+    padding: 4px 6px !important;
+  }
+  .wt-grand-banner {
+    padding: 7px 12px !important;
+  }
 
   /* 5. Print Mode Filters */
   .print-mode-foreman .top-cards-grid,

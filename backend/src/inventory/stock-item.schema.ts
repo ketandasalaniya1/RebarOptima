@@ -39,4 +39,4 @@ export class StockItem extends Document {
 
 export const StockItemSchema = SchemaFactory.createForClass(StockItem);
 // Create compound index for querying and deduplication
-StockItemSchema.index({ companyId: 1, diameter: 1, length: 1, costPerKg: 1, typeOfBar: 1, brandName: 1, vendorName: 1, isRemnant: 1 }, { unique: true });
+StockItemSchema.index({ companyId: 1, projectId: 1, diameter: 1, length: 1, costPerKg: 1, typeOfBar: 1, brandName: 1, vendorName: 1, isRemnant: 1 }, { unique: true });

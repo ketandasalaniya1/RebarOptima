@@ -796,6 +796,10 @@
   }
 
   body, html {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
     background: #ffffff !important;
     color: #000000 !important;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
@@ -809,7 +813,7 @@
     width: 100% !important;
     background: #ffffff !important;
     color: #000000 !important;
-    padding: 10mm 12mm !important;
+    padding: 4mm 4mm !important;
   }
 
   .print-header {
@@ -902,29 +906,33 @@
   }
 
   .print-layouts-list {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 12px !important;
+    display: block !important;
+    overflow: visible !important;
   }
 
   .print-layout-card {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
-    border: 1.5px solid #94a3b8 !important;
-    border-radius: 6px !important;
-    padding: 10px 14px !important;
+    border: 1px solid #94a3b8 !important;
+    border-radius: 5px !important;
+    padding: 6px 10px !important;
     background: #ffffff !important;
-    margin-bottom: 10px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .print-layout-card .layout-grid-new {
+    grid-template-columns: 132px 1fr 112px !important;
+    gap: 10px !important;
   }
 
   .visual-bar-ruler {
-    height: 32px !important;
+    height: 22px !important;
     border-radius: 4px !important;
     border: 1px solid #475569 !important;
   }
 
   .bar-segment {
-    font-size: 11pt !important;
+    font-size: 8.5pt !important;
     font-weight: 800 !important;
   }
 

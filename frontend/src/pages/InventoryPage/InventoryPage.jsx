@@ -119,7 +119,7 @@ export default function InventoryPage() {
         inventoryApi.getScrapRules(),
         inventoryApi.getScrapSales(),
         batchesApi.getScrapRecords().catch(() => []),
-        inventoryApi.getLedger().catch(() => [])
+        inventoryApi.getLedger(projectId).catch(() => [])
       ])
       if (epochAtStart != null && isStale(epochAtStart)) return
       setInventory(invData)
@@ -411,6 +411,10 @@ export default function InventoryPage() {
         throw new Error('Please enter Weight (Tons) and Price/Ton for at least one diameter.')
       }
 
+      if (!projectId) {
+        throw new Error('Please select an active project before submitting an inward entry.')
+      }
+
       for (const row of filledRows) {
         const tons = parseFloat(row.weightInTons) || 0
         const price = parseFloat(row.pricePerTonWithoutGst) || 0
@@ -421,9 +425,13 @@ export default function InventoryPage() {
         const singleWeight = getSingleBarWeight(row.diameter, 12000)
         const weightInKgs = tons * 1000
         const quantity = Math.round(weightInKgs / singleWeight)
+        if (quantity <= 0) {
+          throw new Error(`Entered weight (${tons} Tons) is too small to equal at least 1 standard 12m bar for diameter ${row.diameter} mm.`)
+        }
         const costPerKg = (price * 1.18) / 1000 // Rs. including 18% GST
 
         await inventoryApi.inward({
+          projectId,
           diameter: Number(row.diameter),
           quantity,
           weightInKgs,
@@ -457,8 +465,14 @@ export default function InventoryPage() {
       setSuccess(`Voucher inward entry recorded successfully for ${filledRows.length} diameter${filledRows.length > 1 ? 's' : ''}!`)
       setVoucherRows(createDefaultVoucherRows())
       
-      const invData = await inventoryApi.getInventory(projectId)
+      const [invData, ledgerData] = await Promise.all([
+        inventoryApi.getInventory(projectId),
+        inventoryApi.getLedger(projectId).catch(() => null)
+      ])
       setInventory(invData)
+      if (ledgerData) setLedgerHistory(ledgerData)
+      setStandardFilterDia('ALL')
+      setStandardSearch('')
 
       setTimeout(() => {
         setActiveTab('list')

@@ -272,7 +272,7 @@ export default function NewBatchPage({ onOptimize, editParams, clearEditParams }
             <div className="section-header">
               <div className="title-with-toggle">
                 <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Tag size={16} color="var(--accent)" /> Batch Identification & Parameters
+                  <Tag size={16} color="var(--accent-text)" /> Batch Identification & Parameters
                 </h2>
               </div>
               <button

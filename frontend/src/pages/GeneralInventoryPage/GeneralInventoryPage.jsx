@@ -737,7 +737,7 @@ export default function GeneralInventoryPage() {
         <div className="gi-context-selectors">
           {/* Project Selector */}
           <div className="gi-select-group">
-            <Building2 size={16} color="var(--accent)" />
+            <Building2 size={16} color="var(--accent-text)" />
             <label>Project</label>
             <select
               value={selectedProjectId}
@@ -758,7 +758,7 @@ export default function GeneralInventoryPage() {
 
           {/* Store Selector */}
           <div className="gi-select-group">
-            <Store size={16} color="var(--accent)" />
+            <Store size={16} color="var(--accent-text)" />
             <label>Store</label>
             <select
               value={selectedStoreId}
@@ -1367,7 +1367,7 @@ export default function GeneralInventoryPage() {
                     inwardEntries.map((inw) => (
                       <tr key={inw.id || inw._id}>
                         <td>
-                          <strong style={{ color: 'var(--accent)' }}>{inw.inwardNumber}</strong>
+                          <strong style={{ color: 'var(--accent-text)' }}>{inw.inwardNumber}</strong>
                         </td>
                         <td>{inw.receiptDate ? new Date(inw.receiptDate).toLocaleDateString() : '—'}</td>
                         <td>
@@ -1477,7 +1477,7 @@ export default function GeneralInventoryPage() {
                       return (
                         <tr key={out.id || out._id}>
                           <td>
-                            <strong style={{ color: 'var(--accent)' }}>{out.outwardNumber}</strong>
+                            <strong style={{ color: 'var(--accent-text)' }}>{out.outwardNumber}</strong>
                           </td>
                           <td>{out.issueDateTime ? new Date(out.issueDateTime).toLocaleString() : '—'}</td>
                           <td>
@@ -1615,7 +1615,7 @@ export default function GeneralInventoryPage() {
                     returnsEntries.map((ret) => (
                       <tr key={ret.id || ret._id}>
                         <td>
-                          <strong style={{ color: 'var(--accent)' }}>{ret.returnNumber}</strong>
+                          <strong style={{ color: 'var(--accent-text)' }}>{ret.returnNumber}</strong>
                         </td>
                         <td>{ret.returnDate ? new Date(ret.returnDate).toLocaleDateString() : '—'}</td>
                         <td>
@@ -1713,7 +1713,7 @@ export default function GeneralInventoryPage() {
                     transfers.map((trf) => (
                       <tr key={trf.id || trf._id}>
                         <td>
-                          <strong style={{ color: 'var(--accent)' }}>{trf.transferNumber}</strong>
+                          <strong style={{ color: 'var(--accent-text)' }}>{trf.transferNumber}</strong>
                         </td>
                         <td>{trf.transferDate ? new Date(trf.transferDate).toLocaleDateString() : '—'}</td>
                         <td>
@@ -1861,7 +1861,7 @@ export default function GeneralInventoryPage() {
                                     });
                                     setShowAdjustmentModal(true);
                                   }}
-                                  style={{ color: 'var(--accent)' }}
+                                  style={{ color: 'var(--accent-text)' }}
                                 >
                                   Post Adjustment
                                 </button>
@@ -1934,7 +1934,7 @@ export default function GeneralInventoryPage() {
                         adjustments.map((a) => (
                           <tr key={a.id || a._id}>
                             <td>
-                              <strong style={{ color: 'var(--accent)' }}>{a.adjustmentNumber}</strong>
+                              <strong style={{ color: 'var(--accent-text)' }}>{a.adjustmentNumber}</strong>
                             </td>
                             <td>{a.adjustmentDate ? new Date(a.adjustmentDate).toLocaleDateString() : '—'}</td>
                             <td>{a.materialName}</td>
@@ -3481,7 +3481,7 @@ export default function GeneralInventoryPage() {
                     <div style={{ fontSize: '0.85rem', color: '#475569' }}>General Construction Inventory System</div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--accent)' }}>
+                    <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--accent-text)' }}>
                       {activeSlip.type === 'INWARD' ? activeSlip.data.inwardNumber : activeSlip.data.outwardNumber}
                     </div>
                     <div style={{ fontSize: '0.8rem', color: '#64748b' }}>

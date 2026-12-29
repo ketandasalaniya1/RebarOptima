@@ -11,15 +11,15 @@
 }
 
 .geofence-modal-card {
-  background: var(--bg-surface, #1e293b);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
   border-radius: 14px;
   width: 100%;
   max-width: 1000px;
   height: 85vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-overlay);
   overflow: hidden;
 }
 
@@ -28,8 +28,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px 24px;
-  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
-  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid var(--card-border);
+  background: transparent;
 }
 
 .gfm-header-left {
@@ -42,8 +42,8 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: rgba(16, 185, 129, 0.15);
-  color: var(--primary-color, #10b981);
+  background: var(--accent-subtle);
+  color: var(--accent-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -53,19 +53,19 @@
   margin: 0;
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--text-primary, #f1f5f9);
+  color: var(--text-primary);
 }
 
 .gfm-subtitle {
   margin: 2px 0 0;
   font-size: 0.8rem;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
 }
 
 .gfm-close-btn {
   background: none;
   border: none;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
   cursor: pointer;
   padding: 6px;
   border-radius: 6px;
@@ -75,8 +75,8 @@
 }
 
 .gfm-close-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: var(--row-hover);
+  color: var(--text-primary);
 }
 
 .gfm-body {
@@ -98,15 +98,15 @@
 }
 
 .gfm-alert-error {
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #fca5a5;
+  background: var(--danger-subtle);
+  border: 1px solid var(--danger);
+  color: var(--danger);
 }
 
 .gfm-alert-success {
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  color: #6ee7b7;
+  background: var(--success-subtle);
+  border: 1px solid var(--accent-text);
+  color: var(--success);
 }
 
 .gfm-layout {
@@ -136,7 +136,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
 }
 
 .gfm-add-zone-btn {
@@ -144,18 +144,18 @@
   align-items: center;
   gap: 4px;
   padding: 4px 8px;
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: var(--accent-subtle);
+  border: 1px solid var(--accent-text);
   border-radius: 6px;
-  color: #34d399;
+  color: var(--accent-text);
   font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .gfm-add-zone-btn:hover {
-  background: rgba(16, 185, 129, 0.25);
-  color: #fff;
+  background: var(--accent-subtle);
+  color: var(--text-primary);
 }
 
 .gfm-zones-list {
@@ -169,20 +169,20 @@
   align-items: center;
   justify-content: space-between;
   padding: 8px 12px;
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .gfm-zone-item:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--row-hover);
 }
 
 .gfm-zone-item.active {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: var(--primary-color, #10b981);
+  background: var(--accent-subtle);
+  border-color: var(--accent-text);
 }
 
 .gfm-zone-item-left {
@@ -194,35 +194,35 @@
 .gfm-zone-name {
   font-size: 0.84rem;
   font-weight: 600;
-  color: var(--text-primary, #f1f5f9);
+  color: var(--text-primary);
 }
 
 .gfm-zone-delete {
   background: none;
   border: none;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
   cursor: pointer;
   padding: 4px;
   border-radius: 4px;
 }
 
 .gfm-zone-delete:hover {
-  color: #f87171;
-  background: rgba(239, 68, 68, 0.15);
+  color: var(--danger);
+  background: var(--danger-subtle);
 }
 
 .text-emerald {
-  color: #10b981;
+  color: var(--accent-text);
 }
 
 .text-blue {
-  color: #3b82f6;
+  color: var(--info);
 }
 
 /* Active Editor */
 .gfm-active-editor {
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
   border-radius: 10px;
   padding: 14px;
   display: flex;
@@ -234,7 +234,7 @@
   margin: 0;
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--text-primary, #f1f5f9);
+  color: var(--text-primary);
 }
 
 .gfm-field {
@@ -246,16 +246,16 @@
 .gfm-label {
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--text-secondary, #cbd5e1);
+  color: var(--text-secondary);
 }
 
 .gfm-input {
   width: 100%;
   padding: 7px 10px;
-  background: rgba(15, 23, 42, 0.8);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
   border-radius: 6px;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary);
   font-size: 0.84rem;
   outline: none;
 }
@@ -272,19 +272,19 @@
   justify-content: center;
   gap: 6px;
   padding: 6px 10px;
-  background: rgba(30, 41, 59, 0.8);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
   border-radius: 6px;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .gfm-type-btn.active {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: var(--primary-color, #10b981);
-  color: #34d399;
+  background: var(--accent-subtle);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
 }
 
 .gfm-circle-editor,
@@ -296,13 +296,13 @@
 
 .gfm-range {
   width: 100%;
-  accent-color: var(--primary-color, #10b981);
+  accent-color: var(--accent);
 }
 
 .gfm-hint {
   margin: 0;
   font-size: 0.74rem;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
   line-height: 1.3;
 }
 
@@ -311,7 +311,7 @@
   align-items: center;
   justify-content: space-between;
   font-size: 0.78rem;
-  color: var(--text-secondary, #cbd5e1);
+  color: var(--text-secondary);
 }
 
 .gfm-clear-poly-btn {
@@ -319,10 +319,10 @@
   align-items: center;
   gap: 4px;
   padding: 3px 6px;
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: var(--danger-subtle);
+  border: 1px solid var(--danger);
   border-radius: 4px;
-  color: #f87171;
+  color: var(--danger);
   font-size: 0.72rem;
   cursor: pointer;
 }
@@ -336,8 +336,8 @@
 .gfm-map-panel {
   display: flex;
   flex-direction: column;
-  background: rgba(15, 23, 42, 0.4);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -347,19 +347,19 @@
   align-items: center;
   justify-content: space-between;
   padding: 8px 14px;
-  background: rgba(0, 0, 0, 0.2);
-  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  background: transparent;
+  border-bottom: 1px solid var(--card-border);
 }
 
 .gfm-map-title {
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--text-primary, #f1f5f9);
+  color: var(--text-primary);
 }
 
 .gfm-map-coord {
   font-size: 0.74rem;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
 }
 
 .gfm-map-viewport {
@@ -375,24 +375,24 @@
   justify-content: flex-end;
   gap: 12px;
   padding: 14px 24px;
-  border-top: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
-  background: rgba(0, 0, 0, 0.15);
+  border-top: 1px solid var(--card-border);
+  background: transparent;
 }
 
 .gfm-btn-secondary {
   padding: 8px 16px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
-  color: var(--text-secondary, #cbd5e1);
+  background: var(--row-hover);
+  border: 1px solid var(--input-border);
+  color: var(--text-secondary);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .gfm-btn-secondary:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: var(--row-hover);
+  color: var(--text-primary);
 }
 
 .gfm-btn-primary {
@@ -401,9 +401,9 @@
   gap: 8px;
   padding: 8px 20px;
   border-radius: 8px;
-  background: var(--primary-color, #10b981);
+  background: var(--accent);
   border: none;
-  color: #fff;
+  color: var(--on-accent);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;

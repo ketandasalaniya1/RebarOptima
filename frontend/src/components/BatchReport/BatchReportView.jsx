@@ -118,7 +118,7 @@ export default function BatchReportView({
             </span>
           </div>
           <div className="card-icon">
-            <Package size={20} color="var(--accent)" />
+            <Package size={20} color="var(--accent-text)" />
           </div>
         </div>
 
@@ -132,7 +132,7 @@ export default function BatchReportView({
             <span className="stat-percentage">({summary.avgUtilization.toFixed(3)}%)</span>
           </div>
           <div className="card-icon">
-            <TrendingUp size={20} color="var(--accent)" />
+            <TrendingUp size={20} color="var(--accent-text)" />
           </div>
         </div>
 
@@ -142,7 +142,7 @@ export default function BatchReportView({
             <span className="stat-value">{layouts.length}</span>
           </div>
           <div className="card-icon">
-            <ClipboardList size={20} color="var(--accent)" />
+            <ClipboardList size={20} color="var(--accent-text)" />
           </div>
         </div>
 
@@ -152,7 +152,7 @@ export default function BatchReportView({
             <span className="stat-value">{summary.totalCutsCount}</span>
           </div>
           <div className="card-icon">
-            <Scissors size={20} color="var(--accent)" />
+            <Scissors size={20} color="var(--accent-text)" />
           </div>
         </div>
       </div>
@@ -594,7 +594,7 @@ export default function BatchReportView({
 
         <div className="card bottom-card">
           <div className="bottom-icon">
-            <Trash2 size={18} color="var(--accent)" />
+            <Trash2 size={18} color="var(--accent-text)" />
           </div>
           <div>
             <div className="bottom-lbl">TOTAL WASTE</div>

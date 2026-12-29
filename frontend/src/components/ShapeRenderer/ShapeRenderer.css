@@ -12,7 +12,7 @@
 }
 
 .shape-renderer-wrapper:hover {
-  border-color: var(--primary-color);
+  border-color: var(--accent);
   background: var(--bg-secondary);
 }
 

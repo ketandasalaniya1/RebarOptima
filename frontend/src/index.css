@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import './tokens.css';
 
 *,
 *::before,
@@ -9,79 +10,13 @@
 }
 
 :root {
-  /* Dimensions & defaults */
-  --sidebar-width: 240px;
-  --sidebar-text: #94a3b8;
-  --sidebar-text-active: #ffffff;
-  --main-bg: #f8fafc;
-  --card-bg: #ffffff;
-  --card-border: #e2e8f0;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-label: #64748b;
-  --navbar-bg: #ffffff;
-  --navbar-border: #e2e8f0;
-  --danger: #ef4444;
-  --danger-subtle: rgba(239, 68, 68, 0.08);
-  --success: #10b981;
-  --success-subtle: rgba(16, 185, 129, 0.08);
-  --warning: #f59e0b;
-  --warning-subtle: rgba(245, 158, 11, 0.08);
-  --input-border: #cbd5e1;
-  --input-bg: #ffffff;
-  --border-color: var(--card-border);
-  --bg-secondary: var(--main-bg);
-  --accent-alpha: var(--accent-subtle);
-
-  /* Compatibility aliases (token drift from older page CSS) */
-  --bg-primary: var(--main-bg);
-  --bg-tertiary: var(--input-bg);
-  --text-muted: var(--text-label);
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --touch-min: 40px;
-  --card-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.05);
-  --card-shadow-hover: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
-  --auth-gradient: linear-gradient(to bottom, rgba(248, 250, 252, 0.85), rgba(248, 250, 252, 0.98));
-
-  /* Theme color default mapping: slate-emerald */
-  --sidebar-bg: #334155;
-  --sidebar-active-border: #059669;
-  --accent: #059669;
-  --accent-hover: #047857;
-  --accent-subtle: rgba(5, 150, 105, 0.08);
-  
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.5;
   color: var(--text-primary);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-/* Light / Dark overrides */
-[data-theme="dark"] {
-  --main-bg: #0b1120;
-  --card-bg: #131c31;
-  --card-border: #23314d;
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-label: #64748b;
-  --navbar-bg: #10172a;
-  --navbar-border: #1e293b;
-  --input-border: #27364f;
-  --input-bg: #0b1120;
-  --card-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.35);
-  --card-shadow-hover: 0 8px 20px -4px rgba(0, 0, 0, 0.45);
-  --auth-gradient: linear-gradient(to bottom, rgba(11, 17, 32, 0.85), rgba(11, 17, 32, 0.98));
 }
 
 /* Universal Autofill Fix for Clean Dark & Light Theme Inputs */
@@ -103,57 +38,6 @@ input:-webkit-autofill:active {
   -webkit-text-fill-color: var(--text-primary, #f8fafc) !important;
   caret-color: var(--text-primary, #f8fafc) !important;
   transition: background-color 5000s ease-in-out 0s !important;
-}
-
-/* Color theme mappings */
-[data-color-theme="slate-emerald"] {
-  --accent: #059669;
-  --accent-hover: #047857;
-  --accent-subtle: rgba(5, 150, 105, 0.09);
-  --sidebar-bg: #334155;
-  --sidebar-active-border: #059669;
-}
-[data-theme="dark"][data-color-theme="slate-emerald"] {
-  --sidebar-bg: #131c31;
-  --accent-subtle: rgba(5, 150, 105, 0.16);
-}
-
-[data-color-theme="steel-blue"] {
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-subtle: rgba(37, 99, 235, 0.09);
-  --sidebar-bg: #1e3a8a;
-  --sidebar-active-border: #2563eb;
-}
-[data-theme="dark"][data-color-theme="steel-blue"] {
-  --sidebar-bg: #131c31;
-  --accent-subtle: rgba(37, 99, 235, 0.16);
-}
-
-[data-color-theme="classic-purple"] {
-  --accent: #7016d2;
-  --accent-hover: #591cc2;
-  --accent-subtle: rgba(112, 22, 210, 0.09);
-  --sidebar-bg: #1a1259;
-  --sidebar-active-border: #7016d2;
-  --main-bg: #f5f4fa;
-  --text-primary: #1a1259;
-  --text-secondary: #5e578c;
-  --text-label: #8d86b8;
-}
-[data-theme="dark"][data-color-theme="classic-purple"] {
-  --sidebar-bg: #151125;
-  --main-bg: #0e0b17;
-  --card-bg: #151125;
-  --card-border: #282142;
-  --text-primary: #ffffff;
-  --text-secondary: #a19db5;
-  --text-label: #8d86b8;
-  --navbar-bg: #151125;
-  --navbar-border: #282142;
-  --input-border: #282142;
-  --input-bg: #1d1833;
-  --accent-subtle: rgba(112, 22, 210, 0.18);
 }
 
 html,
@@ -183,7 +67,16 @@ input,
 select,
 textarea {
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: var(--fs-base);
+}
+
+/* iPhones zoom the page when a focused input is smaller than 16px */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: var(--fs-md);
+  }
 }
 
 /* Tabular numbers for accurate data alignment */
@@ -252,7 +145,7 @@ input[type="number"] {
 
 /* Accessible focus outline */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -269,13 +162,6 @@ input,
 select,
 textarea {
   min-height: 0;
-}
-
-.sidenav-item,
-.ro-btn,
-.menu-toggle-btn,
-.bc-link {
-  min-height: var(--touch-min, 40px);
 }
 
 /* Reduced motion preference */
@@ -308,7 +194,7 @@ textarea {
   margin: 0 auto !important;
   text-align: center !important;
   gap: 16px !important;
-  color: var(--text-secondary, #94a3b8) !important;
+  color: var(--text-secondary) !important;
   font-size: 14px !important;
   font-weight: 500 !important;
   animation: loadingFadeIn 0.3s ease-out;
@@ -320,11 +206,10 @@ textarea {
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  border: 3.5px solid rgba(150, 150, 150, 0.15);
-  border-top-color: var(--accent, #059669);
-  border-right-color: var(--accent, #059669);
-  animation: appGlobalSpin 0.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  box-shadow: 0 0 14px rgba(16, 185, 129, 0.18);
+  border: 3px solid var(--card-border);
+  border-top-color: var(--accent-text);
+  border-right-color: var(--accent-text);
+  animation: appGlobalSpin 0.8s linear infinite;
   margin-bottom: 4px;
 }
 

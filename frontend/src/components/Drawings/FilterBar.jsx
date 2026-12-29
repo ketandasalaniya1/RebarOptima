@@ -49,7 +49,7 @@ export default function FilterBar({
         <div className="ro-filter-group">
           <label className="ro-filter-label">Project</label>
           <div className="ro-filter-readonly-box" title={`Active Project: ${projectName}`}>
-            <Building2 size={15} style={{ color: 'var(--accent, #059669)', flexShrink: 0 }} />
+            <Building2 size={15} style={{ color: 'var(--accent-text)', flexShrink: 0 }} />
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{projectName}</span>
           </div>
         </div>

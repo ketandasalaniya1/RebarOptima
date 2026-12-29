@@ -94,7 +94,7 @@ export default function CompareDrawingsModal({
               </select>
             </div>
 
-            <GitCompare size={18} style={{ color: 'var(--accent, #059669)' }} />
+            <GitCompare size={18} style={{ color: 'var(--accent-text)' }} />
 
             <div className="ro-compare-select-group">
               <label>Right Version:</label>

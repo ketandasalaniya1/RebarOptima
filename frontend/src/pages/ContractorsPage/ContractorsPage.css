@@ -98,7 +98,7 @@
   border-radius: 8px;
   border: 1px solid var(--card-border);
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
   cursor: pointer;
 }
 .ctr-icon-btn:hover {
@@ -125,7 +125,7 @@
   border-radius: 999px;
   font-size: 12px;
   background: var(--accent-subtle, rgba(5, 150, 105, 0.1));
-  color: var(--accent);
+  color: var(--accent-text);
   border: 1px solid rgba(5, 150, 105, 0.2);
 }
 .ctr-chip--removable button {
@@ -195,7 +195,7 @@
 }
 .ctr-field input:focus,
 .ctr-field textarea:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 .ctr-help {
   margin: 6px 0 0;
@@ -256,7 +256,7 @@
   flex-direction: row;
   align-items: center;
   gap: 6px;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 

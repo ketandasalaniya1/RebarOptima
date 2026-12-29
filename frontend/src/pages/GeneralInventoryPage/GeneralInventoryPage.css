@@ -38,7 +38,7 @@
   height: 44px;
   border-radius: 10px;
   background: rgba(5, 150, 105, 0.12);
-  color: var(--accent);
+  color: var(--accent-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -215,8 +215,8 @@
 }
 
 .gi-tab-btn.active {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
+  color: var(--accent-text);
+  border-bottom-color: var(--accent-text);
 }
 
 .gi-tab-badge {
@@ -593,7 +593,7 @@
 .gi-form-group input:focus,
 .gi-form-group select:focus,
 .gi-form-group textarea:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 
 .gi-form-hint {

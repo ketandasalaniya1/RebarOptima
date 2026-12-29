@@ -43,6 +43,6 @@
 
 .ro-btn-export-csv:hover {
   border-color: var(--accent, #059669);
-  color: var(--accent, #059669);
+  color: var(--accent-text);
 }
 

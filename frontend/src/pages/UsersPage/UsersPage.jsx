@@ -301,7 +301,7 @@ export default function UserManagementPage() {
                 onChange={e => setStatusFilter(e.target.value)}
                 style={{
                   background: 'var(--card-bg, rgba(255,255,255,0.05))',
-                  color: 'var(--text-main, #fff)',
+                  color: 'var(--text-primary)',
                   border: '1px solid var(--border-color, rgba(255,255,255,0.15))',
                   borderRadius: '6px',
                   padding: '6px 12px',

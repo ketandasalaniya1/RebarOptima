@@ -14,7 +14,7 @@
 }
 
 .settings-header-icon {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .settings-title {
@@ -128,7 +128,7 @@
 }
 
 .color-btn.active {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   background: rgba(5, 150, 105, 0.04);
 }
 
@@ -176,7 +176,7 @@
 }
 
 .settings-input:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
 }
 
@@ -341,7 +341,7 @@
 }
 
 .rule-length-input:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 
 .rule-input-group .unit-label {

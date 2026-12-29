@@ -166,6 +166,6 @@
 .ro-btn-download-pdf:hover {
   background-color: var(--bg-secondary, #f8fafc);
   border-color: var(--accent, #059669);
-  color: var(--accent, #059669);
+  color: var(--accent-text);
 }
 

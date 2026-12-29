@@ -68,8 +68,8 @@
 }
 .att-tab.active {
   background: var(--accent-subtle, rgba(5, 150, 105, 0.12));
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -160,7 +160,7 @@
   border-radius: 999px;
   font-size: 12px;
   background: var(--accent-subtle);
-  color: var(--accent);
+  color: var(--accent-text);
   border: 1px solid rgba(5, 150, 105, 0.25);
 }
 .att-chip button {

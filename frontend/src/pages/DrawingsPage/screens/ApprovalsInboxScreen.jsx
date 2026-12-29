@@ -56,7 +56,7 @@ export default function ApprovalsInboxScreen({
       <div className="ro-tabs-search-row">
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary, #0f172a)' }}>
-            Pending Items: <span style={{ color: 'var(--accent, #059669)' }}>{pendingDrawings.length}</span>
+            Pending Items: <span style={{ color: 'var(--accent-text)' }}>{pendingDrawings.length}</span>
           </span>
         </div>
 

@@ -1,11 +1,9 @@
 /* ==========================================================================
-   RebarOptima design tokens (proposed)
+   RebarOptima design tokens
 
-   Not imported by the app yet. When approved, these blocks replace the :root,
-   dark and colour-theme blocks at the top of frontend/src/index.css.
-
-   Every variable name that exists there today is still defined here, so no page
-   loses a value. Names marked NEW are additions.
+   The only place colours, sizes and spaces are defined. The rules for using
+   them are in design-system/rebaroptima/MASTER.md. Its preview.html holds a
+   copy of this file, so update both together.
 
    Two rules explain the colour names:
    - --accent is a FILL (white text sits on it). Accent-coloured TEXT and icons
@@ -15,16 +13,16 @@
    ========================================================================== */
 
 :root {
-  color-scheme: light; /* NEW: native date pickers and selects follow the mode */
+  color-scheme: light; /* native date pickers and selects follow the mode */
 
   /* Type: one family, six sizes */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; /* NEW */
-  --fs-xs: 12px;   /* NEW: smallest size allowed. Badges, table headers, captions */
-  --fs-sm: 13px;   /* NEW: secondary text, sidebar */
-  --fs-base: 14px; /* NEW: tables, body, buttons */
-  --fs-md: 16px;   /* NEW: section titles, all inputs on touch screens */
-  --fs-lg: 20px;   /* NEW: page titles, summary figures */
-  --fs-xl: 28px;   /* NEW: one headline figure per page */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --fs-xs: 12px;   /* smallest size allowed. Badges, table headers, captions */
+  --fs-sm: 13px;   /* secondary text, sidebar */
+  --fs-base: 14px; /* tables, body, buttons */
+  --fs-md: 16px;   /* section titles, all inputs on touch screens */
+  --fs-lg: 20px;   /* page titles, summary figures */
+  --fs-xl: 28px;   /* one headline figure per page */
 
   /* Space */
   --space-1: 4px;
@@ -40,23 +38,23 @@
   --radius-lg: 12px;
   --sidebar-width: 240px;
   --touch-min: 40px;
-  --row-h: 36px; /* NEW: table row height */
+  --row-h: 36px; /* table row height */
 
   /* Depth: borders separate things on the page. Only overlays cast a shadow. */
   --card-shadow: none;
   --card-shadow-hover: none;
-  --shadow-overlay: 0 12px 32px -8px rgba(15, 23, 42, 0.28); /* NEW */
+  --shadow-overlay: 0 12px 32px -8px rgba(15, 23, 42, 0.28);
 
   /* Motion */
-  --dur-fast: 150ms; /* NEW: hover, press, focus */
-  --dur-panel: 200ms; /* NEW: drawers, modals */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* NEW */
+  --dur-fast: 150ms; /* hover, press, focus */
+  --dur-panel: 200ms; /* drawers, modals */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Surfaces and text: light */
   --main-bg: #f8fafc;
   --card-bg: #ffffff;
   --card-border: #e2e8f0;
-  --row-hover: #f1f5f9; /* NEW */
+  --row-hover: #f1f5f9;
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-label: #5b6b82;
@@ -73,28 +71,28 @@
   --warning-subtle: #fdf3e1;
   --danger: #b91c1c;
   --danger-subtle: #fdecec;
-  --info: #1d4ed8;        /* NEW */
-  --info-subtle: #e9f0fe; /* NEW */
-  --danger-fill: #dc2626;       /* NEW: solid destructive button */
-  --danger-fill-hover: #b91c1c; /* NEW */
+  --info: #1d4ed8;
+  --info-subtle: #e9f0fe;
+  --danger-fill: #dc2626;       /* solid destructive button */
+  --danger-fill-hover: #b91c1c;
 
   /* Theme: slate-emerald (default) */
   --accent: #047857;
   --accent-hover: #065f46;
   --accent-subtle: #e7f5ef;
-  --accent-text: #047857; /* NEW */
-  --on-accent: #ffffff;   /* NEW */
+  --accent-text: #047857;
+  --on-accent: #ffffff;
   --sidebar-bg: #334155;
   --sidebar-active-border: #047857;
   --sidebar-text: #94a3b8;
   --sidebar-text-active: #ffffff;
 
   /* Charts: series 1 follows the theme, series 2 never changes */
-  --chart-1: #059669; /* NEW */
-  --chart-2: #ea580c; /* NEW */
-  --chart-muted: #8290a5; /* NEW: marks that are context, not the point */
-  --chart-grid: #e2e8f0; /* NEW */
-  --steel: #64748b; /* NEW: cut pieces in a cutting plan, white text on it */
+  --chart-1: #059669;
+  --chart-2: #ea580c;
+  --chart-muted: #8290a5; /* marks that are context, not the point */
+  --chart-grid: #e2e8f0;
+  --steel: #64748b; /* cut pieces in a cutting plan, white text on it */
 
   /* Aliases kept for older page CSS */
   --border-color: var(--card-border);
@@ -207,4 +205,40 @@
   --chart-muted: #6e6397;
   --chart-grid: #282142;
   --steel: #6e6397;
+}
+
+/* Paper: receipts, slips and reports are white in every theme, so they always
+   use the light values. --accent passes on white in all themes. The rest of the
+   app gets the same treatment when printed, in App.css. */
+.ledger-print-template,
+.crm-receipt-sheet,
+.gi-slip-container,
+.batch-print-portal,
+.results-page.print-mode {
+  color-scheme: light;
+  --main-bg: #f8fafc;
+  --card-bg: #ffffff;
+  --card-border: #e2e8f0;
+  --row-hover: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-label: #5b6b82;
+  --input-bg: #ffffff;
+  --input-border: #7c8aa0;
+  --success: #047857;
+  --success-subtle: #e7f5ef;
+  --warning: #a14a07;
+  --warning-subtle: #fdf3e1;
+  --danger: #b91c1c;
+  --danger-subtle: #fdecec;
+  --info: #1d4ed8;
+  --info-subtle: #e9f0fe;
+  --accent-subtle: #f1f5f9;
+  --accent-text: var(--accent);
+  --border-color: var(--card-border);
+  --bg-primary: var(--main-bg);
+  --bg-secondary: var(--main-bg);
+  --bg-tertiary: var(--input-bg);
+  --text-muted: var(--text-label);
+  --accent-alpha: var(--accent-subtle);
 }

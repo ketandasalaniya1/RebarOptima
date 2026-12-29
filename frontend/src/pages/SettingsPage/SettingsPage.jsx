@@ -108,7 +108,7 @@ export default function SettingsPage() {
           <div className="settings-card-header-flex">
             <div>
               <h3 className="settings-card-title">
-                <Scale size={18} style={{ marginRight: '8px', color: 'var(--accent)' }} /> Reusable Remnant & Scrap Cut-Off Rules
+                <Scale size={18} style={{ marginRight: '8px', color: 'var(--accent-text)' }} /> Reusable Remnant & Scrap Cut-Off Rules
               </h3>
               <p className="settings-card-desc">
                 Define the minimum threshold length for each bar diameter. Leftover pieces shorter than this length go to <strong>Scrap/Waste</strong> (logged as scrap). Leftover pieces equal to or longer than this length are saved as <strong>Reusable Remnants</strong> to be reused in future cutting batches.
@@ -317,7 +317,7 @@ export default function SettingsPage() {
                 }}>
                   <div>
                     <span style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-secondary)' }}>Current Plan</span>
-                    <h4 style={{ margin: '4px 0 0 0', fontSize: '18px', fontWeight: '700', color: 'var(--text-main)' }}>{storageData.planName || 'Free / Trial Plan'}</h4>
+                    <h4 style={{ margin: '4px 0 0 0', fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)' }}>{storageData.planName || 'Free / Trial Plan'}</h4>
                     {storageData.endDate && (
                       <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: 'var(--text-secondary)' }}>
                         Valid through: {new Date(storageData.endDate).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
@@ -349,7 +349,7 @@ export default function SettingsPage() {
                 <div style={{ width: '100%', height: '8px', background: 'var(--border-color)', borderRadius: '4px', overflow: 'hidden' }}>
                   <div style={{ 
                     height: '100%', 
-                    background: (storageData.consumedMB / storageData.maxMB) > 0.9 ? '#ef4444' : 'var(--primary-color)', 
+                    background: (storageData.consumedMB / storageData.maxMB) > 0.9 ? '#ef4444' : 'var(--accent)', 
                     width: `${Math.min((storageData.consumedMB / storageData.maxMB) * 100, 100)}%` 
                   }}></div>
                 </div>

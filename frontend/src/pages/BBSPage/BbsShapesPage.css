@@ -52,8 +52,8 @@
 }
 
 .bbs-shapes-tab.active {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
+  color: var(--accent-text);
+  border-bottom-color: var(--accent-text);
 }
 
 /* ── Grid ───────────────────────────────── */
@@ -92,7 +92,7 @@
 
 .bbs-shape-card-badge.is-code {
   background: var(--accent-alpha, rgba(16, 185, 129, 0.1));
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .bbs-shape-card-badge.custom {

@@ -259,7 +259,7 @@ export default function ReportBuilderModal({
                 <button
                   type="button"
                   onClick={() => selectAllSections(true)}
-                  style={{ background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', fontWeight: 600 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--accent-text)', cursor: 'pointer', fontWeight: 600 }}
                 >
                   Select All
                 </button>

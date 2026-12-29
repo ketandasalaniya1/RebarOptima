@@ -92,7 +92,7 @@
 
 .tab-btn.active {
   background: var(--card-bg);
-  color: var(--accent);
+  color: var(--accent-text);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
@@ -327,7 +327,7 @@
 }
 
 .search-input:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.12);
 }
 
@@ -354,8 +354,8 @@
 
 .btn-table-filter.active {
   background: rgba(112, 22, 210, 0.1);
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
 }
 
 .filter-count-badge {
@@ -395,8 +395,8 @@
 
 .btn-table-toggle-group.active {
   background: rgba(112, 22, 210, 0.08);
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
 }
 
 .btn-table-action-subtle {
@@ -515,7 +515,7 @@
 
 .filter-input:focus,
 .filter-select:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 
 .active-chips-row {
@@ -539,7 +539,7 @@
   align-items: center;
   gap: 6px;
   background: rgba(112, 22, 210, 0.08);
-  color: var(--accent);
+  color: var(--accent-text);
   padding: 3px 10px;
   border-radius: 16px;
   font-size: 12px;
@@ -676,7 +676,7 @@
 .batch-chevron-btn {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--accent, #6366f1);
+  color: var(--accent-text);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -906,7 +906,7 @@
 }
 
 .text-accent {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ── Nested Sub-Table in Batch Rows ── */
@@ -1346,7 +1346,7 @@
 
 .voucher-input:focus,
 .voucher-select:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.12);
 }
 

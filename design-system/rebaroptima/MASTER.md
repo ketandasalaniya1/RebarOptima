@@ -1,11 +1,11 @@
 # RebarOptima design system
 
-**Status:** proposed. No app code uses it yet.
+**Status:** approved. Rollout step 1 is done: the app uses these tokens, shared components and sidebar. Pages still have their old layouts.
 
 | File | What it is |
 |------|------------|
 | `MASTER.md` | The rules. Read this before changing any screen. |
-| `tokens.css` | The values. The source of truth for every colour, size and space. |
+| `frontend/src/tokens.css` | The values. The source of truth for every colour, size and space. |
 | `preview.html` | What it looks like. Open it in a browser and switch theme, mode and touch size. It holds a copy of `tokens.css`, so update both together. |
 | `pages/<page>.md` | Exceptions for one page. Add one only when a page needs to break a rule here. It overrides this file. |
 
@@ -42,7 +42,7 @@ Both get the same design. Touch screens get larger targets, not a different app.
 
 ## Colour
 
-Use the variables in `tokens.css`. Never write a hex value in a page's CSS or JSX.
+Use the variables in `frontend/src/tokens.css`. Never write a hex value in a page's CSS or JSX.
 
 | Need | Use |
 |------|-----|
@@ -166,7 +166,7 @@ A dot beside every bar diameter, drawn at half a pixel per millimetre, so 8 mm i
 | Info | `calendar` | Planned |
 | Neutral | `file-pen-line` | Draft, Inactive |
 
-`StatusBadge.jsx` shows Inactive in red today. It isn't an error, so it becomes neutral.
+Inactive is neutral, not red, because it isn't an error. `StatusBadge.jsx` picks the tone and icon from the status.
 
 ### Forms
 
@@ -220,7 +220,7 @@ This refines the plan Batch History and batch reports already draw.
 - Everything works with a keyboard, with a visible 2px focus ring.
 - Icon-only buttons have an `aria-label` that names the item: "Delete 16 mm, 12 m entry".
 - Never rely on colour alone.
-- Dialogs keep focus inside while open and return it when closed. `AppModal.jsx` doesn't do either yet.
+- Dialogs keep focus inside while open and return it when closed. `AppModal.jsx` does both, so build new dialogs with it.
 
 ## What was rejected from the plugin's draft
 
@@ -245,10 +245,11 @@ The design was then checked with [unslop](https://github.com/heydamir/unslop) by
 
 ## Rollout
 
-1. **Shared parts, no page redesigns.**
-   - Move `tokens.css` into `index.css`.
-   - Replace `color: var(--accent)` with `color: var(--accent-text)` everywhere in the same change. There are 121 uses in CSS, plus some in JSX. Skipping this makes accent text harder to read in dark mode.
-   - Update `components/ui` and `SideNavbar`.
+1. **Shared parts, no page redesigns.** Done.
+   - The tokens are in `frontend/src/tokens.css`, imported by `index.css`.
+   - Accent-coloured text uses `--accent-text` everywhere.
+   - `components/ui`, the sidebar, project selector, breadcrumbs and theme switch follow this document.
+   - Receipts, slips and printed reports always use the light values. The list of white areas is at the end of `tokens.css`, so add new ones there.
 2. **Overview**, as the trial page.
 3. **Projects and Inventory.**
 4. **Attendance, Petty Cash and Ledger.** Check the Ledger PDF.

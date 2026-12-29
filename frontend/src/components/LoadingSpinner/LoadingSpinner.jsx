@@ -9,7 +9,6 @@ export default function LoadingSpinner({
   return (
     <div className="app-loading-container" style={{ minHeight }}>
       <div className={`app-loader-wrapper size-${size}`}>
-        <div className="app-loader-glow"></div>
         <div className="app-loader-spinner"></div>
       </div>
       {message && <p className="app-loading-text">{message}</p>}

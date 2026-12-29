@@ -84,7 +84,7 @@ export default function ProjectSelector() {
               className="ps-create-btn"
               onClick={() => dispatch(openCreateModal())}
             >
-              <Plus size={14} />
+              <Plus size={16} />
               <span>Create Project</span>
             </button>
           ) : (
@@ -110,9 +110,9 @@ export default function ProjectSelector() {
           <Building2 size={18} className="ps-trigger-icon" />
         </div>
         <div className="ps-trigger-info">
-          <span className="ps-label">Active Project</span>
+          <span className="ps-label">Active project</span>
           <span className="ps-name" title={selectedProject?.name || 'Select a project'}>
-            {selectedProject ? selectedProject.name : 'Select a project...'}
+            {selectedProject ? selectedProject.name : 'Select a project'}
           </span>
         </div>
         <ChevronDown size={16} className={`ps-chevron ${isOpen ? 'rotated' : ''}`} />
@@ -122,10 +122,11 @@ export default function ProjectSelector() {
         <div className="project-selector-dropdown" role="listbox">
           {projects.length > 3 && (
             <div className="ps-search-bar">
-              <Search size={14} className="ps-search-icon" />
+              <Search size={16} className="ps-search-icon" />
               <input
                 type="text"
-                placeholder="Search projects..."
+                placeholder="Search projects"
+                aria-label="Search projects"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 autoFocus
@@ -137,7 +138,7 @@ export default function ProjectSelector() {
           <div className="ps-list">
             {filteredProjects.length === 0 ? (
               <div className="ps-no-matches">
-                <AlertCircle size={14} />
+                <AlertCircle size={16} />
                 <span>No matching projects</span>
               </div>
             ) : (
@@ -178,7 +179,7 @@ export default function ProjectSelector() {
                 className="ps-footer-action ps-action-create"
                 onClick={handleCreateNew}
               >
-                <Plus size={14} />
+                <Plus size={16} />
                 <span>Create New Project</span>
               </button>
             )}
@@ -187,7 +188,7 @@ export default function ProjectSelector() {
               className="ps-footer-action ps-action-manage"
               onClick={handleManageProjects}
             >
-              <FolderKanban size={14} />
+              <FolderKanban size={16} />
               <span>All Projects</span>
             </button>
           </div>

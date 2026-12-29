@@ -156,7 +156,6 @@ export default function Breadcrumbs() {
       </ol>
       {selectedProject && (
         <div className="bc-project-badge" title="Active Project">
-          <span className="bc-project-dot"></span>
           <span className="bc-project-name">{selectedProject.name}</span>
           <span className="bc-project-type">({selectedProject.projectType || 'Project'})</span>
         </div>

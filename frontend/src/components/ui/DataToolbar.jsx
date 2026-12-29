@@ -5,7 +5,7 @@ import './ui.css';
 export default function DataToolbar({
   searchValue = '',
   onSearchChange,
-  searchPlaceholder = 'Search…',
+  searchPlaceholder = 'Search',
   filters,
   countLabel,
   className = '',
@@ -14,7 +14,7 @@ export default function DataToolbar({
     <div className={`ro-toolbar${className ? ` ${className}` : ''}`}>
       {onSearchChange ? (
         <div className="ro-toolbar__search">
-          <Search size={16} className="ro-toolbar__search-icon" aria-hidden />
+          <Search size={16} className="ro-toolbar__search-icon" aria-hidden="true" />
           <input
             type="search"
             value={searchValue}

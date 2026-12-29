@@ -7,6 +7,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import dns from 'dns';
 import { solve1DCSP } from './batches/optimizer.engine';
+import { assertStockBelongsToCompany } from './batches/stock-ownership';
 import { createBBSRouter } from './bbs/bbs.routes';
 import { createCastingRouter } from './casting/casting.routes';
 import { verifyMultiDocumentTransactionRollback } from './casting/casting.inventory.service';
@@ -3223,6 +3224,7 @@ app.post('/api/batches', authMiddleware, requirePermission('optimizer', 'create'
     const userDoc = await db.collection('users').findOne({ _id: new ObjectId(req.user.sub) });
     const companyId = userDoc ? new ObjectId(userDoc.companyId) : null;
     const { batchName, inputStock, requiredParts, layouts, summary, projectId } = req.body;
+    await assertStockBelongsToCompany(db, companyId, layouts);
     const scrapRules = await ensureScrapRules(db, companyId as any);
     const rulesMap = new Map(scrapRules.map((r: any) => [r.diameter, r.scrapLengthThreshold]));
     let totalScrapKg = 0, totalRemnantKg = 0;
@@ -3303,7 +3305,7 @@ app.post('/api/batches', authMiddleware, requirePermission('optimizer', 'create'
     });
 
     res.status(201).json({ _id: batch.insertedId, batchName, summary: { ...summary, totalScrapKg, totalRemnantKg } });
-  } catch (e: any) { console.error(e); res.status(500).json({ message: e.message }); }
+  } catch (e: any) { console.error(e); res.status(e.status || 500).json({ message: e.message, code: e.code }); }
 });
 
 app.get('/api/batches', authMiddleware, requirePermission('history', 'view'), async (req: any, res) => {

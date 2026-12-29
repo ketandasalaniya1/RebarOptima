@@ -9,7 +9,6 @@ import {
   Users,
   Calendar,
   Clock,
-  Database,
   RefreshCw,
   AlertCircle
 } from 'lucide-react';
@@ -37,7 +36,6 @@ export default function ProjectManagementPage() {
   const [kpis, setKpis] = useState(null);
 
   const [isLoading, setIsLoading] = useState(true);
-  const [isSeeding, setIsSeeding] = useState(false);
   const [isDelayModalOpen, setIsDelayModalOpen] = useState(false);
   const [error, setError] = useState(null);
 
@@ -92,18 +90,6 @@ export default function ProjectManagementPage() {
       setInspections(inspRes?.data || []);
     } catch (err) {
       console.error('Error loading project details:', err);
-    }
-  };
-
-  const handleSeedData = async () => {
-    try {
-      setIsSeeding(true);
-      await pmApi.seedSampleData();
-      await loadProjectsAndKpis();
-    } catch (err) {
-      alert(err.message || 'Failed to seed sample project');
-    } finally {
-      setIsSeeding(false);
     }
   };
 
@@ -174,15 +160,6 @@ export default function ProjectManagementPage() {
           >
             <RefreshCw size={16} />
           </button>
-
-          <RoleGate permission="projectManagement.settings"><button
-            className="pm-btn pm-btn-secondary"
-            onClick={handleSeedData}
-            disabled={isSeeding}
-          >
-            <Database size={16} />
-            <span>{isSeeding ? 'Seeding...' : 'Seed Sample Project'}</span>
-          </button></RoleGate>
         </div>
       </div>
 
@@ -230,8 +207,6 @@ export default function ProjectManagementPage() {
                   setSelectedProjectId(id);
                   setActiveTab('gantt');
                 }}
-                onSeedData={handleSeedData}
-                isSeeding={isSeeding}
               />
             )}
 

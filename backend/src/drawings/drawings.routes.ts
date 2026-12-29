@@ -22,6 +22,7 @@ import {
   resolveCanonicalProjectId
 } from '../projects/module-project-adapter';
 import { projectIdQuery } from '../projects/project-access';
+import { listProjectBlocks } from '../projects/project-blocks.service';
 import { PermissionGuard } from '../auth/role-permission';
 
 export async function convertDwgToDxfGz(fileDataOrB64: string): Promise<{ dxfDataGz: Buffer; dxfSizeBytes: number } | null> {
@@ -57,6 +58,17 @@ export async function convertDwgToDxfGz(fileDataOrB64: string): Promise<{ dxfDat
     try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch { }
   }
   return null;
+}
+
+/** Name of the signed-in user. The login token has no name in it, so look it up once per request. */
+async function actorName(req: any, db: any): Promise<string> {
+  const id = String(req.user?.sub || '');
+  if (!req.user?.name && ObjectId.isValid(id)) {
+    const user = await db.collection('users').findOne({ _id: new ObjectId(id) }, { projection: { firstName: 1, lastName: 1 } });
+    const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
+    if (name) req.user.name = name;
+  }
+  return req.user?.name || req.user?.email || 'Unknown user';
 }
 
 export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: PermissionGuard) {
@@ -267,7 +279,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
         title: `Project ${newProject.projectName} Created`,
         description: `New project [${newProject.projectCode}] added to drawing management workspace.`,
         performedById: req.user?.sub,
-        performedByName: req.user?.name || req.user?.email || 'Administrator'
+        performedByName: await actorName(req, db)
       });
 
       return res.status(201).json(newProject);
@@ -358,6 +370,14 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
       let blocks: any[] = [];
       if (projectId && projectId !== 'all') {
         const pStr = String(projectId);
+        const project = await db.collection('projects').findOne(projectIdQuery(pStr, companyId));
+        if (project) {
+          blocks = (await listProjectBlocks(db, String(project._id)))
+            .map((b: any) => ({ _id: String(b._id), name: b.name, code: b.code }));
+        }
+      }
+      if (blocks.length === 0 && projectId && projectId !== 'all') {
+        const pStr = String(projectId);
         const crmBlocks = await db.collection('crm_blocks').find({
           companyId,
           $or: [
@@ -368,17 +388,10 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
         if (crmBlocks.length > 0) {
           blocks = crmBlocks.map((b: any) => ({
             _id: String(b._id),
-            name: b.blockName || b.name || 'Block A',
+            name: b.blockName || b.name,
             code: b.prefix || 'BLK'
           }));
         }
-      }
-      if (blocks.length === 0) {
-        blocks = [
-          { _id: 'blk-a', name: 'Block A', code: 'A' },
-          { _id: 'blk-b', name: 'Block B', code: 'B' },
-          { _id: 'blk-t1', name: 'Tower 1', code: 'T1' }
-        ];
       }
       return res.json(blocks);
     } catch (err: any) {
@@ -689,7 +702,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
           mimeType: fType === 'pdf' ? 'application/pdf' : fType === 'svg' ? 'image/svg+xml' : 'application/octet-stream',
           checksumSha256: calculateFileChecksum(fileData),
           uploadedById: req.user?.sub || 'usr-lead',
-          uploadedByName: req.user?.name || req.user?.email || 'Rahul Singh',
+          uploadedByName: await actorName(req, db),
           createdAt: now
         });
       }
@@ -713,7 +726,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
         isPublished: false,
         isSuperseded: false,
         uploadedById: req.user?.sub || 'usr-lead',
-        uploadedByName: req.user?.name || req.user?.email || 'Rahul Singh',
+        uploadedByName: await actorName(req, db),
         uploadedAt: now,
         createdAt: now,
         updatedAt: now
@@ -727,7 +740,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
         projectCode,
         projectName,
         blockId: blockId ? String(blockId) : undefined,
-        blockName: blockName || 'Block A',
+        blockName: blockName || 'General',
         disciplineId: dId,
         disciplineCode: discipline.code,
         disciplineName: discipline.name,
@@ -747,7 +760,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
         assignedControllerName: req.user?.name || 'Document Controller',
         tags: Array.isArray(tags) ? tags : ['Floor Plan', discipline.name],
         isArchived: false,
-        createdBy: req.user?.name || 'Rahul Singh',
+        createdBy: await actorName(req, db),
         createdById: req.user?.sub,
         createdAt: now,
         updatedAt: now
@@ -764,7 +777,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
         drawingNumber: dwNumber,
         revisionNumber: 'R00',
         performedById: req.user?.sub,
-        performedByName: req.user?.name || 'Rahul Singh'
+        performedByName: await actorName(req, db)
       });
 
       return res.status(201).json(newDrawing);
@@ -980,7 +993,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
             revisionNumber: matchRev.revisionNumber,
             version: revNum,
             drawingNumber: matchRev.drawingNumber,
-            uploadedByName: matchRev.uploadedByName || 'Rahul Singh',
+            uploadedByName: matchRev.uploadedByName || 'Unknown user',
             uploadedAt: matchRev.uploadedAt || matchRev.createdAt
           }
         });
@@ -1064,7 +1077,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
           mimeType: rType === 'pdf' ? 'application/pdf' : rType === 'svg' ? 'image/svg+xml' : 'application/octet-stream',
           checksumSha256: checksum,
           uploadedById: req.user?.sub || 'usr-lead',
-          uploadedByName: req.user?.name || req.user?.email || 'Rahul Singh',
+          uploadedByName: await actorName(req, db),
           createdAt: now
         });
       }
@@ -1090,7 +1103,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
         isPublished: false,
         isSuperseded: false,
         uploadedById: req.user?.sub || 'usr-lead',
-        uploadedByName: req.user?.name || req.user?.email || 'Rahul Singh',
+        uploadedByName: await actorName(req, db),
         uploadedAt: now,
         createdAt: now,
         updatedAt: now
@@ -1124,7 +1137,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
         drawingNumber: drawing.drawingNumber,
         revisionNumber,
         performedById: req.user?.sub,
-        performedByName: req.user?.name || 'Rahul Singh'
+        performedByName: await actorName(req, db)
       });
 
       return res.status(201).json(newRev);
@@ -1192,7 +1205,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
         drawingNumber: revision.drawingNumber,
         revisionNumber: revision.revisionNumber,
         performedById: req.user?.sub,
-        performedByName: req.user?.name || 'Document Controller'
+        performedByName: await actorName(req, db)
       });
 
       return res.json({ message: 'Submitted for review successfully', status: 'Under Review' });
@@ -1226,7 +1239,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
           drawingId: dId,
           revisionId: rId,
           reviewerId: req.user?.sub || 'usr-rev',
-          reviewerName: req.user?.name || 'Reviewer',
+          reviewerName: await actorName(req, db),
           reviewerRole: 'Peer Reviewer',
           isMandatory: false,
           status: status || 'Reviewed',
@@ -1267,9 +1280,9 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
         entityId: String(rId),
         action: status === 'Changes Requested' ? 'CHANGES_REQUESTED' : 'REVIEW_RECORDED',
         title: `Review Logged: ${status}`,
-        description: `Reviewer ${req.user?.name || 'User'} recorded verdict [${status}]: "${comments.substring(0, 60)}".`,
+        description: `${await actorName(req, db)} recorded verdict [${status}]: "${comments.substring(0, 60)}".`,
         performedById: req.user?.sub,
-        performedByName: req.user?.name || 'Reviewer'
+        performedByName: await actorName(req, db)
       });
 
       return res.json({ message: 'Review recorded successfully', newStatus: nextStatus });
@@ -1463,12 +1476,8 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
         purpose: purpose || 'For Construction',
         issueDate: issueDate || now.toISOString().split('T')[0],
         issuedById: req.user?.sub || 'usr-lead',
-        issuedByName: req.user?.name || req.user?.email || 'Rahul Singh',
-        recipients: (Array.isArray(recipients) && recipients.length > 0 ? recipients : [
-          { email: 'john@abcconstruction.com', name: 'John Doe', organization: 'Client - ABC Constructions', type: 'External' },
-          { email: 'ravi@rebaroptima.com', name: 'Ravi Shah', organization: 'Structural Team', type: 'Internal' },
-          { email: 'neha@rebaroptima.com', name: 'Neha Patel', organization: 'Internal PM', type: 'Internal' }
-        ]).map((r: any) => ({
+        issuedByName: await actorName(req, db),
+        recipients: (Array.isArray(recipients) ? recipients : []).map((r: any) => ({
           ...r,
           token: r.token || Math.random().toString(36).slice(2) + Date.now().toString(36),
           type: r.type || (r.email?.includes('@rebaroptima.com') ? 'Internal' : 'External'),
@@ -1498,7 +1507,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
         title: `Transmittal ${transmittalNumber} Issued`,
         description: `Issued transmittal [${transmittalNumber}] for ${purpose} containing ${items.length} drawings to ${newTransmittal.recipients.map((r: any) => r.name).join(', ')}.`,
         performedById: req.user?.sub,
-        performedByName: req.user?.name || 'Rahul Singh'
+        performedByName: await actorName(req, db)
       });
 
       return res.status(201).json(newTransmittal);

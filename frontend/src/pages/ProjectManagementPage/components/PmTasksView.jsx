@@ -442,7 +442,7 @@ export default function PmTasksView({ project, tasks = [], onRefreshTasks, onOpe
               {hierarchicalGroups.groups.length === 0 && hierarchicalGroups.orphans.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="pm-empty-td">
-                    No project activities found. Click &quot;Add Activity&quot; or &quot;Seed Sample Project&quot; to begin.
+                    No tasks yet. Use &quot;Add Activity&quot; to add the first one.
                   </td>
                 </tr>
               ) : (

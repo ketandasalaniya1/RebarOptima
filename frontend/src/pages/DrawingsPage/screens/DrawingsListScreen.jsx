@@ -62,7 +62,7 @@ export default function DrawingsListScreen({
   // New Drawing Modal
   const [showNewModal, setShowNewModal] = useState(false);
   const [newForm, setNewForm] = useState({
-    blockName: 'Block A',
+    blockName: '',
     disciplineCode: 'ARCH',
     level: 'L1',
     drawingNumber: '',
@@ -172,9 +172,10 @@ export default function DrawingsListScreen({
                 value={newForm.blockName}
                 onChange={(e) => setNewForm({ ...newForm, blockName: e.target.value })}
               >
-                <option value="Block A">Block A</option>
-                <option value="Block B">Block B</option>
-                <option value="Tower 1">Tower 1</option>
+                <option value="">Whole project</option>
+                {blocks.map((b) => (
+                  <option key={b._id || b.name} value={b.name}>{b.name}</option>
+                ))}
               </select>
             </div>
 

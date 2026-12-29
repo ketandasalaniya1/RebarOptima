@@ -14,14 +14,6 @@ import {
   RefreshCw
 } from 'lucide-react';
 
-const PARTY_OPTIONS = [
-  'Client - ABC Constructions',
-  'Structural Consultant - Matrix Engineering',
-  'General Contractor - Apex Infra',
-  'Site Project Manager',
-  'MEP Consultant'
-];
-
 const PURPOSE_OPTIONS = [
   'FOR_CONSTRUCTION',
   'FOR_APPROVAL',
@@ -45,7 +37,7 @@ export default function TransmittalsScreen({
   const allDrawings = drawingsData?.drawings || [];
 
   // Form states
-  const [toParty, setToParty] = useState(PARTY_OPTIONS[0]);
+  const [toParty, setToParty] = useState('');
   const [purpose, setPurpose] = useState(PURPOSE_OPTIONS[0]);
   const [notes, setNotes] = useState('Please find the latest approved drawings for execution.');
   const [selectedDrawings, setSelectedDrawings] = useState([]);
@@ -73,7 +65,7 @@ export default function TransmittalsScreen({
             for (const r of t.recipients) {
               flatList.push({
                 id: r.id || `${t._id}-${r.email}`,
-                recipient: r.email || r.name || 'Recipient',
+                recipient: r.name || r.email || 'Recipient',
                 type: r.type || 'External',
                 sentAt: sentDateStr,
                 viewedAt: r.viewedAt ? new Date(r.viewedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—',
@@ -143,7 +135,7 @@ export default function TransmittalsScreen({
           revisionNumber: d.currentRevisionNumber || 'R00'
         })),
         recipients: [
-          { email: 'site.contractor@apex.com', name: toParty, organization: toParty, type: 'External' }
+          { name: toParty.trim(), organization: toParty.trim(), type: 'External' }
         ]
       };
 
@@ -284,16 +276,22 @@ export default function TransmittalsScreen({
 
           <form onSubmit={handleSendTransmittal} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="ro-upload-field">
-              <label className="ro-field-label">To Party *</label>
-              <select
+              <label className="ro-field-label" htmlFor="transmittal-to">Send to *</label>
+              <input
+                id="transmittal-to"
+                type="text"
                 className="ro-form-select"
+                list="transmittal-past-recipients"
+                placeholder="Company or person receiving the drawings"
+                required
                 value={toParty}
                 onChange={(e) => setToParty(e.target.value)}
-              >
-                {PARTY_OPTIONS.map((p) => (
-                  <option key={p} value={p}>{p}</option>
+              />
+              <datalist id="transmittal-past-recipients">
+                {[...new Set(trackingList.map((t) => t.recipient))].map((name) => (
+                  <option key={name} value={name} />
                 ))}
-              </select>
+              </datalist>
             </div>
 
             <div className="ro-upload-field">

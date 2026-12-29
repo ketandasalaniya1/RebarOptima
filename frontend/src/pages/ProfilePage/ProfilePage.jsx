@@ -693,22 +693,6 @@ export default function ProfilePage({ onNavigate }) {
                     />
                     <span className="form-hint">End allowance trimmed off damaged raw stock ends before cutting (standard: 25 mm).</span>
                   </div>
-
-                  <div className="form-group">
-                    <label className="form-label">Default Optimization Engine</label>
-                    <select 
-                      className="form-input form-select"
-                      value={currentPrefs.defaultAlgorithm || 'genetic'}
-                      onChange={(e) => setFormData({
-                        ...formData,
-                        preferences: { ...currentPrefs, defaultAlgorithm: e.target.value }
-                      })}
-                    >
-                      <option value="genetic">Genetic Algorithm (Yield Priority - Minimal Steel Scrap)</option>
-                      <option value="first-fit">Best-Fit Decreasing (Speed Priority - Instant Results)</option>
-                    </select>
-                    <span className="form-hint">Preferred cutting pattern calculation strategy.</span>
-                  </div>
                 </div>
               </div>
 

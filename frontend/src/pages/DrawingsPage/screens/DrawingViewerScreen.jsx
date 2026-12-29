@@ -628,15 +628,15 @@ export default function DrawingViewerScreen({
             </div>
             <div className="ro-detail-card">
               <span className="ro-detail-label">Block / Tower</span>
-              <span className="ro-detail-val">{drawing.blockName || 'Block A'}</span>
+              <span className="ro-detail-val">{drawing.blockName || '—'}</span>
             </div>
             <div className="ro-detail-card">
               <span className="ro-detail-label">Level / Floor</span>
-              <span className="ro-detail-val">{drawing.level || 'L1 (Level 1)'}</span>
+              <span className="ro-detail-val">{drawing.level || '—'}</span>
             </div>
             <div className="ro-detail-card">
               <span className="ro-detail-label">Discipline</span>
-              <span className="ro-detail-val">{drawing.disciplineName || drawing.disciplineCode || 'Architectural'}</span>
+              <span className="ro-detail-val">{drawing.disciplineName || drawing.disciplineCode || '—'}</span>
             </div>
             <div className="ro-detail-card">
               <span className="ro-detail-label">Drawing Type</span>
@@ -644,7 +644,7 @@ export default function DrawingViewerScreen({
             </div>
             <div className="ro-detail-card">
               <span className="ro-detail-label">Created By</span>
-              <span className="ro-detail-val">{drawing.createdBy || 'Rahul Singh'}</span>
+              <span className="ro-detail-val">{drawing.createdBy || '—'}</span>
             </div>
             <div className="ro-detail-card">
               <span className="ro-detail-label">Created Date</span>
@@ -711,7 +711,7 @@ export default function DrawingViewerScreen({
                         {r.changeDescription || 'Initial issue'}
                       </td>
                       <td style={{ color: 'var(--text-secondary, #475569)' }}>
-                        {r.uploadedByName || 'Rahul S.'}
+                        {r.uploadedByName || '—'}
                       </td>
                       <td style={{ color: 'var(--text-secondary, #475569)' }}>
                         {formatDate(r.uploadedAt || r.createdAt)}

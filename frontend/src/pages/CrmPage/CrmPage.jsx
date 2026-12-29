@@ -5,7 +5,7 @@ import {
   FileText, CreditCard, BarChart3, Settings as SettingsIcon,
   Search, Plus, Filter, Phone, Mail, Clock, DollarSign,
   ChevronRight, ArrowRight, AlertCircle, CheckCircle, X,
-  Printer, RefreshCw, Eye, Sparkles, Building, UserCheck,
+  Printer, RefreshCw, Eye, Building, UserCheck,
   MessageSquare, Send, Share2, Download, ChevronLeft,
   GripVertical, FileSpreadsheet, MapPin, Lock, Unlock
 } from 'lucide-react';
@@ -15,91 +15,6 @@ import { selectHasFeature } from '../../store/slices/permissionsSlice';
 import { useActiveProject } from '../../hooks/useActiveProject';
 import { PageHeader } from '../../components/ui';
 import './CrmPage.css';
-
-// ── 2D ARCHITECTURAL FLOOR PLAN BLUEPRINT VECTOR COMPONENT (SCREENSHOTS 1 & 2) ──
-function FloorPlanBlueprint({ unit }) {
-  const config = (unit?.configuration || '2BHK').toUpperCase();
-  const is1Bhk = config.includes('1');
-  const is3Bhk = config.includes('3');
-  const is4Bhk = config.includes('4') || config.includes('PENTHOUSE');
-
-  return (
-    <svg viewBox="0 0 520 280" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%', borderRadius: '8px' }}>
-      <defs>
-        <pattern id="cadGrid" width="20" height="20" patternUnits="userSpaceOnUse">
-          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" strokeWidth="0.75" />
-        </pattern>
-      </defs>
-      {/* CAD Paper Background */}
-      <rect width="520" height="280" fill="#f8fafc" />
-      <rect width="520" height="280" fill="url(#cadGrid)" />
-
-      {/* Outer Structural Perimeter Walls */}
-      <rect x="20" y="20" width="480" height="240" fill="#ffffff" stroke="#1e293b" strokeWidth="4" rx="3" />
-
-      {/* Room 1: Living & Dining Grand Salon */}
-      <rect x="25" y="25" width="260" height="135" fill="#f1f5f9" stroke="#334155" strokeWidth="2" />
-      <text x="155" y="75" textAnchor="middle" fill="#0f172a" fontSize="13" fontWeight="800" letterSpacing="0.03em">LIVING & DINING SALON</text>
-      <text x="155" y="94" textAnchor="middle" fill="#64748b" fontSize="10" fontWeight="600">6.2m × 4.4m (294 SQ.FT)</text>
-      {/* Sofa L-Sectional */}
-      <rect x="40" y="40" width="35" height="75" rx="3" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1" />
-      <rect x="75" y="80" width="55" height="35" rx="3" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1" />
-      {/* Coffee Table */}
-      <rect x="90" y="52" width="36" height="22" rx="2" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1" />
-
-      {/* Balcony / Sky Deck (Matching Screenshot 1 & 2) */}
-      <rect x="285" y="25" width="210" height="55" fill="#ecfdf5" stroke="#059669" strokeWidth="2" strokeDasharray="5 3" />
-      <text x="390" y="50" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="800">🌿 PANORAMIC BALCONY DECK</text>
-      <text x="390" y="65" textAnchor="middle" fill="#059669" fontSize="9" fontWeight="600">4.8m × 1.6m • Sky View</text>
-      <line x1="300" y1="28" x2="300" y2="78" stroke="#059669" strokeWidth="1" strokeDasharray="3 3" />
-      <line x1="480" y1="28" x2="480" y2="78" stroke="#059669" strokeWidth="1" strokeDasharray="3 3" />
-
-      {/* Room 2: Master Suite */}
-      <rect x="285" y="80" width="210" height="110" fill="#f8fafc" stroke="#334155" strokeWidth="2" />
-      <text x="390" y="125" textAnchor="middle" fill="#0f172a" fontSize="12" fontWeight="800">MASTER BEDROOM</text>
-      <text x="390" y="142" textAnchor="middle" fill="#64748b" fontSize="10" fontWeight="600">4.4m × 3.8m (180 SQ.FT)</text>
-      {/* King Bed with Pillows */}
-      <rect x="360" y="92" width="60" height="60" rx="3" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1" />
-      <rect x="365" y="96" width="22" height="14" rx="2" fill="#f1f5f9" />
-      <rect x="393" y="96" width="22" height="14" rx="2" fill="#f1f5f9" />
-
-      {/* Master En-Suite Bathroom */}
-      <rect x="375" y="190" width="120" height="70" fill="#f1f5f9" stroke="#334155" strokeWidth="2" />
-      <text x="435" y="222" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="800">EN-SUITE BATH</text>
-      <text x="435" y="238" textAnchor="middle" fill="#64748b" fontSize="9">2.6m × 1.8m</text>
-      <circle cx="470" cy="245" r="12" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1" />
-
-      {/* Modular Kitchen & Utility */}
-      <rect x="25" y="160" width="145" height="100" fill="#f8fafc" stroke="#334155" strokeWidth="2" />
-      <text x="97" y="202" textAnchor="middle" fill="#0f172a" fontSize="11" fontWeight="800">MODULAR KITCHEN</text>
-      <text x="97" y="218" textAnchor="middle" fill="#64748b" fontSize="9">3.4m × 2.6m</text>
-      <path d="M 30 165 L 160 165 L 160 190 L 60 190 L 60 255 L 30 255 Z" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1" />
-      <circle cx="45" cy="178" r="6" fill="#f1f5f9" stroke="#94a3b8" strokeWidth="1" />
-      <circle cx="140" cy="178" r="8" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1" />
-
-      {/* Secondary Bedroom / Guest Bedroom */}
-      <rect x="170" y="160" width="205" height="100" fill="#f1f5f9" stroke="#334155" strokeWidth="2" />
-      <text x="272" y="202" textAnchor="middle" fill="#0f172a" fontSize="11" fontWeight="800">
-        {is1Bhk ? 'HOME OFFICE / FOYER' : (is3Bhk || is4Bhk ? 'BEDROOM 2 (DELUXE)' : 'GUEST BEDROOM')}
-      </text>
-      <text x="272" y="218" textAnchor="middle" fill="#64748b" fontSize="9">3.8m × 3.2m</text>
-      {!is1Bhk && (
-        <rect x="245" y="222" width="55" height="34" rx="2" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1" />
-      )}
-
-      {/* Door Swing Arcs */}
-      <path d="M 285 110 A 25 25 0 0 1 310 135" fill="none" stroke="#64748b" strokeWidth="1.2" strokeDasharray="3 2" />
-      <path d="M 170 185 A 25 25 0 0 1 195 210" fill="none" stroke="#64748b" strokeWidth="1.2" strokeDasharray="3 2" />
-      <path d="M 375 210 A 20 20 0 0 1 395 230" fill="none" stroke="#64748b" strokeWidth="1.2" strokeDasharray="3 2" />
-
-      {/* CAD Title Block Badge */}
-      <rect x="35" y="32" width="145" height="24" rx="4" fill="#0f172a" />
-      <text x="107" y="48" textAnchor="middle" fill="#38bdf8" fontSize="10" fontWeight="800" letterSpacing="0.04em">
-        {unit?.unitCode ? `UNIT ${unit.unitCode}` : 'ARCHITECTURAL LAYOUT'} • {unit?.configuration || '2BHK'}
-      </text>
-    </svg>
-  );
-}
 
 export default function CrmPage() {
   const canManageLeads = useSelector((state) => selectHasFeature(state, 'crm', 'leads'));
@@ -493,22 +408,6 @@ export default function CrmPage() {
     }
   };
 
-  // Seed Enterprise Sample Real Estate Data
-  const handleSeedDemoData = async () => {
-    if (!window.confirm('Initialize enterprise demo data (Projects, Units, Rahul Shah multi-interest profile, and booking)?')) return;
-    setLoading(true);
-    try {
-      await crmApi.seedSampleData();
-      await loadProjects();
-      await loadDashboard();
-      alert('Enterprise demo dataset loaded successfully!');
-    } catch (err) {
-      alert('Seeding error: ' + err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   // Global Search Handler
   const handleGlobalSearch = async (val) => {
     setGlobalSearchTerm(val);
@@ -867,9 +766,6 @@ export default function CrmPage() {
           <RoleGate permission="crm.leads"><button className="crm-btn-secondary" onClick={() => setShowAddLeadModal(true)}>
             <Target size={16} /> New Lead
           </button></RoleGate>
-          <RoleGate permission="crm.settings"><button className="crm-btn-secondary" onClick={handleSeedDemoData} title="Seed Rahul Shah & Demo Real Estate Data">
-            <Sparkles size={16} color="var(--accent)" /> Load Demo Data
-          </button></RoleGate>
         </div>
       </div>
 
@@ -1133,7 +1029,7 @@ export default function CrmPage() {
                 {customers.length === 0 && (
                   <tr>
                     <td colSpan="9" style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-label)' }}>
-                      No customers found. Click "+ Add Customer Profile" or "Load Demo Data".
+                      No customers yet. Tap "New Customer" to add one.
                     </td>
                   </tr>
                 )}
@@ -1151,9 +1047,8 @@ export default function CrmPage() {
               <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
                 Showing unit interest enquiries. Each card represents a unique customer-to-unit opportunity with independent stage tracking.
               </div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--accent)', marginTop: '0.2rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <Sparkles size={13} />
-                <strong>JIRA-Style Drag & Drop Enabled:</strong> Drag cards between columns to change stages seamlessly.
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
+                Drag a card to another column to change its stage.
               </div>
             </div>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -1710,11 +1605,6 @@ export default function CrmPage() {
                         </span>
                       </div>
 
-                      {/* 2D Architectural CAD Blueprint Illustration */}
-                      <div className="crm-floorplan-preview">
-                        <FloorPlanBlueprint unit={activeInspected} />
-                      </div>
-
                       {/* Price Box with Rate per Sq.Ft */}
                       <div className="crm-inspect-price-box">
                         <div>
@@ -1727,7 +1617,6 @@ export default function CrmPage() {
                           <div className="crm-inspect-price-rate">
                             ₹{Math.round((activeInspected.askingPrice || activeInspected.basePrice || 0) / (activeInspected.carpetAreaSqFt || 1080)).toLocaleString()} / sq.ft
                           </div>
-                          <div style={{ fontSize: '0.68rem', color: '#10b981', fontWeight: 600 }}>All-inclusive base</div>
                         </div>
                       </div>
 
@@ -1735,7 +1624,7 @@ export default function CrmPage() {
                       <div className="crm-inspect-specs-grid">
                         <div className="crm-inspect-specs-item">
                           <span>TOWER / SECTION</span>
-                          <span>{activeInspected.buildingTower || activeInspected.sectionName || 'Tower A'}</span>
+                          <span>{activeInspected.buildingTower || activeInspected.sectionName || 'Not added'}</span>
                         </div>
                         <div className="crm-inspect-specs-item">
                           <span>FLOOR NUMBER</span>
@@ -1747,7 +1636,7 @@ export default function CrmPage() {
                         </div>
                         <div className="crm-inspect-specs-item">
                           <span>ORIENTATION</span>
-                          <span>{activeInspected.facing || 'East Garden View'}</span>
+                          <span>{activeInspected.facing || 'Not added'}</span>
                         </div>
                       </div>
 
@@ -2112,7 +2001,7 @@ export default function CrmPage() {
                 {bookings.length === 0 && (
                   <tr>
                     <td colSpan="9" style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-label)' }}>
-                      No active bookings. Click "+ New Unit Booking" or "Load Demo Data".
+                      No bookings yet.
                     </td>
                   </tr>
                 )}
@@ -2283,7 +2172,7 @@ export default function CrmPage() {
                         {selectedCustomer360.customer?.fullName}
                       </div>
                       <div className="crm-client-comm-tag">
-                        Last Active: {selectedCustomer360.activities?.[0] ? new Date(selectedCustomer360.activities[0].createdAt).toLocaleDateString() : 'Active Now'}
+                        Last Active: {selectedCustomer360.activities?.[0] ? new Date(selectedCustomer360.activities[0].createdAt).toLocaleDateString() : 'No activity yet'}
                       </div>
                     </div>
                   </div>
@@ -2305,18 +2194,7 @@ export default function CrmPage() {
                     </div>
                     <div className="crm-client-contact-item" style={{ color: 'var(--text-secondary)' }}>
                       <span>🏠</span>
-                      <span>{selectedCustomer360.customer?.address || 'Mumbai, Maharashtra, India'}</span>
-                    </div>
-                  </div>
-
-                  {/* Section: Relationships */}
-                  <div>
-                    <div className="crm-client-section-heading">
-                      <span>Relationships</span>
-                      <button className="crm-btn-secondary" style={{ padding: '0.1rem 0.4rem', fontSize: '0.7rem', borderRadius: '50%' }}>+</button>
-                    </div>
-                    <div style={{ fontSize: '0.76rem', color: 'var(--text-label)', marginTop: '0.35rem' }}>
-                      No relationships linked yet
+                      <span>{selectedCustomer360.customer?.address || 'No address added'}</span>
                     </div>
                   </div>
 
@@ -2329,19 +2207,15 @@ export default function CrmPage() {
                     <div className="crm-client-details-grid" style={{ marginTop: '0.45rem' }}>
                       <div className="crm-client-detail-row">
                         <span>PAN Card</span>
-                        <span>{selectedCustomer360.customer?.panNumber || 'ABCDE1234F'}</span>
+                        <span>{selectedCustomer360.customer?.panNumber || 'Not added'}</span>
                       </div>
                       <div className="crm-client-detail-row">
                         <span>Aadhaar</span>
-                        <span>{selectedCustomer360.customer?.aadhaarNumber || '•••• •••• 9821'}</span>
+                        <span>{selectedCustomer360.customer?.aadhaarNumber || 'Not added'}</span>
                       </div>
                       <div className="crm-client-detail-row">
                         <span>Customer Code</span>
                         <span>{selectedCustomer360.customer?.customerCode}</span>
-                      </div>
-                      <div className="crm-client-detail-row">
-                        <span>Occupation</span>
-                        <span>Corporate Business / IT Director</span>
                       </div>
                     </div>
                   </div>
@@ -2356,40 +2230,34 @@ export default function CrmPage() {
                       <div className="crm-client-detail-row">
                         <span>Lead Stage</span>
                         <span className={`crm-badge crm-badge-stage-${(selectedCustomer360.interests?.[0]?.stage || 'new').toLowerCase().replace(/\s+/g, '')}`}>
-                          {selectedCustomer360.interests?.[0]?.stage || 'Hot Prospect'}
+                          {selectedCustomer360.interests?.[0]?.stage || 'No enquiry yet'}
                         </span>
                       </div>
                       <div className="crm-client-detail-row">
                         <span>Lead Source</span>
-                        <span>{selectedCustomer360.customer?.leadSource || 'Direct Walk-in'}</span>
+                        <span>{selectedCustomer360.customer?.leadSource || 'Not added'}</span>
                       </div>
                       <div className="crm-client-detail-row">
                         <span>Assigned Rep</span>
-                        <span>{selectedCustomer360.customer?.assignedSalespersonName || 'Ketan Dasalaniya'}</span>
+                        <span>{selectedCustomer360.customer?.assignedSalespersonName || 'Not assigned'}</span>
                       </div>
                       <div className="crm-client-detail-row">
                         <span>Max Budget</span>
-                        <span style={{ color: '#34d399' }}>₹{(selectedCustomer360.interests?.[0]?.budget || 12500000).toLocaleString()}</span>
-                      </div>
-                      <div className="crm-client-detail-row">
-                        <span>Tags</span>
-                        <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap' }}>
-                          <span className="crm-badge" style={{ fontSize: '0.68rem', background: 'rgba(5, 150, 105, 0.15)', color: '#34d399' }}>Investor</span>
-                          <span className="crm-badge" style={{ fontSize: '0.68rem', background: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa' }}>High-Rise</span>
-                        </div>
+                        <span style={{ color: '#34d399' }}>{selectedCustomer360.interests?.[0]?.budget ? `₹${Number(selectedCustomer360.interests[0].budget).toLocaleString('en-IN')}` : 'Not added'}</span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Section: Background / Bio Notes */}
-                  <div>
-                    <div className="crm-client-section-heading">
-                      <span>Background</span>
+                  {selectedCustomer360.customer?.notes ? (
+                    <div>
+                      <div className="crm-client-section-heading">
+                        <span>Notes</span>
+                      </div>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5, marginTop: '0.35rem' }}>
+                        {selectedCustomer360.customer.notes}
+                      </div>
                     </div>
-                    <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.5, marginTop: '0.35rem', background: 'rgba(255,255,255,0.02)', padding: '0.5rem', borderRadius: '6px', border: '1px solid var(--card-border)' }}>
-                      Looking for premium 2BHK/3BHK corner apartment with sunrise balcony and parking slot. Pre-approved for home loan up to ₹1.5 Cr with HDFC. Prefers handover within Q4 2026.
-                    </div>
-                  </div>
+                  ) : null}
                 </div>
 
                 {/* ─────────────────────────────────────────────────────────────
@@ -2447,7 +2315,7 @@ export default function CrmPage() {
 
                     <div className="crm-composer-footer">
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-label)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                        <span>@ Try Team Mentions</span>
+                        
                       </div>
                       <button
                         type="submit"
@@ -2541,79 +2409,25 @@ export default function CrmPage() {
                    COLUMN 3: LEAF360 MESSAGING, UNITS WIDGET & FINANCIALS (RIGHT)
                    ───────────────────────────────────────────────────────────── */}
                 <div className="crm-col-widgets">
-                  {/* Top Leaf360 Header Widget matching Screenshot 4 */}
-                  <div className="crm-widget-card" style={{ borderTop: '3px solid var(--accent)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <strong style={{ fontSize: '0.82rem', color: 'var(--text-primary)' }}>
-                        🏢 Leaf360 - Agent &amp; Lender Sync
-                      </strong>
-                      <span className="crm-badge" style={{ fontSize: '0.65rem', background: 'rgba(5, 150, 105, 0.15)', color: '#34d399' }}>Online</span>
-                    </div>
-                    <div style={{ display: 'flex', gap: '0.6rem', fontSize: '0.72rem', color: 'var(--text-secondary)', borderBottom: '1px solid var(--card-border)', paddingBottom: '0.4rem', marginTop: '0.2rem' }}>
-                      <span style={{ color: 'var(--accent)', fontWeight: 600 }}>Home</span>
-                      <span>Status</span>
-                      <span>Activity</span>
-                      <span>Calculator</span>
-                      <span>Services</span>
-                    </div>
-
-                    {/* Quick Send Message Box */}
-                    <div style={{ background: 'rgba(255,255,255,0.02)', padding: '0.6rem', borderRadius: '6px', border: '1px solid var(--card-border)', marginTop: '0.35rem' }}>
-                      <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-label)', marginBottom: '0.35rem' }}>
-                        SEND MESSAGE
-                      </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', background: 'rgba(5, 150, 105, 0.08)', padding: '0.5rem', borderRadius: '4px', borderLeft: '3px solid var(--accent)', marginBottom: '0.5rem' }}>
-                        &ldquo;Good morning. Rahul visited Skyline Towers yesterday. He is keen on Unit B-0502 and requested the revised milestone payment schedule.&rdquo;
-                      </div>
-                      <button
-                        className="crm-btn-primary"
-                        style={{ width: '100%', padding: '0.35rem', fontSize: '0.75rem' }}
-                        onClick={() => {
-                          setComposerType('WhatsApp');
-                          setComposerText('Sent revised milestone payment schedule for Skyline Towers Unit B-0502 via WhatsApp.');
-                        }}
-                      >
-                        Send Message / Sync
-                      </button>
-                    </div>
-                  </div>
-
                   {/* Communication Metrics Widget matching Screenshot 4 */}
                   <div className="crm-widget-card">
                     <div className="crm-widget-header">
                       <div className="crm-widget-title">Activity History</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--text-label)', marginBottom: '0.35rem' }}>OUTBOUND COMMUNICATION</div>
+                      <div style={{ fontSize: '0.7rem', color: 'var(--text-label)', marginBottom: '0.35rem' }}>Logged by your team</div>
                       <div className="crm-widget-counter-grid">
                         <div className="crm-counter-box">
                           <span>📞 Calls</span>
-                          <span>{selectedCustomer360.activities?.filter(a => a.activityType === 'Call').length || 1}</span>
+                          <span>{selectedCustomer360.activities?.filter(a => a.activityType === 'Call').length || 0}</span>
                         </div>
                         <div className="crm-counter-box">
                           <span>💬 SMS/WA</span>
-                          <span>{selectedCustomer360.activities?.filter(a => a.activityType === 'WhatsApp').length || 1}</span>
+                          <span>{selectedCustomer360.activities?.filter(a => a.activityType === 'WhatsApp').length || 0}</span>
                         </div>
                         <div className="crm-counter-box">
                           <span>✉️ Emails</span>
-                          <span>{selectedCustomer360.activities?.filter(a => a.activityType === 'Email').length || 1}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div style={{ marginTop: '0.35rem' }}>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--text-label)', marginBottom: '0.35rem' }}>INBOUND COMMUNICATION</div>
-                      <div className="crm-widget-counter-grid">
-                        <div className="crm-counter-box">
-                          <span>📞 In-Call</span>
-                          <span>0</span>
-                        </div>
-                        <div className="crm-counter-box">
-                          <span>💬 Reply</span>
-                          <span>1</span>
-                        </div>
-                        <div className="crm-counter-box">
-                          <span>📍 Visits</span>
-                          <span>{selectedCustomer360.siteVisits?.length || 1}</span>
+                          <span>{selectedCustomer360.activities?.filter(a => a.activityType === 'Email').length || 0}</span>
                         </div>
                       </div>
                     </div>
@@ -2954,9 +2768,9 @@ export default function CrmPage() {
               <div className="crm-receipt-sheet">
                 <div className="crm-receipt-header">
                   <div>
-                    <div className="crm-receipt-company-name">{printableReceipt.company?.name || 'Prestige Metro Developers Private Limited'}</div>
-                    <div style={{ fontSize: '0.85rem', color: '#64748b' }}>Corporate HQ: 42, Executive Center, Metro Corridor</div>
-                    <div style={{ fontSize: '0.85rem', color: '#64748b' }}>GSTIN: 24AAAAA0000A1Z5 • RERA Reg: PRM/KA/RERA/1251/310/PR/171015/000452</div>
+                    <div className="crm-receipt-company-name">{printableReceipt.company?.name}</div>
+                    {printableReceipt.company?.address ? <div style={{ fontSize: '0.85rem', color: '#64748b' }}>{printableReceipt.company.address}</div> : null}
+                    {printableReceipt.company?.gstin ? <div style={{ fontSize: '0.85rem', color: '#64748b' }}>GSTIN: {printableReceipt.company.gstin}</div> : null}
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div className="crm-receipt-badge">RECEIPT ACKNOWLEDGEMENT</div>
@@ -2975,7 +2789,7 @@ export default function CrmPage() {
                     <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f172a' }}>{printableReceipt.customer?.fullName}</div>
                     <div style={{ fontSize: '0.85rem', color: '#475569' }}>Phone: {printableReceipt.customer?.phone}</div>
                     <div style={{ fontSize: '0.85rem', color: '#475569' }}>Email: {printableReceipt.customer?.email || 'N/A'}</div>
-                    <div style={{ fontSize: '0.85rem', color: '#475569' }}>Address: {printableReceipt.customer?.address || 'Mumbai, India'}</div>
+                    <div style={{ fontSize: '0.85rem', color: '#475569' }}>Address: {printableReceipt.customer?.address || 'Not added'}</div>
                   </div>
 
                   <div className="crm-receipt-box">

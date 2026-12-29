@@ -213,16 +213,12 @@ export function createCrmPaymentRouter(getDb: () => any, authMiddleware: any, lo
         booking,
         customer,
         company: company ? {
-          name: company.name || 'Real Estate Developer',
+          name: company.name || '',
           address: company.address || '',
           gstin: company.gstin || '',
           phone: company.phone || '',
           email: company.email || ''
-        } : {
-          name: 'Real Estate Developer Organization',
-          address: 'Corporate Headquarters',
-          gstin: '24AAAAA0000A1Z5'
-        }
+        } : null
       });
     } catch (err: any) {
       console.error('Error generating receipt:', err);

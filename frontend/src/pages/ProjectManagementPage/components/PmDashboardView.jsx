@@ -1,8 +1,7 @@
 import React from 'react';
-import { LayoutDashboard, TrendingUp, AlertTriangle, CheckCircle2, Clock, Calendar, ArrowRight, ShieldCheck, Database } from 'lucide-react';
-import RoleGate from '../../../components/RoleGate';
+import { LayoutDashboard, TrendingUp, AlertTriangle, CheckCircle2, Clock, Calendar, ArrowRight, ShieldCheck } from 'lucide-react';
 
-export default function PmDashboardView({ kpis, projects, tasks, onSelectProject, onSeedData, isSeeding }) {
+export default function PmDashboardView({ kpis, projects, tasks, onSelectProject }) {
   const activeCount = projects.filter(p => p.status === 'ACTIVE').length;
   const delayedCount = projects.filter(p => p.status === 'DELAYED' || p.status === 'AT_RISK').length;
   const criticalTasks = tasks.filter(t => t.isCritical && t.status !== 'COMPLETED');
@@ -13,22 +12,6 @@ export default function PmDashboardView({ kpis, projects, tasks, onSelectProject
 
   return (
     <div className="pm-dashboard-container">
-      {/* SEED BANNER IF EMPTY */}
-      {projects.length === 0 && (
-        <div className="pm-seed-banner">
-          <div className="pm-seed-banner-text">
-            <Database size={24} className="pm-text-accent" />
-            <div>
-              <h3>Enterprise Construction Sample Database Available</h3>
-              <p>Initialize a realistic G+24 high-rise tower project with 18 WBS tasks, Critical Path Method (CPM) calculations, daily progress reports, and delay audit history.</p>
-            </div>
-          </div>
-          <RoleGate permission="projectManagement.settings"><button className="pm-btn pm-btn-primary" onClick={onSeedData} disabled={isSeeding}>
-            {isSeeding ? 'Seeding Enterprise Data...' : 'Seed Sample Project'}
-          </button></RoleGate>
-        </div>
-      )}
-
       {/* KPI METRIC CARDS */}
       <div className="pm-kpi-grid">
         <div className="pm-kpi-card">

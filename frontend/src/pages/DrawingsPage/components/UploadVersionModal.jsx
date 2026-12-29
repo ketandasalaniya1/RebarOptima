@@ -228,7 +228,7 @@ export default function UploadVersionModal({
           drawingNumber: drawing?.drawingNumber || undefined,
           projectId: drawing?.projectId || undefined,
           disciplineCode: drawing?.disciplineCode || 'ARCH',
-          blockName: drawing?.blockName || 'Block A',
+          blockName: drawing?.blockName || '',
           level: drawing?.level || 'L1'
         });
       }

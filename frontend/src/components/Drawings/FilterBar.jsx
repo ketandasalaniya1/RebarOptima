@@ -64,19 +64,11 @@ export default function FilterBar({
             onChange={(e) => onBlockChange && onBlockChange(e.target.value)}
           >
             <option value="all">All Blocks</option>
-            {blocks && blocks.length > 0 ? (
-              blocks.map((b) => (
-                <option key={b._id || b.name} value={b.name || b._id}>
-                  {b.name || b.blockName}
-                </option>
-              ))
-            ) : (
-              <>
-                <option value="Block A">Block A</option>
-                <option value="Block B">Block B</option>
-                <option value="Tower 1">Tower 1</option>
-              </>
-            )}
+            {(blocks || []).map((b) => (
+              <option key={b._id || b.name} value={b.name || b._id}>
+                {b.name || b.blockName}
+              </option>
+            ))}
           </select>
         </div>
 

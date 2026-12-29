@@ -26,131 +26,8 @@ import {
   Check,
   PackageCheck
 } from 'lucide-react'
+import { Button, EmptyState } from '../../components/ui'
 
-
-const mockLayouts = [
-  {
-    id: 'A',
-    repetition: 8,
-    stockLength: 12000,
-    parts: [
-      { length: 4500, color: '#36454F' },
-      { length: 1200, color: '#71797E' },
-      { length: 950, color: '#708090' },
-      { length: 760, color: '#808080' },
-      { length: 760, color: '#808080' },
-      { length: 760, color: '#808080' },
-      { length: 760, color: '#808080' },
-      { length: 760, color: '#808080' },
-      { length: 760, color: '#808080' },
-      { length: 760, color: '#808080' },
-    ],
-    cutsCount: 10,
-    waste: '30 mm (0.25%)',
-    utilization: 99.75,
-  },
-  {
-    id: 'B',
-    repetition: 2,
-    stockLength: 12000,
-    parts: [
-      { length: 4500, color: '#36454F' },
-      { length: 1200, color: '#71797E' },
-      { length: 950, color: '#708090' },
-      { length: 950, color: '#708090' },
-      { length: 950, color: '#708090' },
-      { length: 950, color: '#708090' },
-      { length: 950, color: '#708090' },
-      { length: 760, color: '#808080' },
-      { length: 760, color: '#808080' },
-    ],
-    cutsCount: 9,
-    waste: '30 mm (0.25%)',
-    utilization: 99.75,
-  },
-  {
-    id: 'C',
-    repetition: 15,
-    stockLength: 12000,
-    parts: [
-      { length: 4500, color: '#36454F' },
-      { length: 4500, color: '#36454F' },
-      { length: 1200, color: '#71797E' },
-      { length: 950, color: '#708090' },
-      { length: 760, color: '#808080' },
-    ],
-    cutsCount: 5,
-    waste: '90 mm (0.75%)',
-    utilization: 99.25,
-  },
-  {
-    id: 'D',
-    repetition: 3,
-    stockLength: 12000,
-    parts: [
-      { length: 4500, color: '#36454F' },
-      { length: 1200, color: '#71797E' },
-      { length: 1200, color: '#71797E' },
-      { length: 1200, color: '#71797E' },
-      { length: 1200, color: '#71797E' },
-      { length: 950, color: '#708090' },
-      { length: 950, color: '#708090' },
-      { length: 760, color: '#808080' },
-    ],
-    cutsCount: 8,
-    waste: '40 mm (0.33%)',
-    utilization: 99.67,
-  },
-  {
-    id: 'E',
-    repetition: 17,
-    stockLength: 12000,
-    parts: [
-      { length: 4500, color: '#36454F' },
-      { length: 4500, color: '#36454F' },
-      { length: 1200, color: '#71797E' },
-      { length: 950, color: '#708090' },
-      { length: 760, color: '#808080' },
-    ],
-    cutsCount: 5,
-    waste: '90 mm (0.75%)',
-    utilization: 99.25,
-  },
-  {
-    id: 'F',
-    repetition: 1,
-    stockLength: 12000,
-    parts: [
-      { length: 4500, color: '#36454F' },
-      { length: 1200, color: '#71797E' },
-      { length: 1200, color: '#71797E' },
-      { length: 1200, color: '#71797E' },
-      { length: 950, color: '#708090' },
-      { length: 950, color: '#708090' },
-      { length: 950, color: '#708090' },
-      { length: 950, color: '#708090' },
-    ],
-    cutsCount: 8,
-    waste: '100 mm (0.83%)',
-    utilization: 99.17,
-  },
-  {
-    id: 'G',
-    repetition: 1,
-    stockLength: 12000,
-    parts: [
-      { length: 950, color: '#708090' },
-      { length: 950, color: '#708090' },
-      { length: 950, color: '#708090' },
-      { length: 760, color: '#808080' },
-      { length: 760, color: '#808080' },
-      { length: 760, color: '#808080' },
-    ],
-    cutsCount: 6,
-    waste: '6,870 mm (57.25%)',
-    utilization: 42.75,
-  },
-];
 
 const getTextStyle = (hex) => {
   if (!hex || hex.startsWith('var')) return {};
@@ -275,14 +152,18 @@ export default function ResultsPage({ data, onBack, onSaveSuccess }) {
   };
 
 
-  const layouts = (data ? data.layouts : mockLayouts).slice().sort((a, b) => parseFloat(a.diameter) - parseFloat(b.diameter));
-  const summary = data ? data.summary : {
-    totalPartsLength: 554480,
-    totalUsedStockLength: 564000,
-    totalCutsCount: 296,
-    totalRemnant: 6870,
-    avgUtilization: 98.312
-  };
+  if (!data) {
+    return (
+      <EmptyState
+        title="No cutting plan yet"
+        description="Enter the pieces you need and run the optimizer to see the cutting plan here."
+        action={<Button onClick={onBack}>Start a cutting plan</Button>}
+      />
+    );
+  }
+
+  const layouts = data.layouts.slice().sort((a, b) => parseFloat(a.diameter) - parseFloat(b.diameter));
+  const summary = data.summary;
 
   const totalPartsQty = layouts.reduce((sum, l) => sum + (l.parts.length * l.repetition), 0);
   const totalBarsUsed = layouts.reduce((sum, l) => sum + l.repetition, 0);

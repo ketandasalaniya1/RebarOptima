@@ -42,7 +42,7 @@ export default function DrawingsPage({ subView = 'drawings' }) {
   const [uploadMeta, setUploadMeta] = useState({
     title: '',
     drawingNumber: '',
-    blockName: 'Block A',
+    blockName: '',
     disciplineCode: 'ARCH',
     level: 'L1'
   });
@@ -196,7 +196,7 @@ export default function DrawingsPage({ subView = 'drawings' }) {
 
       const payload = {
         projectId: targetProjectId,
-        blockName: uploadMeta.blockName || 'Block A',
+        blockName: uploadMeta.blockName,
         disciplineCode: uploadMeta.disciplineCode || 'ARCH',
         level: uploadMeta.level || 'L1',
         title: uploadMeta.title.trim(),
@@ -269,7 +269,7 @@ export default function DrawingsPage({ subView = 'drawings' }) {
           handleOpenUploadFromInitial({
             title: dw?.title || '',
             drawingNumber: dw?.drawingNumber || '',
-            blockName: dw?.blockName || 'Block A',
+            blockName: dw?.blockName || '',
             disciplineCode: dw?.disciplineCode || 'ARCH',
             level: dw?.level || 'L1'
           });
@@ -342,7 +342,7 @@ export default function DrawingsPage({ subView = 'drawings' }) {
                 _id: dw._id || dw.id,
                 title: dw.title,
                 drawingNumber: dw.drawingNumber,
-                blockName: dw.blockName || 'Block A',
+                blockName: dw.blockName || '',
                 disciplineCode: dw.disciplineCode || 'ARCH',
                 level: dw.level || 'L1'
               });

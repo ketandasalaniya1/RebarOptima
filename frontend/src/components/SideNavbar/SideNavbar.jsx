@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import {
   Menu,
@@ -12,7 +12,6 @@ import {
   Settings as SettingsIcon,
   Users,
   Shield,
-  Layers,
   ChevronDown,
   History,
   Ruler,
@@ -57,30 +56,73 @@ const PARTNER_ALLOWED_MODULES = [
 
 const ATTENDANCE_VIEWS = ['attendance-mark', 'attendance-history', 'attendance-reports'];
 
-const STEEL_VIEWS = ['inventory', 'ledger', 'inputs', 'results', 'history'];
 const MANPOWER_VIEWS = ['manpower-labour', 'manpower-contractor-labour'];
+const DRAWINGS_VIEWS = [
+  'drawings',
+  'drawings-matrix',
+  'drawings-approvals',
+  'drawings-transmittals',
+  'drawings-activity',
+  'drawings-plan-pass',
+  'drawings-viewer',
+];
+
+const isGroup = (item) => Array.isArray(item.children);
+
+/** Pages without their own menu item light up the item they belong to. */
+const isItemActive = (id, view) =>
+  view === id ||
+  (id === 'inputs' && view === 'results') ||
+  (id === 'bbs' && (view || '').startsWith('bbs-'));
 
 export default function SideNavbar({ currentView, onViewChange, onLogout }) {
   const [isOpen, setIsOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState(() => ({
-    steel: STEEL_VIEWS.includes(currentView),
     manpower: MANPOWER_VIEWS.includes(currentView),
     attendance: ATTENDANCE_VIEWS.includes(currentView),
-    drawings: ['drawings', 'drawings-matrix', 'drawings-approvals', 'drawings-transmittals', 'drawings-activity', 'drawings-plan-pass', 'drawings-viewer'].includes(currentView),
+    drawings: DRAWINGS_VIEWS.includes(currentView),
   }));
   const user = useSelector((state) => state.auth.user);
   const permissions = useSelector((state) => state.permissions.modules);
+  const menuRef = useRef(null);
+  const openBtnRef = useRef(null);
+  const closeBtnRef = useRef(null);
 
   useEffect(() => {
     setOpenGroups((prev) => {
       const next = { ...prev };
-      if (STEEL_VIEWS.includes(currentView)) next.steel = true;
       if (MANPOWER_VIEWS.includes(currentView)) next.manpower = true;
       if (ATTENDANCE_VIEWS.includes(currentView)) next.attendance = true;
-      if (['drawings', 'drawings-matrix', 'drawings-approvals', 'drawings-transmittals', 'drawings-activity', 'drawings-plan-pass', 'drawings-viewer'].includes(currentView)) next.drawings = true;
+      if (DRAWINGS_VIEWS.includes(currentView)) next.drawings = true;
       return next;
     });
   }, [currentView]);
+
+  // Phone drawer: focus moves in when it opens and back out when it closes
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const openBtn = openBtnRef.current;
+    closeBtnRef.current?.focus();
+    const onKey = (e) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      openBtn?.focus();
+    };
+  }, [isOpen]);
+
+  // Keep the current page visible when the list is taller than the screen
+  useEffect(() => {
+    const menu = menuRef.current;
+    const current = menu?.querySelector('[aria-current="page"]');
+    if (!current) return;
+    const box = menu.getBoundingClientRect();
+    const row = current.getBoundingClientRect();
+    if (row.top < box.top) menu.scrollTop -= box.top - row.top;
+    else if (row.bottom > box.bottom) menu.scrollTop += row.bottom - box.bottom;
+  }, [currentView, permissions]);
 
   const checkPermission = (moduleKey) => {
     if (!moduleKey) return true;
@@ -97,248 +139,318 @@ export default function SideNavbar({ currentView, onViewChange, onLogout }) {
     return permissions[moduleKey] !== false;
   };
 
-  const MENU_STRUCTURE = [
+  const MENU_SECTIONS = [
     {
-      id: 'overview',
-      label: 'Overview',
-      icon: <LayoutDashboard size={18} />,
-    },
-    {
-      id: 'projects',
-      label: 'Projects',
-      icon: <Building2 size={18} />,
-      moduleKey: 'projects',
+      id: 'main',
+      items: [
+        {
+          id: 'overview',
+          label: 'Overview',
+          icon: <LayoutDashboard size={18} />,
+        },
+        {
+          id: 'projects',
+          label: 'Projects',
+          icon: <Building2 size={18} />,
+          moduleKey: 'projects',
+        },
+        {
+          id: 'project-management',
+          label: 'Projects & Tasks',
+          icon: <CalendarRange size={18} />,
+          moduleKey: 'projectManagement',
+        },
+        {
+          id: 'chat',
+          label: 'Project Chat',
+          icon: <MessageSquare size={18} />,
+          moduleKey: 'chat',
+        },
+      ],
     },
     {
       id: 'steel',
       label: 'Steel',
-      icon: <Layers size={18} />,
-      isGroup: true,
-      children: [
+      items: [
         {
           id: 'inventory',
           label: 'Inventory',
-          icon: <Package size={17} />,
+          icon: <Package size={18} />,
           moduleKey: 'inventory',
         },
         {
           id: 'ledger',
           label: 'Ledger & Procurement',
-          icon: <BookOpen size={17} />,
+          icon: <BookOpen size={18} />,
           moduleKey: 'ledger',
         },
         {
           id: 'inputs',
           label: 'Run Optimizer',
-          icon: <PlusSquare size={17} />,
+          icon: <PlusSquare size={18} />,
           moduleKey: 'optimizer',
         },
         {
           id: 'history',
           label: 'Batch History',
-          icon: <ClipboardList size={17} />,
+          icon: <ClipboardList size={18} />,
           moduleKey: 'history',
         },
+        {
+          id: 'bbs',
+          label: 'BBS',
+          icon: <Ruler size={18} />,
+          moduleKey: 'bbs',
+        },
       ],
     },
     {
-      id: 'bbs',
-      label: 'BBS',
-      icon: <Ruler size={18} />,
-      moduleKey: 'bbs',
-    },
-    {
-      id: 'casting',
-      label: 'Casting Management',
-      icon: <Boxes size={18} />,
-      moduleKey: 'casting',
-    },
-    {
-      id: 'general-inventory',
-      label: 'Site Inventory',
-      icon: <Warehouse size={18} />,
-      moduleKey: 'generalInventory',
-    },
-    {
-      id: 'crm',
-      label: 'Real Estate CRM',
-      icon: <Home size={18} />,
-      moduleKey: 'crm',
-    },
-    {
-      id: 'project-management',
-      label: 'Projects & Tasks',
-      icon: <CalendarRange size={18} />,
-      moduleKey: 'projectManagement',
-    },
-    {
-      id: 'drawings',
-      label: 'Drawings',
-      icon: <FileStack size={18} />,
-      isGroup: true,
-      moduleKey: 'drawings',
-      children: [
+      id: 'site',
+      label: 'Site',
+      items: [
+        {
+          id: 'casting',
+          label: 'Casting Management',
+          icon: <Boxes size={18} />,
+          moduleKey: 'casting',
+        },
+        {
+          id: 'general-inventory',
+          label: 'Site Inventory',
+          icon: <Warehouse size={18} />,
+          moduleKey: 'generalInventory',
+        },
         {
           id: 'drawings',
-          label: 'All Drawings',
-          icon: <FileStack size={17} />,
+          label: 'Drawings',
+          icon: <FileStack size={18} />,
           moduleKey: 'drawings',
-        },
-        {
-          id: 'drawings-matrix',
-          label: 'Drawing Matrix',
-          icon: <Grid3X3 size={17} />,
-          moduleKey: 'drawings',
-        },
-        {
-          id: 'drawings-approvals',
-          label: 'Approvals',
-          icon: <Shield size={17} />,
-          moduleKey: 'drawings',
-        },
-        {
-          id: 'drawings-transmittals',
-          label: 'Transmittals',
-          icon: <ClipboardList size={17} />,
-          moduleKey: 'drawings',
-        },
-        {
-          id: 'drawings-activity',
-          label: 'Activity Logs',
-          icon: <History size={17} />,
-          moduleKey: 'drawings',
+          children: [
+            {
+              id: 'drawings',
+              label: 'All Drawings',
+              icon: <FileStack size={18} />,
+              moduleKey: 'drawings',
+            },
+            {
+              id: 'drawings-matrix',
+              label: 'Drawing Matrix',
+              icon: <Grid3X3 size={18} />,
+              moduleKey: 'drawings',
+            },
+            {
+              id: 'drawings-approvals',
+              label: 'Approvals',
+              icon: <Shield size={18} />,
+              moduleKey: 'drawings',
+            },
+            {
+              id: 'drawings-transmittals',
+              label: 'Transmittals',
+              icon: <ClipboardList size={18} />,
+              moduleKey: 'drawings',
+            },
+            {
+              id: 'drawings-activity',
+              label: 'Activity Logs',
+              icon: <History size={18} />,
+              moduleKey: 'drawings',
+            },
+          ],
         },
       ],
     },
     {
-      id: 'petty-cash',
-      label: 'Petty Cash',
-      icon: <Wallet size={18} />,
-      moduleKey: 'pettyCash',
-    },
-    {
-      id: 'contractors',
-      label: 'Contractors',
-      icon: <HardHat size={18} />,
-      moduleKey: 'contractors',
-    },
-    {
-      id: 'manpower',
-      label: 'Manpower',
-      icon: <UsersRound size={18} />,
-      isGroup: true,
-      moduleKey: 'manpower',
-      children: [
+      id: 'people',
+      label: 'People',
+      items: [
         {
-          id: 'manpower-labour',
-          label: 'Labour',
-          icon: <UserRound size={17} />,
-          moduleKey: 'manpower',
+          id: 'contractors',
+          label: 'Contractors',
+          icon: <HardHat size={18} />,
+          moduleKey: 'contractors',
         },
         {
-          id: 'manpower-contractor-labour',
-          label: 'Contractor Labour',
-          icon: <HardHat size={17} />,
+          id: 'manpower',
+          label: 'Manpower',
+          icon: <UsersRound size={18} />,
           moduleKey: 'manpower',
+          children: [
+            {
+              id: 'manpower-labour',
+              label: 'Labour',
+              icon: <UserRound size={18} />,
+              moduleKey: 'manpower',
+            },
+            {
+              id: 'manpower-contractor-labour',
+              label: 'Contractor Labour',
+              icon: <HardHat size={18} />,
+              moduleKey: 'manpower',
+            },
+          ],
+        },
+        {
+          id: 'attendance',
+          label: 'Attendance',
+          icon: <CalendarCheck2 size={18} />,
+          moduleKey: 'attendance',
+          children: [
+            {
+              id: 'attendance-mark',
+              label: 'Mark Attendance',
+              icon: <CalendarCheck2 size={18} />,
+              moduleKey: 'attendance',
+            },
+            {
+              id: 'attendance-history',
+              label: 'History',
+              icon: <History size={18} />,
+              moduleKey: 'attendance',
+            },
+            {
+              id: 'attendance-reports',
+              label: 'Reports',
+              icon: <ClipboardList size={18} />,
+              moduleKey: 'attendance',
+            },
+          ],
         },
       ],
     },
     {
-      id: 'attendance',
-      label: 'Attendance',
-      icon: <CalendarCheck2 size={18} />,
-      isGroup: true,
-      moduleKey: 'attendance',
-      children: [
+      id: 'business',
+      label: 'Business',
+      items: [
         {
-          id: 'attendance-mark',
-          label: 'Mark Attendance',
-          icon: <CalendarCheck2 size={17} />,
-          moduleKey: 'attendance',
+          id: 'crm',
+          label: 'Real Estate CRM',
+          icon: <Home size={18} />,
+          moduleKey: 'crm',
         },
         {
-          id: 'attendance-history',
-          label: 'History',
-          icon: <History size={17} />,
-          moduleKey: 'attendance',
+          id: 'petty-cash',
+          label: 'Petty Cash',
+          icon: <Wallet size={18} />,
+          moduleKey: 'pettyCash',
         },
         {
-          id: 'attendance-reports',
+          id: 'reports',
           label: 'Reports',
-          icon: <ClipboardList size={17} />,
-          moduleKey: 'attendance',
+          icon: <FileSpreadsheet size={18} />,
+          moduleKey: 'reports',
         },
       ],
     },
     {
-      id: 'reports',
-      label: 'Reports',
-      icon: <FileSpreadsheet size={18} />,
-      moduleKey: 'reports',
-    },
-    {
-      id: 'chat',
-      label: 'Project Chat',
-      icon: <MessageSquare size={18} />,
-      moduleKey: 'chat',
-    },
-    {
-      id: 'settings',
-      label: 'Settings',
-      icon: <SettingsIcon size={18} />,
-      moduleKey: 'settings',
-    },
-    {
-      id: 'users',
-      label: 'User Management',
-      icon: <Users size={18} />,
-      moduleKey: 'users',
-    },
-    {
-      id: 'roles',
-      label: 'Roles & Permissions',
-      icon: <Shield size={18} />,
-      moduleKey: 'roles',
-    },
-    {
-      id: 'activity-logs',
-      label: 'Activity Logs',
-      icon: <History size={18} />,
-      moduleKey: 'activityLogs',
+      id: 'admin',
+      label: 'Admin',
+      items: [
+        {
+          id: 'users',
+          label: 'User Management',
+          icon: <Users size={18} />,
+          moduleKey: 'users',
+        },
+        {
+          id: 'roles',
+          label: 'Roles & Permissions',
+          icon: <Shield size={18} />,
+          moduleKey: 'roles',
+        },
+        {
+          id: 'activity-logs',
+          label: 'Activity Logs',
+          icon: <History size={18} />,
+          moduleKey: 'activityLogs',
+        },
+        {
+          id: 'settings',
+          label: 'Settings',
+          icon: <SettingsIcon size={18} />,
+          moduleKey: 'settings',
+        },
+      ],
     },
   ];
 
-  const menuItems = MENU_STRUCTURE.map((item) => {
-    if (item.isGroup && item.children) {
-      if (item.moduleKey && !checkPermission(item.moduleKey)) return null;
-      const allowedChildren = item.children.filter((child) => checkPermission(child.moduleKey));
-      if (allowedChildren.length === 0) return null;
-      return { ...item, children: allowedChildren };
-    }
-    if (!checkPermission(item.moduleKey)) return null;
-    return item;
-  }).filter(Boolean);
-
-  const groupChildViews = {
-    steel: STEEL_VIEWS,
-    manpower: MANPOWER_VIEWS,
-    attendance: ATTENDANCE_VIEWS,
-  };
+  // A heading is hidden when the person can't open any page under it
+  const menuSections = MENU_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items
+      .filter((item) => checkPermission(item.moduleKey))
+      .map((item) =>
+        isGroup(item)
+          ? { ...item, children: item.children.filter((child) => checkPermission(child.moduleKey)) }
+          : item,
+      )
+      .filter((item) => !isGroup(item) || item.children.length > 0),
+  })).filter((section) => section.items.length > 0);
 
   const initials = user
     ? ((user.firstName?.[0] || '') + (user.lastName?.[0] || '')).toUpperCase()
     : 'U';
+
+  const goTo = (view) => {
+    onViewChange(view);
+    setIsOpen(false);
+  };
+
+  const renderItem = (item, sub = false) => {
+    const active = isItemActive(item.id, currentView);
+    return (
+      <button
+        type="button"
+        key={item.id}
+        className={`sidenav-item${sub ? ' sidenav-subitem' : ''}${active ? ' active' : ''}`}
+        onClick={() => goTo(item.id)}
+        aria-current={active ? 'page' : undefined}
+      >
+        <span className="sidenav-icon">{item.icon}</span>
+        <span className="sidenav-label">{item.label}</span>
+      </button>
+    );
+  };
+
+  const renderGroup = (item) => {
+    const open = !!openGroups[item.id];
+    const containsCurrent =
+      item.children.some((child) => currentView === child.id) ||
+      (item.id === 'drawings' && DRAWINGS_VIEWS.includes(currentView));
+
+    return (
+      <div key={item.id} className="sidenav-group-container">
+        <button
+          type="button"
+          className={`sidenav-item${containsCurrent && !open ? ' active' : ''}`}
+          onClick={() => setOpenGroups((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}
+          aria-expanded={open}
+        >
+          <span className="sidenav-icon">{item.icon}</span>
+          <span className="sidenav-label">{item.label}</span>
+          <ChevronDown size={16} className={`sidenav-chevron${open ? ' open' : ''}`} />
+        </button>
+        {open && (
+          <div className="sidenav-submenu">
+            {item.children.map((child) => renderItem(child, true))}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <>
       <div className="mobile-header">
         <button
           type="button"
+          ref={openBtnRef}
           className="menu-toggle-btn"
           onClick={() => setIsOpen(true)}
           aria-label="Open navigation menu"
+          aria-expanded={isOpen}
         >
-          <Menu size={24} />
+          <Menu size={18} />
         </button>
         <div className="mobile-logo-wrapper brand-logo-text">
           <span className="brand-rebar">Rebar</span>
@@ -347,14 +459,15 @@ export default function SideNavbar({ currentView, onViewChange, onLogout }) {
         <ThemeToggle />
       </div>
 
-      <div className={`sidenav ${isOpen ? 'open' : ''}`} aria-label="Main navigation">
+      <div className={`sidenav ${isOpen ? 'open' : ''}`}>
         <button
           type="button"
+          ref={closeBtnRef}
           className="sidenav-close-btn"
           onClick={() => setIsOpen(false)}
           aria-label="Close navigation menu"
         >
-          <X size={24} />
+          <X size={18} />
         </button>
 
         <div className="sidenav-logo-container">
@@ -366,83 +479,22 @@ export default function SideNavbar({ currentView, onViewChange, onLogout }) {
 
         <ProjectSelector />
 
-        <nav className="sidenav-menu">
-          {menuItems.map((item) => {
-            if (item.isGroup) {
-              const isGroupOpen = !!openGroups[item.id];
-              const toggleGroup = () => {
-                setOpenGroups((prev) => ({ ...prev, [item.id]: !prev[item.id] }));
-              };
-              const isGroupActive = item.children.some(
-                (child) => currentView === child.id ||
-                  (item.id === 'steel' && currentView === 'results' && child.id === 'inputs') ||
-                  (item.id === 'drawings' && (currentView === 'drawings-plan-pass' || currentView === 'drawings-viewer'))
-              );
-
-              return (
-                <div key={item.id} className="sidenav-group-container">
-                  <button
-                    type="button"
-                    className={`sidenav-item sidenav-group-header ${isGroupActive && !isGroupOpen ? 'active-parent' : ''}`}
-                    onClick={toggleGroup}
-                    aria-expanded={isGroupOpen}
-                  >
-                    <span className="sidenav-icon">{item.icon}</span>
-                    <span className="sidenav-label">{item.label}</span>
-                    <ChevronDown size={16} className={`sidenav-chevron ${isGroupOpen ? 'open' : ''}`} />
-                  </button>
-                  <div className={`sidenav-submenu-wrapper ${isGroupOpen ? 'open' : ''}`}>
-                    <div className="sidenav-submenu">
-                      <div className="sidenav-submenu-content">
-                        {item.children.map((child) => (
-                          <button
-                            type="button"
-                            key={child.id}
-                            className={`sidenav-item sidenav-subitem ${currentView === child.id ||
-                              (currentView === 'results' && child.id === 'inputs')
-                              ? 'active'
-                              : ''
-                              }`}
-                            onClick={() => {
-                              onViewChange(child.id);
-                              setIsOpen(false);
-                            }}
-                            tabIndex={isGroupOpen ? 0 : -1}
-                            aria-hidden={!isGroupOpen}
-                          >
-                            <span className="sidenav-icon">{child.icon}</span>
-                            <span className="sidenav-label">{child.label}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            }
-
-            const isBbsChild = (currentView || '').startsWith('bbs-') && item.id === 'bbs';
-
-            return (
-              <button
-                type="button"
-                key={item.id}
-                className={`sidenav-item ${currentView === item.id ||
-                  isBbsChild ||
-                  (currentView === 'results' && item.id === 'inputs')
-                  ? 'active'
-                  : ''
-                  }`}
-                onClick={() => {
-                  onViewChange(item.id);
-                  setIsOpen(false);
-                }}
-              >
-                <span className="sidenav-icon">{item.icon}</span>
-                <span className="sidenav-label">{item.label}</span>
-              </button>
-            );
-          })}
+        <nav className="sidenav-menu" aria-label="Main navigation" ref={menuRef}>
+          {menuSections.map((section) => (
+            <div
+              key={section.id}
+              className="sidenav-section"
+              role="group"
+              aria-labelledby={section.label ? `sidenav-${section.id}` : undefined}
+            >
+              {section.label && (
+                <p id={`sidenav-${section.id}`} className="sidenav-heading">
+                  {section.label}
+                </p>
+              )}
+              {section.items.map((item) => (isGroup(item) ? renderGroup(item) : renderItem(item)))}
+            </div>
+          ))}
         </nav>
 
         <div className="sidenav-footer">
@@ -455,11 +507,9 @@ export default function SideNavbar({ currentView, onViewChange, onLogout }) {
             <button
               type="button"
               className={`user-profile-badge ${currentView === 'profile' ? 'active' : ''}`}
-              onClick={() => {
-                onViewChange('profile');
-                setIsOpen(false);
-              }}
-              title="View & Edit Profile"
+              onClick={() => goTo('profile')}
+              title="View and edit profile"
+              aria-current={currentView === 'profile' ? 'page' : undefined}
             >
               {user.avatar ? (
                 <img src={user.avatar} alt="" className="profile-avatar-img" />

@@ -1,0 +1,244 @@
+/* ==========================================================================
+   RebarOptima design tokens
+
+   The only place colours, sizes and spaces are defined. The rules for using
+   them are in design-system/rebaroptima/MASTER.md. Its preview.html holds a
+   copy of this file, so update both together.
+
+   Two rules explain the colour names:
+   - --accent is a FILL (white text sits on it). Accent-coloured TEXT and icons
+     use --accent-text. In dark mode no single colour can do both jobs.
+   - --success, --warning, --danger and --info are safe as TEXT in both modes.
+     Solid red buttons use --danger-fill.
+   ========================================================================== */
+
+:root {
+  color-scheme: light; /* native date pickers and selects follow the mode */
+
+  /* Type: one family, six sizes */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --fs-xs: 12px;   /* smallest size allowed. Badges, table headers, captions */
+  --fs-sm: 13px;   /* secondary text, sidebar */
+  --fs-base: 14px; /* tables, body, buttons */
+  --fs-md: 16px;   /* section titles, all inputs on touch screens */
+  --fs-lg: 20px;   /* page titles, summary figures */
+  --fs-xl: 28px;   /* one headline figure per page */
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Shape and size */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --sidebar-width: 240px;
+  --touch-min: 40px;
+  --row-h: 36px; /* table row height */
+
+  /* Depth: borders separate things on the page. Only overlays cast a shadow. */
+  --card-shadow: none;
+  --card-shadow-hover: none;
+  --shadow-overlay: 0 12px 32px -8px rgba(15, 23, 42, 0.28);
+
+  /* Motion */
+  --dur-fast: 150ms; /* hover, press, focus */
+  --dur-panel: 200ms; /* drawers, modals */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Surfaces and text: light */
+  --main-bg: #f8fafc;
+  --card-bg: #ffffff;
+  --card-border: #e2e8f0;
+  --row-hover: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-label: #5b6b82;
+  --navbar-bg: #ffffff;
+  --navbar-border: #e2e8f0;
+  --input-bg: #ffffff;
+  --input-border: #7c8aa0;
+  --auth-gradient: linear-gradient(to bottom, rgba(248, 250, 252, 0.85), rgba(248, 250, 252, 0.98));
+
+  /* Status: always shown with an icon or a word, never colour alone */
+  --success: #047857;
+  --success-subtle: #e7f5ef;
+  --warning: #a14a07;
+  --warning-subtle: #fdf3e1;
+  --danger: #b91c1c;
+  --danger-subtle: #fdecec;
+  --info: #1d4ed8;
+  --info-subtle: #e9f0fe;
+  --danger-fill: #dc2626;       /* solid destructive button */
+  --danger-fill-hover: #b91c1c;
+
+  /* Theme: slate-emerald (default) */
+  --accent: #047857;
+  --accent-hover: #065f46;
+  --accent-subtle: #e7f5ef;
+  --accent-text: #047857;
+  --on-accent: #ffffff;
+  --sidebar-bg: #334155;
+  --sidebar-active-border: #047857;
+  --sidebar-text: #94a3b8;
+  --sidebar-text-active: #ffffff;
+
+  /* Charts: series 1 follows the theme, series 2 never changes */
+  --chart-1: #059669;
+  --chart-2: #ea580c;
+  --chart-muted: #8290a5; /* marks that are context, not the point */
+  --chart-grid: #e2e8f0;
+  --steel: #64748b; /* cut pieces in a cutting plan, white text on it */
+
+  /* Aliases kept for older page CSS */
+  --border-color: var(--card-border);
+  --bg-primary: var(--main-bg);
+  --bg-secondary: var(--main-bg);
+  --bg-tertiary: var(--input-bg);
+  --text-muted: var(--text-label);
+  --accent-alpha: var(--accent-subtle);
+}
+
+/* Phones and tablets: bigger targets, same design */
+@media (pointer: coarse) {
+  :root {
+    --touch-min: 48px;
+    --row-h: 48px;
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --main-bg: #0b1120;
+  --card-bg: #131c31;
+  --card-border: #23314d;
+  --row-hover: #1a2540;
+  --text-primary: #f8fafc;
+  --text-secondary: #a3b1c6;
+  --text-label: #8b9bb3;
+  --navbar-bg: #10172a;
+  --navbar-border: #1e293b;
+  --input-bg: #0b1120;
+  --input-border: #5a6f94;
+  --shadow-overlay: 0 16px 40px -8px rgba(0, 0, 0, 0.6);
+  --auth-gradient: linear-gradient(to bottom, rgba(11, 17, 32, 0.85), rgba(11, 17, 32, 0.98));
+
+  --success: #6ee7b7;
+  --success-subtle: #12352f;
+  --warning: #fcd34d;
+  --warning-subtle: #37301f;
+  --danger: #fca5a5;
+  --danger-subtle: #3b2230;
+  --info: #93c5fd;
+  --info-subtle: #1b2f55;
+
+  --accent: #047857;
+  --accent-hover: #065f46;
+  --accent-subtle: #12352f;
+  --accent-text: #34d399;
+  --sidebar-bg: #131c31;
+
+  --chart-1: #10b981;
+  --chart-muted: #5a6f94;
+  --chart-grid: #23314d;
+  --steel: #5a6f94;
+}
+
+/* Theme: steel-blue */
+[data-color-theme="steel-blue"] {
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-subtle: #e9f0fe;
+  --accent-text: #1d4ed8;
+  --sidebar-bg: #1e3a8a;
+  --sidebar-active-border: #2563eb;
+  --chart-1: #2563eb;
+}
+[data-theme="dark"][data-color-theme="steel-blue"] {
+  --accent-subtle: #1b2f55;
+  --accent-text: #7db0ff;
+  --sidebar-bg: #131c31;
+  --chart-1: #3b82f6;
+}
+
+/* Theme: classic-purple */
+[data-color-theme="classic-purple"] {
+  --accent: #7016d2;
+  --accent-hover: #591cc2;
+  --accent-subtle: #f2eafc;
+  --accent-text: #7016d2;
+  --sidebar-bg: #1a1259;
+  --sidebar-active-border: #7016d2;
+  --main-bg: #f5f4fa;
+  --row-hover: #f3f1f9;
+  --text-primary: #1a1259;
+  --text-secondary: #5e578c;
+  --text-label: #6b6399;
+  --input-border: #857db0;
+  --chart-1: #7016d2;
+  --chart-muted: #857db0;
+  --steel: #6b6399;
+}
+[data-theme="dark"][data-color-theme="classic-purple"] {
+  --accent: #8436ea;
+  --accent-hover: #7016d2;
+  --accent-subtle: #2a1c4a;
+  --accent-text: #c4a1ff;
+  --sidebar-bg: #151125;
+  --main-bg: #0e0b17;
+  --card-bg: #151125;
+  --card-border: #282142;
+  --row-hover: #1d1833;
+  --text-primary: #ffffff;
+  --text-secondary: #aca8c0;
+  --text-label: #958ebf;
+  --navbar-bg: #151125;
+  --navbar-border: #282142;
+  --input-bg: #0e0b17;
+  --input-border: #6e6397;
+  --chart-1: #9a5cf5;
+  --chart-muted: #6e6397;
+  --chart-grid: #282142;
+  --steel: #6e6397;
+}
+
+/* Paper: receipts, slips and reports are white in every theme, so they always
+   use the light values. --accent passes on white in all themes. The rest of the
+   app gets the same treatment when printed, in App.css. */
+.ledger-print-template,
+.crm-receipt-sheet,
+.gi-slip-container,
+.batch-print-portal,
+.results-page.print-mode {
+  color-scheme: light;
+  --main-bg: #f8fafc;
+  --card-bg: #ffffff;
+  --card-border: #e2e8f0;
+  --row-hover: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-label: #5b6b82;
+  --input-bg: #ffffff;
+  --input-border: #7c8aa0;
+  --success: #047857;
+  --success-subtle: #e7f5ef;
+  --warning: #a14a07;
+  --warning-subtle: #fdf3e1;
+  --danger: #b91c1c;
+  --danger-subtle: #fdecec;
+  --info: #1d4ed8;
+  --info-subtle: #e9f0fe;
+  --accent-subtle: #f1f5f9;
+  --accent-text: var(--accent);
+  --border-color: var(--card-border);
+  --bg-primary: var(--main-bg);
+  --bg-secondary: var(--main-bg);
+  --bg-tertiary: var(--input-bg);
+  --text-muted: var(--text-label);
+  --accent-alpha: var(--accent-subtle);
+}

@@ -892,7 +892,7 @@ export default function CrmPage() {
             <Target size={16} /> New Lead
           </button>
           <button className="crm-btn-secondary" onClick={handleSeedDemoData} title="Seed Rahul Shah & Demo Real Estate Data">
-            <Sparkles size={16} color="var(--accent)" /> Load Demo Data
+            <Sparkles size={16} color="var(--accent-text)" /> Load Demo Data
           </button>
         </div>
       </div>
@@ -936,7 +936,7 @@ export default function CrmPage() {
             <div className="crm-kpi-card">
               <div className="crm-kpi-header">
                 <span className="crm-kpi-title">Total Customers</span>
-                <div className="crm-kpi-icon-wrap"><Users size={16} color="var(--accent)" /></div>
+                <div className="crm-kpi-icon-wrap"><Users size={16} color="var(--accent-text)" /></div>
               </div>
               <div className="crm-kpi-value">{dashboardData?.kpis?.totalCustomers ?? 0}</div>
               <div className="crm-kpi-subtitle">Active customer directory</div>
@@ -1121,7 +1121,7 @@ export default function CrmPage() {
               <tbody>
                 {customers.map((c) => (
                   <tr key={c._id} className="crm-table-row-clickable" onClick={() => openCustomer360(c._id)}>
-                    <td><span style={{ fontWeight: 600, color: 'var(--accent)' }}>{c.customerCode}</span></td>
+                    <td><span style={{ fontWeight: 600, color: 'var(--accent-text)' }}>{c.customerCode}</span></td>
                     <td>
                       <div style={{ fontWeight: 600 }}>{c.fullName}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-label)' }}>{c.city || 'Location N/A'}</div>
@@ -1175,7 +1175,7 @@ export default function CrmPage() {
               <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
                 Showing unit interest enquiries. Each card represents a unique customer-to-unit opportunity with independent stage tracking.
               </div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--accent)', marginTop: '0.2rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--accent-text)', marginTop: '0.2rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                 <Sparkles size={13} />
                 <strong>JIRA-Style Drag & Drop Enabled:</strong> Drag cards between columns to change stages seamlessly.
               </div>
@@ -1786,7 +1786,7 @@ export default function CrmPage() {
                           <div style={{ fontSize: '0.82rem', marginBottom: '0.4rem' }}>
                             Buyer:{' '}
                             <strong
-                              style={{ color: 'var(--accent)', cursor: 'pointer', textDecoration: 'underline' }}
+                              style={{ color: 'var(--accent-text)', cursor: 'pointer', textDecoration: 'underline' }}
                               onClick={() => openCustomer360(inspectedUnitProfile.bookingInfo.customer?._id)}
                             >
                               {inspectedUnitProfile.bookingInfo.customer?.fullName}
@@ -1813,7 +1813,7 @@ export default function CrmPage() {
                       ) : (
                         /* BRANCH B: IF NOT BOOKED -> ACTIVE ENQUIRIES & LEAD PIPELINE */
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                          <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                          <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--accent-text)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
                             🎯 Active Enquiries Pipeline for Unit {activeInspected.unitCode}
                           </div>
 
@@ -2051,7 +2051,7 @@ export default function CrmPage() {
                       {v.status}
                     </span>
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--accent)', fontWeight: 500, marginBottom: '0.2rem' }}>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--accent-text)', fontWeight: 500, marginBottom: '0.2rem' }}>
                     🏢 {v.projectName} {v.unitCode ? `— Unit ${v.unitCode}` : ''}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
@@ -2100,7 +2100,7 @@ export default function CrmPage() {
               <tbody>
                 {bookings.map(b => (
                   <tr key={b._id} className="crm-table-row-clickable" onClick={() => setSelectedBookingDetail(b)}>
-                    <td><strong style={{ color: 'var(--accent)' }}>{b.bookingReference}</strong></td>
+                    <td><strong style={{ color: 'var(--accent-text)' }}>{b.bookingReference}</strong></td>
                     <td>
                       <div style={{ fontWeight: 600 }}>{b.customerName}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-label)' }}>{b.customerPhone}</div>
@@ -2315,7 +2315,7 @@ export default function CrmPage() {
                   <div className="crm-client-contact-list">
                     <div className="crm-client-contact-item">
                       <span>📞</span>
-                      <a href={`tel:${selectedCustomer360.customer?.phone}`} style={{ color: 'var(--accent)', textDecoration: 'none', fontWeight: 600 }}>
+                      <a href={`tel:${selectedCustomer360.customer?.phone}`} style={{ color: 'var(--accent-text)', textDecoration: 'none', fontWeight: 600 }}>
                         {selectedCustomer360.customer?.phone}
                       </a>
                       <span style={{ fontSize: '0.7rem', color: 'var(--text-label)', marginLeft: 'auto' }}>(mobile)</span>
@@ -2573,7 +2573,7 @@ export default function CrmPage() {
                       <span className="crm-badge" style={{ fontSize: '0.65rem', background: 'rgba(5, 150, 105, 0.15)', color: '#34d399' }}>Online</span>
                     </div>
                     <div style={{ display: 'flex', gap: '0.6rem', fontSize: '0.72rem', color: 'var(--text-secondary)', borderBottom: '1px solid var(--card-border)', paddingBottom: '0.4rem', marginTop: '0.2rem' }}>
-                      <span style={{ color: 'var(--accent)', fontWeight: 600 }}>Home</span>
+                      <span style={{ color: 'var(--accent-text)', fontWeight: 600 }}>Home</span>
                       <span>Status</span>
                       <span>Activity</span>
                       <span>Calculator</span>
@@ -2675,7 +2675,7 @@ export default function CrmPage() {
                           }}
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <strong style={{ fontSize: '0.82rem', color: 'var(--accent)' }}>
+                            <strong style={{ fontSize: '0.82rem', color: 'var(--accent-text)' }}>
                               {interest.unitCode || 'General Enquiry'}
                             </strong>
                             <span className={`crm-badge crm-badge-stage-${(interest.stage || 'new').toLowerCase().replace(/\s+/g, '')}`}>
@@ -2759,7 +2759,7 @@ export default function CrmPage() {
           <div className="crm-modal-container large" onClick={(e) => e.stopPropagation()}>
             <div className="crm-modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <Building2 size={24} color="var(--accent)" />
+                <Building2 size={24} color="var(--accent-text)" />
                 <div>
                   <div className="crm-modal-title">
                     Unit-Wise Profile: Unit {selectedUnitProfile.unitCode}
@@ -2788,7 +2788,7 @@ export default function CrmPage() {
                 </div>
                 <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--card-border)', padding: '0.6rem', borderRadius: '6px' }}>
                   <div style={{ fontSize: '0.72rem', color: 'var(--text-label)' }}>ASKING PRICE</div>
-                  <div style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--accent)' }}>₹{(selectedUnitProfile.unit?.askingPrice || 0).toLocaleString()}</div>
+                  <div style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--accent-text)' }}>₹{(selectedUnitProfile.unit?.askingPrice || 0).toLocaleString()}</div>
                 </div>
                 <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--card-border)', padding: '0.6rem', borderRadius: '6px' }}>
                   <div style={{ fontSize: '0.72rem', color: 'var(--text-label)' }}>FACING / VIEW</div>
@@ -2868,7 +2868,7 @@ export default function CrmPage() {
                 <div style={{ background: 'rgba(59, 130, 246, 0.03)', border: '1px solid var(--card-border)', borderRadius: '8px', padding: '1.25rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
                     <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                      <Target size={18} color="var(--accent)" /> Active Lead Management Pipeline for Unit {selectedUnitProfile.unitCode}
+                      <Target size={18} color="var(--accent-text)" /> Active Lead Management Pipeline for Unit {selectedUnitProfile.unitCode}
                     </h3>
                     <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                       {selectedUnitProfile.availabilityStatus === 'Blocked' ? (

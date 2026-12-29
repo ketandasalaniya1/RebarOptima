@@ -242,8 +242,8 @@
   height: 36px;
   border-radius: 8px;
   background: var(--accent-subtle, rgba(16, 185, 129, 0.12));
-  border: 1px solid var(--accent);
-  color: var(--accent);
+  border: 1px solid var(--accent-text);
+  color: var(--accent-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -458,8 +458,8 @@
   align-items: center;
   gap: 4px;
   background: rgba(112, 22, 210, 0.08);
-  color: var(--accent);
-  border: 1px solid var(--accent);
+  color: var(--accent-text);
+  border: 1px solid var(--accent-text);
   padding: 6px 12px;
   border-radius: 6px;
   font-weight: 600;

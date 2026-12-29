@@ -103,7 +103,7 @@
   border-radius: 8px;
   border: 1px solid var(--card-border);
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
   cursor: pointer;
 }
 .mp-icon-btn:hover {
@@ -176,7 +176,7 @@
 .mp-field input:focus,
 .mp-field textarea:focus,
 .mp-field select:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 
 .mp-salary-row {
@@ -239,7 +239,7 @@
   font-size: 12px;
   font-weight: 600;
   background: var(--accent-subtle, rgba(5, 150, 105, 0.1));
-  color: var(--accent);
+  color: var(--accent-text);
   border: 1px solid rgba(5, 150, 105, 0.2);
 }
 

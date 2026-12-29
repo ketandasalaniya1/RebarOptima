@@ -85,7 +85,7 @@
 }
 
 .casting-accent-icon {
-  color: var(--accent, #059669);
+  color: var(--accent-text);
 }
 
 /* ── QUICK HERO STATS GRID ── */
@@ -327,7 +327,7 @@
 }
 
 .casting-select:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 3px var(--accent-subtle);
   background: var(--card-bg);
 }
@@ -589,7 +589,7 @@
 
 .btn-outline:hover {
   border-color: var(--accent, #059669);
-  color: var(--accent, #059669);
+  color: var(--accent-text);
   background: rgba(16, 185, 129, 0.08);
 }
 
@@ -686,12 +686,12 @@
 
 .casting-action-btn.recipes:hover {
   border-color: var(--accent, #059669);
-  color: var(--accent, #059669);
+  color: var(--accent-text);
 }
 
 .casting-action-btn.actuals {
   background: rgba(5, 150, 105, 0.12);
-  color: var(--accent, #059669);
+  color: var(--accent-text);
   border-color: rgba(5, 150, 105, 0.3);
 }
 
@@ -757,7 +757,7 @@
 
 .casting-event-code {
   font-weight: 700;
-  color: var(--accent, #059669);
+  color: var(--accent-text);
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.85rem;
 }
@@ -782,7 +782,7 @@
 }
 
 .casting-calendar-icon {
-  color: var(--accent, #059669);
+  color: var(--accent-text);
   flex-shrink: 0;
 }
 
@@ -1148,7 +1148,7 @@
 .modal-body input:focus,
 .modal-body select:focus,
 .modal-body textarea:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 3px var(--accent-subtle);
   background: var(--card-bg);
 }
@@ -1356,7 +1356,7 @@
 }
 
 .recipe-search-input:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 
 .search-clear-btn {
@@ -2889,7 +2889,7 @@
 }
 
 .filter-select:focus {
-  border-color: var(--accent, #10b981);
+  border-color: var(--accent-text);
 }
 
 .filter-info {
@@ -3048,7 +3048,7 @@
 
 .badge-tag.grade-tag {
   background: rgba(16, 185, 129, 0.12);
-  color: var(--accent, #10b981);
+  color: var(--accent-text);
   border: 1px solid rgba(16, 185, 129, 0.25);
 }
 
@@ -3144,7 +3144,7 @@
 .section-tag {
   font-size: 0.725rem;
   font-weight: 600;
-  color: var(--accent, #10b981);
+  color: var(--accent-text);
   background: rgba(16, 185, 129, 0.12);
   border: 1px solid rgba(16, 185, 129, 0.25);
   padding: 0.2rem 0.5rem;
@@ -3464,7 +3464,7 @@
 }
 
 .filter-date-input:focus {
-  border-color: var(--accent, #059669);
+  border-color: var(--accent-text);
 }
 
 .range-to {
@@ -3498,7 +3498,7 @@
 }
 
 .filter-search-input:focus {
-  border-color: var(--accent, #059669);
+  border-color: var(--accent-text);
 }
 
 .clear-search-btn {
@@ -3538,7 +3538,7 @@
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-radius: 20px;
-  color: var(--accent, #059669);
+  color: var(--accent-text);
   font-size: 0.8rem;
   font-weight: 600;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
@@ -3609,7 +3609,7 @@
 
 .event-number-pill {
   background: var(--main-bg);
-  color: var(--accent, #059669);
+  color: var(--accent-text);
   border: 1px solid var(--card-border);
   padding: 0.15rem 0.45rem;
   border-radius: 4px;
@@ -3693,7 +3693,7 @@
 
 .member-pill {
   background: rgba(5, 150, 105, 0.12);
-  color: var(--accent, #059669);
+  color: var(--accent-text);
   border: 1px solid rgba(5, 150, 105, 0.25);
 }
 
@@ -3791,7 +3791,7 @@
 }
 
 .card-details-action:hover {
-  color: var(--accent, #059669);
+  color: var(--accent-text);
 }
 
 /* Interactive Calendar View */
@@ -4004,7 +4004,7 @@
 
 .event-number-badge {
   background: rgba(var(--accent-rgb, 5, 150, 105), 0.12);
-  color: var(--accent, #059669);
+  color: var(--accent-text);
   border: 1px solid rgba(var(--accent-rgb, 5, 150, 105), 0.28);
   padding: 0.2rem 0.55rem;
   border-radius: 6px;
@@ -4041,8 +4041,8 @@
 }
 
 .drawer-tab-btn.active {
-  color: var(--accent, #059669);
-  border-bottom-color: var(--accent, #059669);
+  color: var(--accent-text);
+  border-bottom-color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -4632,7 +4632,7 @@
 }
 
 .casting-nav-tab:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -4713,7 +4713,7 @@
 }
 
 .casting-search-box:focus-within {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
 }
 

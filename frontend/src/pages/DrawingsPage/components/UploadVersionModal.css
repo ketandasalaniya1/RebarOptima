@@ -18,7 +18,7 @@
 
 .ro-drop-zone:hover,
 .ro-drop-zone.dragging {
-  border-color: var(--accent, #059669);
+  border-color: var(--accent-text);
   background-color: var(--accent-subtle, rgba(5, 150, 105, 0.05));
 }
 
@@ -146,7 +146,7 @@
 
 .ro-textarea-input:focus {
   outline: none;
-  border-color: var(--accent, #059669);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 2px var(--accent-subtle, rgba(5, 150, 105, 0.12));
 }
 

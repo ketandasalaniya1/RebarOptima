@@ -25,14 +25,14 @@
   margin: 0;
   font-size: 1.6rem;
   font-weight: 700;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary);
   letter-spacing: -0.02em;
 }
 
 .pp-desc {
   margin: 4px 0 0;
   font-size: 0.88rem;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
 }
 
 .pp-create-btn {
@@ -40,14 +40,13 @@
   align-items: center;
   gap: 8px;
   padding: 10px 18px;
-  background: var(--primary-color, #10b981);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
   border: none;
   border-radius: 8px;
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
   transition: all 0.15s ease;
 }
 
@@ -68,8 +67,8 @@
   align-items: center;
   gap: 14px;
   padding: 16px 18px;
-  background: var(--bg-card, rgba(30, 41, 59, 0.6));
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
   border-radius: 12px;
 }
 
@@ -84,23 +83,23 @@
 }
 
 .pp-stat-icon-box.bg-emerald {
-  background: rgba(16, 185, 129, 0.15);
-  color: #10b981;
+  background: var(--accent-subtle);
+  color: var(--accent-text);
 }
 
 .pp-stat-icon-box.bg-blue {
-  background: rgba(59, 130, 246, 0.15);
-  color: #3b82f6;
+  background: var(--info-subtle);
+  color: var(--info);
 }
 
 .pp-stat-icon-box.bg-purple {
-  background: rgba(168, 85, 247, 0.15);
-  color: #a855f7;
+  background: var(--row-hover);
+  color: var(--text-secondary);
 }
 
 .pp-stat-icon-box.bg-amber {
-  background: rgba(245, 158, 11, 0.15);
-  color: #f59e0b;
+  background: var(--warning-subtle);
+  color: var(--warning);
 }
 
 .pp-stat-content {
@@ -111,14 +110,14 @@
 .pp-stat-value {
   font-size: 1.4rem;
   font-weight: 700;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary);
   line-height: 1.2;
 }
 
 .pp-stat-label {
   font-size: 0.78rem;
   font-weight: 500;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
 }
 
 /* Filter Bar */
@@ -129,8 +128,8 @@
   gap: 16px;
   flex-wrap: wrap;
   padding: 14px 18px;
-  background: var(--bg-card, rgba(30, 41, 59, 0.5));
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
   border-radius: 10px;
 }
 
@@ -140,14 +139,14 @@
   gap: 10px;
   flex: 1;
   min-width: 260px;
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
   border-radius: 8px;
   padding: 8px 12px;
 }
 
 .pp-search-icon {
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
 }
 
 .pp-search-input {
@@ -156,7 +155,7 @@
   border: none;
   outline: none;
   font-size: 0.86rem;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary);
 }
 
 .pp-filters {
@@ -173,15 +172,15 @@
 
 .pp-filter-label {
   font-size: 0.8rem;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
 }
 
 .pp-filter-select {
   padding: 6px 10px;
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
   border-radius: 6px;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary);
   font-size: 0.82rem;
   outline: none;
 }
@@ -200,12 +199,12 @@
 
 .pp-loading {
   gap: 12px;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
 }
 
 .pp-spinner {
   animation: ppSpin 1s linear infinite;
-  color: var(--primary-color, #10b981);
+  color: var(--accent-text);
 }
 
 @keyframes ppSpin {
@@ -220,18 +219,18 @@
   gap: 12px;
   padding: 12px 18px;
   border-radius: 8px;
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #fca5a5;
+  background: var(--danger-subtle);
+  border: 1px solid var(--danger);
+  color: var(--danger);
   font-size: 0.88rem;
 }
 
 .pp-retry-btn {
   padding: 4px 12px;
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--row-hover);
   border: none;
   border-radius: 4px;
-  color: #fff;
+  color: var(--text-primary);
   cursor: pointer;
 }
 
@@ -240,8 +239,8 @@
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: rgba(16, 185, 129, 0.12);
-  color: var(--primary-color, #10b981);
+  background: var(--accent-subtle);
+  color: var(--accent-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -252,14 +251,14 @@
   margin: 0;
   font-size: 1.4rem;
   font-weight: 700;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary);
 }
 
 .pp-empty-desc {
   margin: 8px 0 24px;
   max-width: 520px;
   font-size: 0.9rem;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
   line-height: 1.5;
 }
 
@@ -268,33 +267,32 @@
   align-items: center;
   gap: 8px;
   padding: 12px 24px;
-  background: var(--primary-color, #10b981);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
   border: none;
   border-radius: 8px;
   font-size: 0.92rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
 }
 
 .pp-empty-note {
   font-size: 0.85rem;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
   max-width: 480px;
 }
 
 .pp-empty-filter {
   gap: 12px;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
 }
 
 .pp-clear-btn {
   padding: 6px 14px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--row-hover);
+  border: 1px solid var(--input-border);
   border-radius: 6px;
-  color: var(--text-secondary, #cbd5e1);
+  color: var(--text-secondary);
   cursor: pointer;
   font-size: 0.82rem;
 }
@@ -307,8 +305,8 @@
 }
 
 .pp-card {
-  background: var(--bg-card, rgba(30, 41, 59, 0.7));
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
   border-radius: 12px;
   padding: 18px;
   display: flex;
@@ -320,13 +318,12 @@
 
 .pp-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+  border-color: var(--card-border);
 }
 
 .pp-card.selected {
-  border-color: var(--primary-color, #10b981);
-  background: rgba(16, 185, 129, 0.04);
+  border-color: var(--accent-text);
+  background: var(--accent-subtle);
 }
 
 .pp-card.inactive {
@@ -351,8 +348,8 @@
   text-transform: uppercase;
   padding: 2px 7px;
   border-radius: 4px;
-  background: rgba(59, 130, 246, 0.15);
-  color: #60a5fa;
+  background: var(--info-subtle);
+  color: var(--info);
   letter-spacing: 0.03em;
 }
 
@@ -365,13 +362,13 @@
 }
 
 .pp-status-badge.active {
-  background: rgba(16, 185, 129, 0.15);
-  color: #34d399;
+  background: var(--success-subtle);
+  color: var(--accent-text);
 }
 
 .pp-status-badge.inactive {
-  background: rgba(148, 163, 184, 0.15);
-  color: #94a3b8;
+  background: var(--row-hover);
+  color: var(--text-secondary);
 }
 
 .pp-active-context-badge {
@@ -382,15 +379,15 @@
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 9999px;
-  background: rgba(16, 185, 129, 0.2);
-  color: #34d399;
+  background: var(--accent-subtle);
+  color: var(--accent-text);
 }
 
 .pp-card-name {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--text-primary, #f8fafc);
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -399,7 +396,7 @@
 .pp-card-address {
   margin: 0;
   font-size: 0.82rem;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
   line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -414,7 +411,7 @@
   justify-content: space-between;
   gap: 8px;
   font-size: 0.78rem;
-  color: var(--text-secondary, #cbd5e1);
+  color: var(--text-secondary);
 }
 
 .pp-meta-item {
@@ -424,7 +421,7 @@
 }
 
 .pp-pin-tag {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--row-hover);
   padding: 1px 6px;
   border-radius: 4px;
   font-size: 0.74rem;
@@ -436,10 +433,10 @@
   gap: 14px;
   padding: 8px 10px;
   border-radius: 6px;
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.05));
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
   font-size: 0.76rem;
-  color: var(--text-secondary, #cbd5e1);
+  color: var(--text-secondary);
 }
 
 .pp-card-stat {
@@ -455,16 +452,16 @@
   gap: 8px;
   margin-top: 4px;
   padding-top: 10px;
-  border-top: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-top: 1px solid var(--card-border);
 }
 
 .pp-action-select {
   flex: 1;
   padding: 7px 12px;
   border-radius: 6px;
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  color: #34d399;
+  background: var(--accent-subtle);
+  border: 1px solid var(--accent-text);
+  color: var(--accent-text);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
@@ -472,13 +469,13 @@
 }
 
 .pp-action-select:hover:not(:disabled) {
-  background: var(--primary-color, #10b981);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .pp-action-select.is-selected {
-  background: rgba(16, 185, 129, 0.25);
-  color: #6ee7b7;
+  background: var(--accent-subtle);
+  color: var(--success);
   cursor: default;
   border-color: transparent;
 }
@@ -496,34 +493,34 @@
   width: 32px;
   height: 32px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
-  color: var(--text-secondary, #cbd5e1);
+  background: var(--row-hover);
+  border: 1px solid var(--input-border);
+  color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .pp-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  background: var(--row-hover);
+  color: var(--text-primary);
 }
 
 .pp-icon-btn.danger:hover {
-  background: rgba(239, 68, 68, 0.2);
-  border-color: #ef4444;
-  color: #f87171;
+  background: var(--danger-subtle);
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .pp-icon-btn.success:hover {
-  background: rgba(16, 185, 129, 0.2);
-  border-color: #10b981;
-  color: #34d399;
+  background: var(--success-subtle);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
 }
 
 .pp-icon-btn.active-blocks {
-  background: rgba(16, 185, 129, 0.2);
-  border-color: rgba(16, 185, 129, 0.45);
-  color: #34d399;
+  background: var(--accent-subtle);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
 }
 
 .pp-card-stats-row {
@@ -531,5 +528,5 @@
 }
 
 .text-emerald {
-  color: #34d399;
+  color: var(--accent-text);
 }

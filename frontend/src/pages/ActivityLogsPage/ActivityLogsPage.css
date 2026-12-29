@@ -106,7 +106,7 @@
 }
 
 .btn-activity-secondary:hover:not(:disabled) {
-  background: var(--hover-bg, #334155);
+  background: var(--row-hover);
 }
 
 .spinning {
@@ -239,7 +239,7 @@
 }
 
 .activity-search-input:focus {
-  border-color: var(--accent, #6366f1);
+  border-color: var(--accent-text);
 }
 
 .clear-search-btn {
@@ -285,7 +285,7 @@
 }
 
 .activity-select:focus {
-  border-color: var(--accent, #6366f1);
+  border-color: var(--accent-text);
 }
 
 /* Table Wrapper */
@@ -547,7 +547,7 @@
   width: 32px;
   height: 32px;
   border: 3px solid var(--card-border, #334155);
-  border-top-color: var(--accent, #6366f1);
+  border-top-color: var(--accent-text);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   margin: 0 auto 16px;
@@ -620,7 +620,7 @@
 }
 
 .btn-page:hover:not(:disabled) {
-  background: var(--hover-bg, #334155);
+  background: var(--row-hover);
 }
 
 .btn-page:disabled {

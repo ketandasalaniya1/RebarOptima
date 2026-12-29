@@ -47,7 +47,7 @@
 }
 
 .bbs-project-card.active {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 2px var(--accent-alpha);
 }
 
@@ -99,7 +99,7 @@
 }
 
 .bbs-card-action-btn:hover {
-  background: var(--danger-bg, #fecaca);
+  background: var(--danger-subtle);
   color: var(--danger, #ef4444);
   border-color: var(--danger, #ef4444);
 }
@@ -123,7 +123,7 @@
 
 .bbs-new-project-card:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-alpha, rgba(16, 185, 129, 0.05));
 }
 
@@ -223,7 +223,7 @@
 
 .bbs-hierarchy-count {
   background: var(--accent-alpha, rgba(16, 185, 129, 0.1));
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.7rem;
   font-weight: 700;
   padding: 0.15rem 0.5rem;
@@ -236,8 +236,8 @@
   gap: 0.35rem;
   padding: 0.4rem 0.8rem;
   background: transparent;
-  border: 1px solid var(--accent);
-  color: var(--accent);
+  border: 1px solid var(--accent-text);
+  color: var(--accent-text);
   border-radius: 6px;
   font-size: 0.78rem;
   font-weight: 600;
@@ -314,13 +314,13 @@
 
 .bbs-hierarchy-item.active {
   background: linear-gradient(90deg, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.02) 100%);
-  border-color: var(--accent);
-  border-left: 3px solid var(--accent);
+  border-color: var(--accent-text);
+  border-left: 3px solid var(--accent-text);
   box-shadow: 0 4px 15px rgba(16, 185, 129, 0.08);
 }
 
 .bbs-hierarchy-item.active .bbs-hierarchy-item-name {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -353,13 +353,13 @@
 }
 
 .bbs-item-action-btn:hover {
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-alpha, rgba(16, 185, 129, 0.1));
 }
 
 .bbs-item-action-btn.danger:hover {
   color: var(--danger, #ef4444);
-  background: var(--danger-bg, rgba(239, 68, 68, 0.1));
+  background: var(--danger-subtle);
 }
 
 .bbs-hierarchy-empty {
@@ -390,7 +390,7 @@
 }
 
 .bbs-add-item-input:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 
 .bbs-add-item-confirm {
@@ -473,7 +473,7 @@
 
 .bbs-form-group select:focus,
 .bbs-form-group input:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 
 .bbs-defaults-covers {
@@ -508,7 +508,7 @@
 }
 
 .bbs-cover-item input:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 
 .bbs-save-defaults-btn {
@@ -709,8 +709,8 @@
 }
 
 .bbs-modal-btn.danger {
-  background: var(--danger);
-  color: white;
+  background: var(--danger-fill);
+  color: var(--on-accent);
 }
 
 .bbs-modal-btn.danger:hover {

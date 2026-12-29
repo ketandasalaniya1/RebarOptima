@@ -440,7 +440,7 @@ export default function ResultsPage({ data, onBack, onSaveSuccess }) {
                       color: 'var(--text-primary)',
                     }}
                   >
-                    <Tag size={18} color="var(--accent)" /> Save &amp; Commit Cutting Batch
+                    <Tag size={18} color="var(--accent-text)" /> Save &amp; Commit Cutting Batch
                   </h3>
                   <button
                     className="modal-close-btn"

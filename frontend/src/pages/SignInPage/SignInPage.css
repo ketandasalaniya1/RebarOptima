@@ -96,7 +96,7 @@
 }
 
 .highlight-text {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .welcome-text p {
@@ -223,7 +223,7 @@
 }
 
 .input-wrapper input:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 3px var(--accent-subtle);
   background: var(--input-bg);
 }
@@ -292,14 +292,14 @@
 }
 
 .forgot-password {
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 13px;
   text-decoration: none;
 }
 
 .forgot-password:hover {
   text-decoration: underline;
-  color: var(--accent-hover);
+  color: var(--accent-text);
 }
 
 .signin-button {
@@ -327,14 +327,14 @@
 }
 
 .signup-prompt a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
   font-weight: 600;
 }
 
 .signup-prompt a:hover {
   text-decoration: underline;
-  color: var(--accent-hover);
+  color: var(--accent-text);
 }
 
 /* Bottom Bar */

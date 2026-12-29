@@ -71,7 +71,7 @@
 }
 
 .crm-search-box input:focus {
-  border-color: var(--accent, #059669);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 2px var(--accent-subtle, rgba(5, 150, 105, 0.15));
 }
 
@@ -170,8 +170,8 @@
 }
 
 .crm-tab-button.active {
-  color: var(--accent, #059669);
-  border-bottom-color: var(--accent, #059669);
+  color: var(--accent-text);
+  border-bottom-color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -773,7 +773,7 @@
 }
 
 .crm-composer-btn.active {
-  color: var(--accent, #059669);
+  color: var(--accent-text);
   background: rgba(5, 150, 105, 0.08);
 }
 
@@ -970,7 +970,7 @@
 
 /* Drag Over Column Highlight */
 .crm-kanban-column.drag-over {
-  border: 2px dashed var(--accent, #059669) !important;
+  border: 2px dashed var(--accent-text) !important;
   background: rgba(5, 150, 105, 0.06) !important;
   box-shadow: 0 0 15px rgba(5, 150, 105, 0.2);
 }
@@ -1026,7 +1026,7 @@
 .crm-kanban-card.dragging {
   opacity: 0.45;
   transform: rotate(2deg) scale(0.98);
-  border-color: var(--accent, #059669);
+  border-color: var(--accent-text);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
 }
 
@@ -1166,7 +1166,7 @@
 .crm-form-input:focus,
 .crm-form-select:focus,
 .crm-form-textarea:focus {
-  border-color: var(--accent, #059669);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 2px var(--accent-subtle, rgba(5, 150, 105, 0.15));
 }
 

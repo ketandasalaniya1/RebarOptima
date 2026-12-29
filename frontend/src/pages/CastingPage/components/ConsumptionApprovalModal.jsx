@@ -204,7 +204,7 @@ export default function ConsumptionApprovalModal({
                     <span style={{ color: 'var(--text-secondary, #94a3b8)' }}>Actual Pour Date:</span> <strong style={{ color: 'var(--text-primary, #f8fafc)' }}>{consumptionRecord.actualPourDate}</strong>
                   </div>
                   <div>
-                    <span style={{ color: 'var(--text-secondary, #94a3b8)' }}>Total Actual Volume:</span> <strong style={{ color: 'var(--accent, #38bdf8)' }}>{(consumptionRecord.totalActualVolumeM3 || 0).toFixed(3)} m³</strong>
+                    <span style={{ color: 'var(--text-secondary, #94a3b8)' }}>Total Actual Volume:</span> <strong style={{ color: 'var(--accent-text)' }}>{(consumptionRecord.totalActualVolumeM3 || 0).toFixed(3)} m³</strong>
                   </div>
                   <div>
                     <span style={{ color: 'var(--text-secondary, #94a3b8)' }}>Batching Plant:</span> <strong style={{ color: 'var(--text-primary, #f8fafc)' }}>{consumptionRecord.batchingPlantName || 'N/A'}</strong>
@@ -215,7 +215,7 @@ export default function ConsumptionApprovalModal({
               {/* Material Lines & Stock Check Table */}
               <div style={{ marginBottom: '1.25rem' }}>
                 <h4 style={{ margin: '0 0 0.5rem', fontSize: '0.9rem', color: 'var(--text-primary, #f8fafc)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <Scale size={15} color="var(--accent, #10b981)" /> Material Deductions & Project Store Stock Check
+                  <Scale size={15} color="var(--accent-text)" /> Material Deductions & Project Store Stock Check
                 </h4>
 
                 <div className="casting-table-wrapper" style={{ background: 'var(--main-bg, #0f172a)', borderRadius: '8px', border: '1px solid var(--card-border, #334155)' }}>

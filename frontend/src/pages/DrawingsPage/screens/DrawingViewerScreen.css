@@ -121,7 +121,7 @@
 
 .ro-viewer-header-right .ro-kebab-item:hover {
   background-color: var(--bg-secondary, #f1f5f9);
-  color: var(--accent, #059669);
+  color: var(--accent-text);
 }
 
 .ro-viewer-header-right .ro-kebab-item.danger {
@@ -160,8 +160,8 @@
 }
 
 .ro-viewer-tab.active {
-  color: var(--accent, #059669);
-  border-bottom-color: var(--accent, #059669);
+  color: var(--accent-text);
+  border-bottom-color: var(--accent-text);
 }
 
 /* 3-Column Viewer Main Area */

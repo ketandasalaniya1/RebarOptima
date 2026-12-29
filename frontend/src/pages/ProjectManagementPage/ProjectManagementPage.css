@@ -105,7 +105,7 @@
 }
 
 .pm-tab-btn.pm-tab-active {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
   border-bottom: 2px solid var(--accent);
   background: var(--accent-subtle);
@@ -145,8 +145,8 @@
 }
 
 .pm-btn-warning {
-  background: var(--warning);
-  color: #000000;
+  background: var(--warning-subtle);
+  color: var(--warning);
 }
 
 .pm-btn-warning:hover {
@@ -154,8 +154,8 @@
 }
 
 .pm-btn-danger {
-  background: var(--danger);
-  color: #ffffff;
+  background: var(--danger-fill);
+  color: var(--on-accent);
 }
 
 .pm-btn-danger:hover {
@@ -437,7 +437,7 @@
   border-radius: 50%;
 }
 
-.pm-dot-critical { background: var(--danger); }
+.pm-dot-critical { background: var(--danger-fill); }
 .pm-dot-planned { background: #3b82f6; }
 .pm-dot-actual { background: var(--success); }
 .pm-legend-bar {
@@ -646,8 +646,8 @@
 }
 
 .pm-bar-critical {
-  background: var(--danger);
-  color: #ffffff;
+  background: var(--danger-fill);
+  color: var(--on-accent);
 }
 
 .pm-gantt-progress-fill {
@@ -678,7 +678,7 @@
 }
 
 .pm-diamond-critical {
-  background: var(--danger);
+  background: var(--danger-fill);
 }
 
 .pm-gantt-dependency-svg {
@@ -728,7 +728,7 @@
 .pm-text-success { color: var(--success); }
 .pm-text-danger { color: var(--danger); }
 .pm-text-warning { color: var(--warning); }
-.pm-text-accent { color: var(--accent); }
+.pm-text-accent { color: var(--accent-text); }
 
 /* Modals */
 .pm-modal-overlay {
@@ -828,7 +828,7 @@
 .pm-form-group input:focus,
 .pm-form-group select:focus,
 .pm-form-group textarea:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 
 /* Simulation Card */
@@ -1017,7 +1017,7 @@
 
 .pm-spin {
   animation: pm-spin 1s linear infinite;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 @keyframes pm-spin {
@@ -1105,7 +1105,7 @@
 }
 
 .pm-form-group-highlight input {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 2px var(--accent-subtle);
 }
 
@@ -1317,7 +1317,7 @@
 .pm-net-val {
   font-size: 22px;
   font-weight: 800;
-  color: var(--accent);
+  color: var(--accent-text);
   margin: 4px 0;
 }
 

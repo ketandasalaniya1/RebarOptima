@@ -43,7 +43,7 @@
 
 .bbs-reports-back-btn:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .bbs-reports-toolbar {
@@ -68,7 +68,7 @@
 
 .bbs-action-btn:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 

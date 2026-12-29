@@ -158,9 +158,9 @@
 
 .btn-download-pdf {
   padding: 10px 20px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--accent-text);
   background: rgba(112, 22, 210, 0.08);
-  color: var(--accent);
+  color: var(--accent-text);
   border-radius: 6px;
   font-weight: 700;
   font-size: 13px;
@@ -351,7 +351,7 @@
 .text-right { text-align: right; }
 .font-bold  { font-weight: 700; }
 .text-green { color: #2da44e; }
-.text-orange { color: var(--accent); }
+.text-orange { color: var(--accent-text); }
 
 .progress-row td { padding-top: 12px; }
 .util-progress-container {
@@ -424,7 +424,7 @@
   border-radius: 50%;
   background: var(--accent-subtle);
   border: 1px solid var(--card-border);
-  color: var(--accent);
+  color: var(--accent-text);
   display: flex;
   align-items: center;
   justify-content: center;

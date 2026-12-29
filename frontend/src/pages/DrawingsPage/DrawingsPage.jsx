@@ -245,7 +245,7 @@ export default function DrawingsPage({ subView = 'drawings' }) {
             boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)'
           }}
         >
-          <Layers size={44} style={{ color: 'var(--accent, #059669)', margin: '0 auto 12px' }} />
+          <Layers size={44} style={{ color: 'var(--accent-text)', margin: '0 auto 12px' }} />
           <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary, #0f172a)', marginBottom: '8px' }}>
             Select an Active Project
           </h2>

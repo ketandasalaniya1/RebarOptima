@@ -1,20 +1,27 @@
-/* Shared UI primitives — RebarOptima design system */
+/* Shared components. Values come from tokens.css, the rules are in
+   design-system/rebaroptima/MASTER.md. */
 
-/* ── Button ─────────────────────────────────────────────── */
+/* Button */
 .ro-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
   min-height: var(--touch-min);
-  padding: 0 14px;
-  border-radius: var(--radius-sm);
+  padding: 0 var(--space-4);
   border: 1px solid transparent;
-  font-size: 0.875rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-base);
   font-weight: 600;
-  line-height: 1.2;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  line-height: 20px;
   white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.ro-btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .ro-btn:disabled {
@@ -24,18 +31,17 @@
 
 .ro-btn--sm {
   min-height: 32px;
-  padding: 0 10px;
-  font-size: 0.8125rem;
+  padding: 0 var(--space-3);
+  font-size: var(--fs-sm);
 }
 
 .ro-btn--lg {
-  min-height: 44px;
-  padding: 0 18px;
+  min-height: 48px;
 }
 
 .ro-btn--primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .ro-btn--primary:hover:not(:disabled) {
@@ -44,22 +50,21 @@
 
 .ro-btn--secondary {
   background: var(--card-bg);
+  border-color: var(--input-border);
   color: var(--text-primary);
-  border-color: var(--card-border);
 }
 
 .ro-btn--secondary:hover:not(:disabled) {
-  background: var(--accent-subtle);
-  border-color: var(--accent);
+  background: var(--row-hover);
 }
 
 .ro-btn--danger {
-  background: var(--danger);
-  color: #fff;
+  background: var(--danger-fill);
+  color: var(--on-accent);
 }
 
 .ro-btn--danger:hover:not(:disabled) {
-  filter: brightness(0.92);
+  background: var(--danger-fill-hover);
 }
 
 .ro-btn--ghost {
@@ -68,11 +73,11 @@
 }
 
 .ro-btn--ghost:hover:not(:disabled) {
-  background: var(--accent-subtle);
+  background: var(--row-hover);
   color: var(--text-primary);
 }
 
-/* ── PageHeader ─────────────────────────────────────────── */
+/* PageHeader */
 .ro-page-header {
   display: flex;
   flex-wrap: wrap;
@@ -84,31 +89,27 @@
 
 .ro-page-header__title {
   margin: 0;
-  font-size: 1.35rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 28px;
   color: var(--text-primary);
 }
 
 .ro-page-header__subtitle {
-  margin: 6px 0 0;
-  font-size: 0.875rem;
+  max-width: 72ch;
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-base);
   color: var(--text-secondary);
-  max-width: 52rem;
-  line-height: 1.45;
 }
 
 .ro-page-header__context {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--accent-subtle);
-  color: var(--accent);
-  font-size: 0.75rem;
-  font-weight: 600;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 .ro-page-header__actions {
@@ -118,64 +119,65 @@
   gap: var(--space-2);
 }
 
-/* ── EmptyState ─────────────────────────────────────────── */
+/* EmptyState */
 .ro-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
-  gap: var(--space-3);
-  padding: var(--space-6) var(--space-4);
+  gap: var(--space-2);
   min-height: 220px;
-  border: 1px dashed var(--card-border);
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--input-border);
   border-radius: var(--radius-md);
   background: var(--card-bg);
+  text-align: center;
 }
 
 .ro-empty__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--accent-subtle);
-  color: var(--accent);
+  color: var(--text-label);
+}
+
+/* Pages pass their own icon, so the size is set here */
+.ro-empty__icon svg {
+  display: block;
+  width: 18px;
+  height: 18px;
 }
 
 .ro-empty__title {
   margin: 0;
-  font-size: 1.05rem;
-  font-weight: 650;
+  font-size: var(--fs-md);
+  font-weight: 600;
   color: var(--text-primary);
 }
 
 .ro-empty__desc {
+  max-width: 56ch;
   margin: 0;
-  max-width: 28rem;
-  font-size: 0.875rem;
+  font-size: var(--fs-base);
   color: var(--text-secondary);
-  line-height: 1.5;
 }
 
-/* ── StatusBadge ────────────────────────────────────────── */
+.ro-empty .ro-btn {
+  margin-top: var(--space-2);
+}
+
+/* StatusBadge */
 .ro-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.6875rem;
-  font-weight: 650;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  gap: var(--space-1);
+  padding: 2px var(--space-2) 2px 6px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 20px;
   white-space: nowrap;
 }
 
-.ro-badge--neutral {
-  background: var(--accent-subtle);
-  color: var(--text-secondary);
+.ro-badge svg {
+  flex-shrink: 0;
 }
 
 .ro-badge--success {
@@ -194,11 +196,16 @@
 }
 
 .ro-badge--info {
-  background: var(--accent-subtle);
-  color: var(--accent);
+  background: var(--info-subtle);
+  color: var(--info);
 }
 
-/* ── DataToolbar ────────────────────────────────────────── */
+.ro-badge--neutral {
+  background: var(--row-hover);
+  color: var(--text-secondary);
+}
+
+/* DataToolbar */
 .ro-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -206,9 +213,9 @@
   gap: var(--space-3);
   margin-bottom: var(--space-4);
   padding: var(--space-3);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-md);
   background: var(--card-bg);
-  border: 1px solid var(--card-border);
 }
 
 .ro-toolbar__search {
@@ -220,16 +227,20 @@
 .ro-toolbar__search input {
   width: 100%;
   min-height: var(--touch-min);
-  padding: 0 12px 0 36px;
+  padding: 0 var(--space-3) 0 36px;
   border: 1px solid var(--input-border);
   border-radius: var(--radius-sm);
   background: var(--input-bg);
   color: var(--text-primary);
 }
 
+.ro-toolbar__search input::placeholder {
+  color: var(--text-label);
+}
+
 .ro-toolbar__search-icon {
   position: absolute;
-  left: 10px;
+  left: var(--space-3);
   top: 50%;
   transform: translateY(-50%);
   color: var(--text-label);
@@ -245,12 +256,12 @@
 
 .ro-toolbar__count {
   margin-left: auto;
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
   color: var(--text-label);
   font-variant-numeric: tabular-nums;
 }
 
-/* ── AppModal ───────────────────────────────────────────── */
+/* AppModal */
 .ro-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -263,16 +274,21 @@
 }
 
 .ro-modal {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 560px;
   max-height: min(90vh, 840px);
-  display: flex;
-  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
   background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  box-shadow: var(--card-shadow-hover);
-  overflow: hidden;
+  box-shadow: var(--shadow-overlay);
+}
+
+/* Focused by script when the dialog has no fields, so it needs no ring */
+.ro-modal:focus {
+  outline: none;
 }
 
 .ro-modal--lg {
@@ -288,30 +304,32 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-3) var(--space-4) var(--space-5);
   border-bottom: 1px solid var(--card-border);
 }
 
 .ro-modal__title {
   margin: 0;
-  font-size: 1.1rem;
-  font-weight: 650;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 24px;
   color: var(--text-primary);
 }
 
 .ro-modal__subtitle {
-  margin: 4px 0 0;
-  font-size: 0.8125rem;
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
 
 .ro-modal__close {
-  flex-shrink: 0;
-  width: var(--touch-min);
-  height: var(--touch-min);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  margin: -8px 0;
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -319,14 +337,14 @@
 }
 
 .ro-modal__close:hover {
-  background: var(--accent-subtle);
+  background: var(--row-hover);
   color: var(--text-primary);
 }
 
 .ro-modal__body {
+  flex: 1;
   padding: var(--space-5);
   overflow: auto;
-  flex: 1;
 }
 
 .ro-modal__footer {
@@ -336,14 +354,12 @@
   gap: var(--space-2);
   padding: var(--space-3) var(--space-5);
   border-top: 1px solid var(--card-border);
-  background: var(--bg-primary);
 }
 
-/* Responsive table helper */
+/* Table that scrolls sideways with its first column in view */
 .ro-table-scroll {
   width: 100%;
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--card-border);
   border-radius: var(--radius-md);
   background: var(--card-bg);
@@ -363,6 +379,12 @@
   background: var(--card-bg);
 }
 
+@media (pointer: coarse) {
+  .ro-btn--sm {
+    min-height: var(--touch-min);
+  }
+}
+
 @media (max-width: 640px) {
   .ro-page-header {
     flex-direction: column;
@@ -375,70 +397,11 @@
   .ro-page-header__actions .ro-btn {
     flex: 1 1 auto;
   }
-}
 
-/* Accessibility helpers for shared primitives */
-.ro-btn:focus-visible,
-.ro-modal__close:focus-visible,
-.ro-toolbar__search input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.ro-badge {
-  border: 1px solid transparent;
-}
-
-.ro-badge--success {
-  color: #047857;
-  background: var(--success-subtle);
-  border-color: rgba(16, 185, 129, 0.35);
-}
-
-.ro-badge--warning {
-  color: #b45309;
-  background: var(--warning-subtle);
-  border-color: rgba(245, 158, 11, 0.4);
-}
-
-.ro-badge--danger {
-  color: #b91c1c;
-  background: var(--danger-subtle);
-  border-color: rgba(239, 68, 68, 0.35);
-}
-
-.ro-badge--info {
-  color: #1d4ed8;
-  background: rgba(37, 99, 235, 0.1);
-  border-color: rgba(37, 99, 235, 0.3);
-}
-
-.ro-badge--neutral {
-  color: var(--text-secondary);
-  background: var(--accent-subtle);
-  border-color: var(--card-border);
-}
-
-[data-theme='dark'] .ro-badge--success {
-  color: #6ee7b7;
-}
-
-[data-theme='dark'] .ro-badge--warning {
-  color: #fcd34d;
-}
-
-[data-theme='dark'] .ro-badge--danger {
-  color: #fca5a5;
-}
-
-[data-theme='dark'] .ro-badge--info {
-  color: #93c5fd;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ro-btn,
-  .ro-modal-backdrop,
-  .ro-modal {
-    transition: none !important;
+  .ro-modal__header,
+  .ro-modal__body,
+  .ro-modal__footer {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
   }
 }

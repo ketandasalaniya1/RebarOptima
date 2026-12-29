@@ -230,7 +230,7 @@ export default function CuringManagementView({
                       style={{ cursor: 'pointer', backgroundColor: isSelected ? 'rgba(16, 185, 129, 0.08)' : 'transparent' }}
                       onClick={() => handleSelectSchedule(sched)}
                     >
-                      <td style={{ fontWeight: 600, color: 'var(--accent, #10b981)' }}>{sched.scheduleCode}</td>
+                      <td style={{ fontWeight: 600, color: 'var(--accent-text)' }}>{sched.scheduleCode}</td>
                       <td>{sched.segmentName || sched.segmentId}</td>
                       <td>
                         <span style={{ fontSize: '0.75rem', display: 'block', fontWeight: 600 }}>{sched.cementType} ({sched.curingMethod})</span>
@@ -334,7 +334,7 @@ export default function CuringManagementView({
                             <span style={{ fontSize: '0.7rem', display: 'block', color: 'var(--text-secondary)' }}>Session #{log.sessionIndex}</span>
                           </td>
                           <td>
-                            <span style={{ color: log.isAdequatelyWet ? 'var(--accent, #10b981)' : 'var(--danger, #ef4444)', fontWeight: 600 }}>
+                            <span style={{ color: log.isAdequatelyWet ? 'var(--accent-text)' : 'var(--danger, #ef4444)', fontWeight: 600 }}>
                               {log.isAdequatelyWet ? 'Adequately Wet' : 'DRIED OUT'}
                             </span>
                           </td>
@@ -478,7 +478,7 @@ export default function CuringManagementView({
                   </div>
                 </div>
 
-                <div style={{ fontSize: '0.75rem', backgroundColor: 'rgba(16, 185, 129, 0.1)', padding: '0.65rem 0.85rem', borderRadius: '6px', border: '1px solid rgba(16, 185, 129, 0.25)', color: 'var(--accent, #10b981)', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <div style={{ fontSize: '0.75rem', backgroundColor: 'rgba(16, 185, 129, 0.1)', padding: '0.65rem 0.85rem', borderRadius: '6px', border: '1px solid rgba(16, 185, 129, 0.25)', color: 'var(--accent-text)', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                   <Info size={14} />
                   <span><strong>Calculated Standard Target:</strong> {cementType === 'OPC' ? (environmentalFlag === 'HOT_WEATHER_ARID' ? '10 Days' : '7 Days') : (environmentalFlag === 'HOT_WEATHER_ARID' ? '14 Days' : '10 Days')} minimum curing required under IS 456 Clause 13.5.1.</span>
                 </div>

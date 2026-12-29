@@ -16,7 +16,7 @@ export default function PageHeader({
         {subtitle ? <p className="ro-page-header__subtitle">{subtitle}</p> : null}
         {projectName ? (
           <div className="ro-page-header__context" title="Active project">
-            <Building2 size={12} aria-hidden />
+            <Building2 size={16} aria-hidden="true" />
             {projectName}
           </div>
         ) : null}

@@ -30,7 +30,7 @@
 
 .bbs-wizard-back-btn:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .bbs-wizard-title {
@@ -130,7 +130,7 @@
 }
 
 .bbs-input:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   outline: none;
   box-shadow: 0 0 0 2px var(--accent-alpha, rgba(16, 185, 129, 0.15));
 }
@@ -190,7 +190,7 @@
 }
 
 .bbs-table-input:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   outline: none;
 }
 
@@ -214,7 +214,7 @@
 
 .bbs-add-row-btn:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-alpha, rgba(16, 185, 129, 0.05));
 }
 
@@ -283,7 +283,7 @@
 }
 
 .bbs-summary-value.highlight {
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 1.25rem;
   font-variant-numeric: tabular-nums;
 }

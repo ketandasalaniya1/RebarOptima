@@ -37,8 +37,8 @@
   color: #ffffff;
 }
 .bbs-toast-error {
-  background: var(--danger, #ef4444);
-  color: #ffffff;
+  background: var(--danger-fill);
+  color: var(--on-accent);
 }
 @keyframes bbsSlideIn {
   from { transform: translateY(-20px); opacity: 0; }
@@ -61,7 +61,7 @@
   flex-wrap: wrap;
 }
 .bbs-main-icon {
-  color: var(--accent, #059669);
+  color: var(--accent-text);
 }
 .bbs-main-title {
   font-size: 1.75rem;
@@ -80,7 +80,7 @@
 }
 .bbs-badge-accent {
   background: rgba(5, 150, 105, 0.15);
-  color: var(--accent, #059669);
+  color: var(--accent-text);
   border: 1px solid rgba(5, 150, 105, 0.3);
 }
 .bbs-subtitle {
@@ -186,11 +186,11 @@
   border-color: var(--accent, #059669);
 }
 .bbs-btn-danger {
-  background: var(--danger, #ef4444);
-  color: #ffffff;
+  background: var(--danger-fill);
+  color: var(--on-accent);
 }
 .bbs-btn-danger:hover {
-  background: #dc2626;
+  background: var(--danger-fill-hover);
 }
 .bbs-btn-sm {
   padding: 0.4rem 0.75rem;
@@ -359,7 +359,7 @@
   font-weight: 500;
 }
 .bbs-progress-value {
-  color: var(--accent, #059669);
+  color: var(--accent-text);
   font-weight: 700;
 }
 .bbs-progress-bar-bg {
@@ -423,7 +423,7 @@
   gap: 0.4rem;
   background: transparent;
   border: none;
-  color: var(--accent, #059669);
+  color: var(--accent-text);
   font-weight: 600;
   cursor: pointer;
   padding: 0;
@@ -443,7 +443,7 @@
   font-weight: 500;
 }
 .bbs-breadcrumb-level {
-  color: var(--accent, #059669);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -479,7 +479,7 @@
 }
 .bbs-back-btn:hover {
   border-color: var(--accent, #059669);
-  color: var(--accent, #059669);
+  color: var(--accent-text);
 }
 .bbs-banner-title-row {
   display: flex;
@@ -582,7 +582,7 @@
 }
 .bbs-block-tab.active {
   background: rgba(5, 150, 105, 0.1);
-  border-color: var(--accent, #059669);
+  border-color: var(--accent-text);
 }
 .bbs-block-tab-btn {
   background: transparent;
@@ -597,7 +597,7 @@
   padding: 0.35rem 0.5rem;
 }
 .bbs-block-tab.active .bbs-block-tab-btn {
-  color: var(--accent, #059669);
+  color: var(--accent-text);
 }
 .bbs-block-code-tag {
   font-size: 0.72rem;
@@ -714,8 +714,8 @@
 }
 .bbs-level-item.active {
   background: rgba(5, 150, 105, 0.08);
-  border-color: var(--accent, #059669);
-  box-shadow: inset 3px 0 0 var(--accent, #059669);
+  border-color: var(--accent-text);
+  box-shadow: inset 3px 0 0 var(--accent-text);
 }
 .bbs-level-info {
   display: flex;
@@ -769,7 +769,7 @@
   font-size: 0.78rem;
   font-weight: 600;
   background: rgba(5, 150, 105, 0.15);
-  color: var(--accent, #059669);
+  color: var(--accent-text);
   padding: 0.2rem 0.6rem;
   border-radius: 6px;
   border: 1px solid rgba(5, 150, 105, 0.3);
@@ -1035,7 +1035,7 @@
 .bbs-form-group input:focus,
 .bbs-form-group select:focus,
 .bbs-form-group textarea:focus {
-  border-color: var(--accent, #059669);
+  border-color: var(--accent-text);
 }
 .bbs-input-helper {
   font-size: 0.75rem;
@@ -1093,8 +1093,8 @@
 }
 .bbs-modal-tab-btn.active {
   background: rgba(5, 150, 105, 0.12);
-  color: var(--accent, #059669);
-  border-color: var(--accent, #059669);
+  color: var(--accent-text);
+  border-color: var(--accent-text);
   box-shadow: 0 2px 8px rgba(5, 150, 105, 0.15);
 }
 
@@ -1127,7 +1127,7 @@
   font-size: 0.72rem;
   font-weight: 600;
   background: rgba(5, 150, 105, 0.15);
-  color: var(--accent, #059669);
+  color: var(--accent-text);
   padding: 0.15rem 0.5rem;
   border-radius: 12px;
 }

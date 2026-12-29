@@ -119,21 +119,21 @@ const SignInPage = ({ onSignIn, onNavigateToSignUp, onNavigateToDeveloper }) => 
 
               <div className="features-list">
                 <div className="feature-item">
-                  <div className="feature-icon"><Map size={20} color="var(--accent)" /></div>
+                  <div className="feature-icon"><Map size={20} color="var(--accent-text)" /></div>
                   <div className="feature-text">
                     <h3>Track Projects</h3>
                     <p>Stay updated on all site activities</p>
                   </div>
                 </div>
                 <div className="feature-item">
-                  <div className="feature-icon"><ClipboardList size={20} color="var(--accent)" /></div>
+                  <div className="feature-icon"><ClipboardList size={20} color="var(--accent-text)" /></div>
                   <div className="feature-text">
                     <h3>Manage Tasks</h3>
                     <p>Assign and monitor tasks efficiently</p>
                   </div>
                 </div>
                 <div className="feature-item">
-                  <div className="feature-icon"><TrendingUp size={20} color="var(--accent)" /></div>
+                  <div className="feature-icon"><TrendingUp size={20} color="var(--accent-text)" /></div>
                   <div className="feature-text">
                     <h3>Build Better</h3>
                     <p>Make smarter decisions every day</p>
@@ -243,7 +243,7 @@ const SignInPage = ({ onSignIn, onNavigateToSignUp, onNavigateToDeveloper }) => 
                     gap: '0.4rem',
                     transition: 'color 0.2s',
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--accent, #10b981)')}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--accent-text)')}
                   onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255, 255, 255, 0.5)')}
                 >
                   <Shield size={14} /> Platform Developer Console →
@@ -257,7 +257,7 @@ const SignInPage = ({ onSignIn, onNavigateToSignUp, onNavigateToDeveloper }) => 
         <div className="signin-bottom-bar">
           <div className="bottom-bar-item left-item">
             <div className="bottom-icon-wrapper">
-              <Shield size={20} color="var(--accent)" />
+              <Shield size={20} color="var(--accent-text)" />
             </div>
             <div className="bottom-text">
               <h4>Secure Access</h4>
@@ -269,7 +269,7 @@ const SignInPage = ({ onSignIn, onNavigateToSignUp, onNavigateToDeveloper }) => 
 
           <div className="bottom-bar-item right-item">
             <div className="bottom-icon-wrapper">
-              <Users size={20} color="var(--accent)" />
+              <Users size={20} color="var(--accent-text)" />
             </div>
             <div className="bottom-text">
               <h4>Trusted by Construction Professionals</h4>

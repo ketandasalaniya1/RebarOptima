@@ -361,7 +361,7 @@ export default function MaterialRequirementSheetModal({
                               <td><strong>{ing.displayQuantity} {ing.displayUnit}</strong></td>
                               <td>
                                 {ing.moistureAdjustment?.status === 'APPLIED' ? (
-                                  <span style={{ color: 'var(--accent, #10b981)', fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                                  <span style={{ color: 'var(--accent-text)', fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
                                     <CheckCircle2 size={12} /> {ing.moistureAdjustment.notes}
                                   </span>
                                 ) : ing.moistureAdjustment?.status === 'UNVERIFIED_MOISTURE_BASIS' ? (

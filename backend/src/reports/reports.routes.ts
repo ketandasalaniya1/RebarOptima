@@ -4,6 +4,7 @@ import { ReportsService, buildCompanyFilter, toIdQuery } from './reports.service
 import { ReportsPdfBuilder } from './reports.pdf';
 import { ReportsExcelBuilder } from './reports.excel';
 import { ReportConfig, ExcelExportConfig } from './reports.types';
+import { resolveCompanyId } from '../projects/project-access';
 
 export function createReportsRouter(
   getDb: () => any,
@@ -11,22 +12,6 @@ export function createReportsRouter(
   logAudit?: any
 ): Router {
   const router = Router();
-
-  // Helper to resolve companyId
-  const resolveCompanyId = async (req: any, db: Db): Promise<string> => {
-    if (req.user?.companyId) return String(req.user.companyId);
-    const header = req.headers['x-company-id'];
-    if (header) return String(header);
-
-    const userId = req.user?.sub || req.user?.id;
-    if (userId) {
-      try {
-        const u = await db.collection('users').findOne(toIdQuery(userId));
-        if (u && u.companyId) return String(u.companyId);
-      } catch {}
-    }
-    return req.user?.companyId || 'default-company';
-  };
 
   // ─── 1. GET CONFIG OPTIONS (Projects, Blocks, Categories) ─────────────────
   router.get('/config-options', authMiddleware, async (req: any, res: any) => {

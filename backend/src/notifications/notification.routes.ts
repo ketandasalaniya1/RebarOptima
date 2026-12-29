@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { Db } from 'mongodb';
 import { NotificationService } from './notification.service';
+import { resolveCompanyId } from '../projects/project-access';
 
 export function createNotificationRouter(
   getDb: () => any,
@@ -26,7 +27,7 @@ export function createNotificationRouter(
       const db: Db = getDb();
       const service = new NotificationService(db);
       const userId = String(req.user?.sub || req.user?.id || req.user?._id || '');
-      const companyId = String(req.user?.companyId || req.headers['x-company-id'] || '');
+      const companyId = await resolveCompanyId(req, db);
       const { subscription, userAgent } = req.body;
 
       if (!subscription || !subscription.endpoint) {
@@ -62,7 +63,7 @@ export function createNotificationRouter(
       const db: Db = getDb();
       const service = new NotificationService(db);
       const userId = String(req.user?.sub || req.user?.id || req.user?._id || '');
-      const companyId = String(req.user?.companyId || req.headers['x-company-id'] || '');
+      const companyId = await resolveCompanyId(req, db);
       const { token, platform, deviceInfo } = req.body;
 
       if (!token) {

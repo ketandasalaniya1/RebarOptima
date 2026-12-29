@@ -14,6 +14,9 @@ export type ProjectAccessContext = {
   requiresProjectAssignment: boolean;
 };
 
+/** Placeholder for accounts that do not belong to a company (e.g. platform developers). */
+export const NO_COMPANY = 'default-company';
+
 export function normalizeRole(role: any): string {
   return String(role || '')
     .trim()
@@ -63,6 +66,20 @@ export function extractProjectId(req: any): string | null {
   if (req.query?.projectId) return String(req.query.projectId);
   if (req.body?.projectId) return String(req.body.projectId);
   return null;
+}
+
+/**
+ * Resolve the caller's company from trusted sources only: the signed token, then the
+ * user's own database record. Never read it from request headers, query or body.
+ */
+export async function resolveCompanyId(req: any, db: any): Promise<string> {
+  if (req.user?.companyId) return String(req.user.companyId);
+  const userId = req.user?.sub || req.user?.id || req.user?._id;
+  if (userId) {
+    const user = await db.collection('users').findOne(idQuery(String(userId)));
+    if (user?.companyId) return String(user.companyId);
+  }
+  return NO_COMPANY;
 }
 
 export async function resolveUserAndCompany(req: any, db: any): Promise<ProjectAccessContext> {

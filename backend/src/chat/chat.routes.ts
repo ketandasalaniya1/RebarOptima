@@ -13,7 +13,7 @@ export function createChatRouter(
 
   const resolveUserContext = async (req: any, db: Db) => {
     const userId = String(req.user?.sub || req.user?.id || req.user?._id || '');
-    let companyId = req.user?.companyId || req.headers['x-company-id'];
+    let companyId = req.user?.companyId;
     let userName = req.user?.name || req.user?.username || req.user?.email || 'User';
 
     if ((!companyId || companyId === 'default-company') && userId) {

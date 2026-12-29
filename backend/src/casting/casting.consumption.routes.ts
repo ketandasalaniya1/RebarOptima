@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { Db, MongoClient, ObjectId } from 'mongodb';
+import { resolveCompanyId } from '../projects/project-access';
 import {
   evaluateVariance,
   executeApproveAndPost,
@@ -16,21 +17,6 @@ function idQuery(id: string): any {
     return { $or: [{ _id: new ObjectId(id) }, { _id: id }] };
   }
   return { _id: id };
-}
-
-async function resolveCompanyId(req: any, db: Db): Promise<string> {
-  if (req.user?.companyId) return String(req.user.companyId);
-  const header = req.headers['x-company-id'];
-  if (header) return String(header);
-
-  if (req.user?.sub) {
-    const userQuery = ObjectId.isValid(req.user.sub) && req.user.sub.length === 24
-      ? { _id: new ObjectId(req.user.sub) }
-      : { _id: req.user.sub };
-    const u = await db.collection('users').findOne(userQuery);
-    if (u?.companyId) return String(u.companyId);
-  }
-  return 'default-company';
 }
 
 export function createCastingConsumptionRouter(

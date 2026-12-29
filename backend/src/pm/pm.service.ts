@@ -520,12 +520,12 @@ export class PmService {
     // Update task quality state
     if (data.outcome === 'PASSED') {
       await this.db().collection('pm_tasks').updateOne(
-        { _id: new ObjectId(data.taskId) },
+        { _id: new ObjectId(data.taskId), companyId },
         { $set: { inspectionPassed: true, updatedAt: new Date() } }
       );
     } else if (data.outcome === 'FAILED' || data.outcome === 'REWORK_REQUIRED') {
       await this.db().collection('pm_tasks').updateOne(
-        { _id: new ObjectId(data.taskId) },
+        { _id: new ObjectId(data.taskId), companyId },
         { $set: { inspectionPassed: false, status: 'REWORK_REQUIRED', updatedAt: new Date() } }
       );
     }

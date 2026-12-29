@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { Db } from 'mongodb';
 import { PmService } from './pm.service';
 import { seedSampleProjectData } from './pm.seed.service';
+import { resolveCompanyId, NO_COMPANY } from '../projects/project-access';
 
 export function createPmMasterRouter(
   getDb: () => Db | null,
@@ -11,9 +12,24 @@ export function createPmMasterRouter(
   const router = Router();
   const pmService = new PmService(getDb);
 
-  const getCompanyId = (req: any): string => {
-    return req.user?.companyId || 'default-company';
-  };
+  // Resolve the caller's company once per request. Accounts without a company are refused,
+  // so records can never land in a bucket shared between companies.
+  router.use(authMiddleware, async (req: any, res, next) => {
+    try {
+      const db = getDb();
+      if (!db) return res.status(503).json({ message: 'Database unavailable' });
+      const companyId = await resolveCompanyId(req, db);
+      if (companyId === NO_COMPANY) {
+        return res.status(403).json({ message: 'Your account is not linked to a company', code: 'COMPANY_REQUIRED' });
+      }
+      req.companyId = companyId;
+      next();
+    } catch (e: any) {
+      res.status(500).json({ message: e.message });
+    }
+  });
+
+  const getCompanyId = (req: any): string => req.companyId;
 
   // ══════════════════════════════════════════════════════════════════════════════
   // SEED SAMPLE DATA

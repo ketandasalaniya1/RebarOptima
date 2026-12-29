@@ -18,7 +18,7 @@ import {
   resolveUserAndCompany,
   listAccessibleGlobalProjects,
 } from '../projects/module-project-adapter';
-import { assertProjectAccess } from '../projects/project-access';
+import { assertProjectAccess, resolveCompanyId } from '../projects/project-access';
 
 export function createGeneralInventoryRouter(
   getDb: () => any,
@@ -27,22 +27,6 @@ export function createGeneralInventoryRouter(
   logAudit?: any
 ): Router {
   const router = Router();
-
-  // Helper to extract companyId from authenticated user
-  const resolveCompanyId = async (req: any, db: Db): Promise<string> => {
-    if (req.user?.companyId) return String(req.user.companyId);
-    const header = req.headers['x-company-id'];
-    if (header) return String(header);
-
-    const userId = req.user?.sub;
-    if (userId) {
-      try {
-        const u = await db.collection('users').findOne(idQuery(userId));
-        if (u && u.companyId) return String(u.companyId);
-      } catch {}
-    }
-    return req.user?.companyId || 'default-company';
-  };
 
   // Helper to enforce Project Access Isolation (shared project-access)
   const checkProjectAccess = async (req: any, db: Db, projectId: string) => {

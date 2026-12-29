@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { Db, ObjectId } from 'mongodb';
+import { resolveCompanyId } from '../projects/project-access';
 
 // Helper to normalize queries for string / ObjectId
 export function idQuery(id: string | any): any {
@@ -41,22 +42,6 @@ export function createPettyCashRouter(
   logAudit?: any
 ): Router {
   const router = Router();
-
-  // Helper to resolve companyId from token or database
-  const resolveCompanyId = async (req: any, db: Db): Promise<string> => {
-    if (req.user?.companyId) return String(req.user.companyId);
-    const header = req.headers['x-company-id'];
-    if (header) return String(header);
-
-    const userId = req.user?.sub;
-    if (userId) {
-      try {
-        const u = await db.collection('users').findOne(idQuery(userId));
-        if (u && u.companyId) return String(u.companyId);
-      } catch {}
-    }
-    return req.user?.companyId || 'default-company';
-  };
 
   // ════════════════════════════════════════════════════════════════════════════
   // 1. SITES / PROJECTS LIST WITH LIVE BALANCES

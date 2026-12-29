@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RebarOptima redesign</title>
+<meta name="claude:search" content="A working preview of a construction site app with sample data. The home screen is a 3D tower that shows real progress floor by floor; tap a floor to see its stages, steel, concrete and tests, or switch the building to quality or sales. Includes stock, steel cutting, bar schedule with 3D bars, drawings with pins, attendance, approvals, petty cash and a daily report. Clean white panels, concrete grey and black. Also known as a clickable prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="side" aria-label="Menu"></nav>
+<section id="stage" aria-label="Building"><div class="gl"></div><div class="calls"></div><div class="over"></div></section>
+<aside id="list"></aside>
+<main id="main"></main>
+<nav id="tabs" aria-label="Main"></nav>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

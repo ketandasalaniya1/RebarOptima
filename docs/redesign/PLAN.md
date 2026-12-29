@@ -1,21 +1,65 @@
 # RebarOptima redesign plan
 
-Most people use RebarOptima on an Android phone or an iPhone, standing on a site.
-The new design starts from that phone and grows to tablets and computers.
+Second version. The first design was tidy lists and forms, and it was rejected as
+too ordinary for the product we want. This one starts from what the best products
+in this field do, and from the one thing our data can show that lists cannot.
 
-`preview.html` in this folder is a working preview with sample data. It is not
-connected to the real app. Its "What changes" page lists what is kept, merged and
-removed in every module.
+Most people use RebarOptima on an Android phone or an iPhone, standing on a site.
+The design starts from that phone and grows to tablets and computers.
+
+The working preview is in `preview/` (open it through a local web server). It uses
+sample data and is not connected to the real app.
 
 **No saved data is deleted at any stage.** Only screens change.
 
-## What we found
+## The idea: the building is the app
+
+Home is the project's own tower, drawn in 3D from real progress. The floor being
+built shows its shuttering and how much steel is fixed. The floor below is blue
+because it is curing. Block work rises where block work is done.
+
+- The same building has three layers: Work, Quality and Sales.
+- Tap a floor to see its stages, steel, concrete, tests, drawings and tasks.
+- Tap a flat in the Sales layer to see its price and buyer.
+- A white panel under the picture says what to do next, in one sentence.
+
+## What competitors do
+
+Looked at on their App Store pages and product pages.
+
+| Product | What we learn |
+|---|---|
+| [Procore](https://apps.apple.com/us/app/id374930542) | Drawings and models fill the screen, lists slide up over them. Its [iPad layout](https://www.procore.com/whats-new/modern-multi-column-experience-for-ipad) uses several columns. Some [reviewers](https://www.trustradius.com/reviews/procore-2019-01-11-09-55-56) find it cluttered. |
+| [Fieldwire](https://apps.apple.com/us/app/id780165517) | The plan is the workplace. Pins on it show where each job is. |
+| [Autodesk Construction Cloud](https://apps.apple.com/us/app/id498795789) | A dark tool rail beside a full-screen sheet or 3D model. |
+| [Powerplay](https://apps.apple.com/in/app/id1552606148) | Attendance in one tap, a daily report people are proud to share. Its store pictures show lists and forms, no building or drawing view. |
+| [Onsite](https://apps.apple.com/in/app/id6443621595) | Clear money in and out, approvals. Also lists and forms. |
+| [Linear](https://linear.app/now/behind-the-latest-design-refresh) | Calm menus, few lines and icons, so the work stands out. |
+
+The gap: we found no Indian site app in this group that shows the building, and none
+that joins steel, casting, tests, stock and sales on one picture. RebarOptima already
+stores what that needs: blocks, levels, bar schedules, pours, cube results and flats.
+
+## Ideas worth being known for
+
+1. **Ready to cast.** Before a slab is poured, one list checks shuttering, steel,
+   drawing approval, cement in store and the bar check. Each line is read from its
+   own module, and each has the button that fixes it.
+2. **Bars you can see.** The bar schedule draws the real cage. Tap a bar mark and
+   those bars stay coloured.
+3. **Days left.** Stock says how many days it will last, not only how much there is.
+4. **A cut plan people trust.** Every bar is drawn, with what it saves against
+   cutting each length on its own.
+5. **The report writes itself** from what the team entered that day.
+6. **Drawings with pins**, a cloud around what changed, and a measuring tool.
+
+## What we found in the current app
 
 | | Now | New |
 |---|---|---|
-| Screens and tabs | 76 | 33 |
-| Menu entries at first sight | 19 | 5 |
-| Fields on the issue form | 12 | 5 |
+| Screens and tabs | 76 | about 33 |
+| Menu entries at first sight on a phone | 19 | 5 |
+| Fields to issue material | 12 | 3 |
 | Places to create a project | 8 | 1 |
 
 - Phones show headers and number cards first. The work starts below the first screen.
@@ -28,46 +72,51 @@ removed in every module.
 
 ## Rules for every screen
 
-1. One main job on each screen, reachable with a thumb.
-2. The project is chosen once, at the top. No module asks again.
-3. Home shows what needs this person today, by role.
-4. Colour means something: green is the action, amber needs attention soon, red is
-   late or wrong. Everything else is neutral.
-5. Any amount with a limit is drawn as a steel bar. The mark is the reorder level.
-6. Lists, not walls of cards. No number cards unless the number leads to an action.
-7. Plain words, sentence case, no emoji, no codes unless people use them on site.
-8. Buttons at least 44 px tall. Text at least 13 px, normal text 17 px.
-9. Never show a made-up value. If something is missing, say so or leave it out.
-10. Undo after an entry, instead of "are you sure?" before it. Deleting still asks.
-11. The person taking material or paying cash is never filled in by default.
+1. Show the thing itself first: the building, the drawing, the bar. Then the list.
+2. The headline is a sentence that tells the person what is going on.
+3. One black button on a screen. It is the main job, reachable with a thumb.
+4. Colour comes from site materials and always means the same: plywood yellow is
+   shuttering, rust is steel or late, blue is curing, green is passed. Each colour
+   also has its own pattern or a word, so it works without colour.
+5. The project is chosen once, at the top. No module asks again.
+6. Plain words, sentence case, no emoji, no codes unless people use them on site.
+7. Tap areas at least 44 px. Text at least 12 px, normal text 15 px.
+8. Never show a made-up value. If something is missing, say so or leave it out.
+9. Undo after an entry, instead of "are you sure?" before it. Deleting still asks.
+10. The person taking material is never filled in by default.
+11. Nobody approves their own work.
 
 ## Devices
 
 | Width | Layout |
 |---|---|
-| Up to 639 px, phones | Buttons at the bottom, one column, forms slide up |
-| 640 to 1039 px, tablets and phones on their side | Buttons on the left, two columns |
-| 1040 px and up, computers | Full menu on the left, list and details side by side |
+| Up to 699 px, phones | Picture on top, panel slides over it, floating buttons at the bottom |
+| 700 to 1099 px, tablets | Buttons on the left. Upright: picture on top, two columns below. On its side: picture and panel side by side |
+| 1100 px and up, computers | Full menu, picture in the middle, details on the right |
 
-Checked at 320, 360, 390, 768, 844, 1280 and 1920 px wide, in light and dark.
+If a phone cannot draw 3D, a flat drawing of the same building is shown.
+
+Checked at 320, 360, 390, 768, 844, 1024, 1440 and 1920 px wide in a browser, light
+and dark. Not yet checked on real phones.
 
 ## Look
 
-- Font: Anek Latin. The same family has Gujarati and Hindi versions, so the app
-  can be offered in those languages later.
-- Colours: green `#0A5C3F`, top bar `#0A4F37`, ink `#14201A`, quiet fields
-  `#EDF1ED`, amber `#D98A00`, red `#B3261E`. Dark mode follows the phone.
+- Font: Mona Sans, wide and heavy for headlines, normal for text. It has no Gujarati
+  or Hindi letters, so those languages will use Anek, which sits well beside it.
+- Colours are in `preview/style.css`, at the top. Concrete grey behind the picture,
+  white panels, near-black text and buttons. The brand green stays in the logo.
 
 ## Stages
 
 Each stage is tested and can go live on its own. Old screens keep working until
 their new version is ready.
 
-1. **Frame**: menu, top bar, bottom buttons, shared buttons, lists and forms, Home.
-2. **Daily jobs**: Stock, Attendance, Petty cash, Workers.
-3. **Site work**: Approve, Tasks, Daily reports, Casting, Drawings.
-4. **Steel**: Steel stock, Cut plan, Scrap, Bar schedule.
-5. **Office**: Customers, Units, Bookings, Visits, Reports, Projects, Team, Settings, Chat.
+1. **Frame and Site**: menu, buttons, panels, forms, and the 3D building with real
+   project data.
+2. **Daily jobs**: Stock, Attendance, Petty cash, Inbox.
+3. **Site work**: floor page, Tasks, Casting and Quality, Drawings, daily report.
+4. **Steel**: Cut plan, Bar schedule with 3D bars, steel stock, scrap.
+5. **Office**: Flats, Customers, Bookings, Projects, Team, Chat.
 6. **Clean-up**: remove the old screens, after a check that nothing uses them.
 
 Role permissions stay as they are. Every new screen uses the same server checks.

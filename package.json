@@ -6,6 +6,7 @@
     "backend"
   ],
   "scripts": {
+    "local": "node scripts/local.mjs",
     "dev": "npm run dev --workspace=frontend",
     "dev:backend": "npm run start:dev --workspace=backend",
     "build": "npm run build --workspace=backend && npm run build --workspace=frontend",
@@ -39,5 +40,8 @@
     "@rolldown/binding-linux-x64-gnu": "1.1.5",
     "@rolldown/binding-linux-x64-musl": "1.1.5",
     "@rolldown/binding-win32-x64-msvc": "1.1.5"
+  },
+  "devDependencies": {
+    "mongodb-memory-server-core": "^10.4.3"
   }
 }

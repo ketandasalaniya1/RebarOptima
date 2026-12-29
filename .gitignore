@@ -4,3 +4,6 @@ dist/
 *.tsbuildinfo
 graphify-out/
 scratch/
+
+# Database used by "npm run local"
+.local-data/

@@ -8,7 +8,7 @@ import path from 'path';
 import dns from 'dns';
 import { solve1DCSP } from './batches/optimizer.engine';
 import { assertStockBelongsToCompany } from './batches/stock-ownership';
-import { STRICT_MODULES, strictRoleAllows } from './auth/role-permission';
+import { STRICT_MODULES, createPermissionGuard, strictRoleAllows } from './auth/role-permission';
 import { createBBSRouter } from './bbs/bbs.routes';
 import { createCastingRouter } from './casting/casting.routes';
 import { verifyMultiDocumentTransactionRollback } from './casting/casting.inventory.service';
@@ -523,6 +523,9 @@ const DEFAULT_SYSTEM_ROLES = [
     permissions: {
       pettyCash: { view: false, create: false, delete: false, manageCategories: false },
       crm: { view: false, customers: false, leads: false, inventory: false, bookings: false, payments: false, reports: false, settings: false },
+      contractors: { view: true, create: true, edit: true, delete: false },
+      projectManagement: { view: false, create: false, edit: false, reschedule: false, progress: false, quality: false, cost: false, settings: false },
+      reports: { view: false, create: false, export: false },
       overview: { view: true, export: true },
       projects: { view: true, create: false, edit: true, geofence: true, settings: true },
       inventory: { view: true, inward: true, edit: true, delete: false, export: true },
@@ -549,6 +552,12 @@ const DEFAULT_SYSTEM_ROLES = [
     permissions: {
       pettyCash: { view: true, create: true, delete: true, manageCategories: true },
       crm: { view: true, customers: false, leads: false, inventory: false, bookings: false, payments: false, reports: true, settings: false },
+      generalInventory: { view: true, create: true, edit: true, delete: true, export: true },
+      drawings: { view: true, upload: true, review: true, transmittals: true, settings: true },
+      contractors: { view: true, create: true, edit: true, delete: true },
+      projectManagement: { view: true, create: true, edit: true, reschedule: true, progress: true, quality: true, cost: true, settings: true },
+      projects: { view: true, create: false, edit: true, geofence: true, settings: true },
+      reports: { view: true, create: true, export: true },
       overview: { view: true, export: true },
       inventory: { view: true, inward: true, edit: true, delete: true, export: true },
       optimizer: { view: true, create: true },
@@ -572,6 +581,14 @@ const DEFAULT_SYSTEM_ROLES = [
     permissions: {
       pettyCash: { view: true, create: false, delete: false, manageCategories: false },
       crm: { view: false, customers: false, leads: false, inventory: false, bookings: false, payments: false, reports: false, settings: false },
+      generalInventory: { view: true, create: true, edit: true, delete: false, export: true },
+      drawings: { view: true, upload: true, review: true, transmittals: true, settings: false },
+      contractors: { view: true, create: false, edit: false, delete: false },
+      manpower: { view: true, create: true, edit: true, delete: false },
+      attendance: { view: true, create: true, edit: true, delete: false, export: true },
+      projectManagement: { view: true, create: true, edit: true, reschedule: false, progress: true, quality: true, cost: false, settings: false },
+      projects: { view: true, create: false, edit: false, geofence: false, settings: false },
+      reports: { view: true, create: true, export: true },
       overview: { view: true, export: true },
       inventory: { view: true, inward: true, edit: true, delete: false, export: true },
       optimizer: { view: true, create: true },
@@ -593,6 +610,14 @@ const DEFAULT_SYSTEM_ROLES = [
     permissions: {
       pettyCash: { view: false, create: false, delete: false, manageCategories: false },
       crm: { view: false, customers: false, leads: false, inventory: false, bookings: false, payments: false, reports: false, settings: false },
+      generalInventory: { view: true, create: true, edit: false, delete: false, export: false },
+      drawings: { view: true, upload: false, review: false, transmittals: false, settings: false },
+      contractors: { view: true, create: false, edit: false, delete: false },
+      manpower: { view: true, create: false, edit: false, delete: false },
+      attendance: { view: true, create: true, edit: false, delete: false, export: false },
+      projectManagement: { view: true, create: false, edit: false, reschedule: false, progress: true, quality: false, cost: false, settings: false },
+      projects: { view: true, create: false, edit: false, geofence: false, settings: false },
+      reports: { view: true, create: false, export: false },
       overview: { view: true, export: false },
       inventory: { view: true, inward: true, edit: false, delete: false, export: false },
       optimizer: { view: true, create: true },
@@ -614,6 +639,14 @@ const DEFAULT_SYSTEM_ROLES = [
     permissions: {
       pettyCash: { view: true, create: true, delete: false, manageCategories: false },
       crm: { view: false, customers: false, leads: false, inventory: false, bookings: false, payments: false, reports: false, settings: false },
+      generalInventory: { view: true, create: true, edit: false, delete: false, export: false },
+      drawings: { view: true, upload: false, review: false, transmittals: false, settings: false },
+      contractors: { view: true, create: false, edit: false, delete: false },
+      manpower: { view: true, create: true, edit: false, delete: false },
+      attendance: { view: true, create: true, edit: false, delete: false, export: false },
+      projectManagement: { view: true, create: false, edit: false, reschedule: false, progress: true, quality: false, cost: false, settings: false },
+      projects: { view: true, create: false, edit: false, geofence: false, settings: false },
+      reports: { view: true, create: false, export: false },
       overview: { view: true, export: false },
       inventory: { view: true, inward: true, edit: false, delete: false, export: false },
       optimizer: { view: true, create: false },
@@ -635,6 +668,16 @@ const DEFAULT_SYSTEM_ROLES = [
     permissions: {
       pettyCash: { view: true, create: true, delete: true, manageCategories: true },
       crm: { view: true, customers: false, leads: false, inventory: false, bookings: false, payments: true, reports: true, settings: false },
+      generalInventory: { view: true, create: false, edit: false, delete: false, export: true },
+      drawings: { view: false, upload: false, review: false, transmittals: false, settings: false },
+      contractors: { view: true, create: false, edit: false, delete: false },
+      manpower: { view: true, create: false, edit: false, delete: false },
+      attendance: { view: true, create: false, edit: false, delete: false, export: true },
+      projectManagement: { view: true, create: false, edit: false, reschedule: false, progress: false, quality: false, cost: true, settings: false },
+      projects: { view: true, create: false, edit: false, geofence: false, settings: false },
+      reports: { view: true, create: true, export: true },
+      casting: { view: false, create: false, edit: false, delete: false },
+      bbs: { view: false, create: false, edit: false, delete: false, export: false },
       overview: { view: true, export: true },
       inventory: { view: true, inward: false, edit: false, delete: false, export: true },
       optimizer: { view: false, create: false },
@@ -654,6 +697,16 @@ const DEFAULT_SYSTEM_ROLES = [
     permissions: {
       pettyCash: { view: false, create: false, delete: false, manageCategories: false },
       crm: { view: true, customers: true, leads: true, inventory: true, bookings: true, payments: true, reports: true, settings: false },
+      generalInventory: { view: false, create: false, edit: false, delete: false, export: false },
+      drawings: { view: false, upload: false, review: false, transmittals: false, settings: false },
+      contractors: { view: false, create: false, edit: false, delete: false },
+      manpower: { view: false, create: false, edit: false, delete: false },
+      attendance: { view: false, create: false, edit: false, delete: false, export: false },
+      projectManagement: { view: false, create: false, edit: false, reschedule: false, progress: false, quality: false, cost: false, settings: false },
+      projects: { view: true, create: false, edit: false, geofence: false, settings: false },
+      reports: { view: false, create: false, export: false },
+      casting: { view: false, create: false, edit: false, delete: false },
+      bbs: { view: false, create: false, edit: false, delete: false, export: false },
       overview: { view: true, export: false },
       inventory: { view: true, inward: false, edit: false, delete: false, export: false },
       optimizer: { view: false, create: false },
@@ -673,6 +726,16 @@ const DEFAULT_SYSTEM_ROLES = [
     permissions: {
       pettyCash: { view: false, create: false, delete: false, manageCategories: false },
       crm: { view: false, customers: false, leads: false, inventory: false, bookings: false, payments: false, reports: false, settings: false },
+      generalInventory: { view: true, create: true, edit: true, delete: true, export: true },
+      drawings: { view: true, upload: false, review: false, transmittals: false, settings: false },
+      contractors: { view: true, create: false, edit: false, delete: false },
+      manpower: { view: false, create: false, edit: false, delete: false },
+      attendance: { view: false, create: false, edit: false, delete: false, export: false },
+      projectManagement: { view: true, create: false, edit: false, reschedule: false, progress: false, quality: false, cost: false, settings: false },
+      projects: { view: true, create: false, edit: false, geofence: false, settings: false },
+      reports: { view: true, create: true, export: true },
+      casting: { view: true, create: false, edit: false, delete: false },
+      bbs: { view: true, create: false, edit: false, delete: false, export: false },
       overview: { view: true, export: true },
       inventory: { view: true, inward: true, edit: true, delete: true, export: true },
       optimizer: { view: true, create: false },
@@ -692,6 +755,16 @@ const DEFAULT_SYSTEM_ROLES = [
     permissions: {
       pettyCash: { view: false, create: false, delete: false, manageCategories: false },
       crm: { view: false, customers: false, leads: false, inventory: false, bookings: false, payments: false, reports: false, settings: false },
+      generalInventory: { view: true, create: true, edit: true, delete: false, export: true },
+      drawings: { view: false, upload: false, review: false, transmittals: false, settings: false },
+      contractors: { view: false, create: false, edit: false, delete: false },
+      manpower: { view: false, create: false, edit: false, delete: false },
+      attendance: { view: false, create: false, edit: false, delete: false, export: false },
+      projectManagement: { view: false, create: false, edit: false, reschedule: false, progress: false, quality: false, cost: false, settings: false },
+      projects: { view: true, create: false, edit: false, geofence: false, settings: false },
+      reports: { view: true, create: false, export: true },
+      casting: { view: true, create: false, edit: false, delete: false },
+      bbs: { view: false, create: false, edit: false, delete: false, export: false },
       overview: { view: true, export: false },
       inventory: { view: true, inward: true, edit: true, delete: true, export: true },
       optimizer: { view: false, create: false },
@@ -780,30 +853,30 @@ function authMiddleware(req: any, res: any, next: any) {
 }
 
 // Mount BBS Isolated Module Routes
-app.use('/api/bbs', createBBSRouter(() => db, authMiddleware));
+app.use('/api/bbs', createBBSRouter(() => db, authMiddleware, permissionGuard('bbs')));
 
 // Mount Casting Management Isolated Module Routes
-app.use('/api/casting', createCastingRouter(() => db, () => client, authMiddleware, logAudit));
+app.use('/api/casting', createCastingRouter(() => db, () => client, authMiddleware, logAudit, permissionGuard('casting')));
 
 // Mount General Inventory Isolated Module Routes
-app.use('/api/general-inventory', createGeneralInventoryRouter(() => db, () => client, authMiddleware, logAudit));
+app.use('/api/general-inventory', createGeneralInventoryRouter(() => db, () => client, authMiddleware, logAudit, permissionGuard('generalInventory')));
 
 // Mount Real Estate Enterprise CRM Master Routes
-app.use('/api/crm', createCrmMasterRouter(() => db, authMiddleware, logAudit, (...features) => requireAnyPermission('crm', features)));
+app.use('/api/crm', createCrmMasterRouter(() => db, authMiddleware, logAudit, permissionGuard('crm')));
 
 // Mount Standalone Enterprise Drawing & File Management Module Routes
-app.use('/api/drawings', createDrawingsMasterRouter(() => db, authMiddleware, logAudit));
+app.use('/api/drawings', createDrawingsMasterRouter(() => db, authMiddleware, logAudit, permissionGuard('drawings')));
 
 // Mount Multi-Project Management & Geofencing Module Routes
-app.use('/api/projects', createProjectsRouter(() => db, authMiddleware, logAudit, () => client));
+app.use('/api/projects', createProjectsRouter(() => db, authMiddleware, logAudit, () => client, permissionGuard('projects')));
 // Mount Petty Cash / Expense Module Routes
-app.use('/api/petty-cash', createPettyCashRouter(() => db, authMiddleware, logAudit, (...features) => requireAnyPermission('pettyCash', features)));
+app.use('/api/petty-cash', createPettyCashRouter(() => db, authMiddleware, logAudit, permissionGuard('pettyCash')));
 // Mount Project Contractors Module Routes
-app.use('/api/contractors', createContractorsRouter(() => db, authMiddleware, logAudit));
+app.use('/api/contractors', createContractorsRouter(() => db, authMiddleware, logAudit, permissionGuard('contractors')));
 // Mount Manpower (company labour + contractor labour) Module Routes
-app.use('/api/manpower', createManpowerRouter(() => db, authMiddleware, logAudit));
+app.use('/api/manpower', createManpowerRouter(() => db, authMiddleware, logAudit, permissionGuard('manpower')));
 // Mount Enterprise Project & Task Management Master Routes
-app.use('/api/pm', createPmMasterRouter(() => db, authMiddleware, logAudit));
+app.use('/api/pm', createPmMasterRouter(() => db, authMiddleware, logAudit, permissionGuard('projectManagement')));
 
 // Attendance is mounted after requirePermission is defined (see below).
 
@@ -1081,6 +1154,15 @@ async function getEffectivePermissions(db: Db, userId: string): Promise<any> {
   };
 }
 
+/** Permission checks for one module's router, see PermissionGuard. */
+function permissionGuard(moduleName: string) {
+  return createPermissionGuard(moduleName, async (req, mod, feature) =>
+    req.user?.accountType === 'developer'
+      ? { allowed: true }
+      : canAccess(await connectDB(), req.user.sub, mod, feature),
+  );
+}
+
 // Permission middleware factory
 function requirePermission(moduleName: string, featureName?: string) {
   return async (req: any, res: any, next: any) => {
@@ -1130,9 +1212,7 @@ app.use(
 // Mount Centralized Reports Module
 app.use(
   '/api/reports',
-  createReportsRouter(() => db, authMiddleware, logAudit, async (req) =>
-    req.user?.accountType === 'developer' ||
-    (await canAccess(await connectDB(), req.user.sub, 'pettyCash', 'view')).allowed),
+  createReportsRouter(() => db, authMiddleware, logAudit, permissionGuard('reports')),
 );
 
 // Mount Real-Time Project Chat Module

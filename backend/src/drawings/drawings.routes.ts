@@ -22,6 +22,7 @@ import {
   resolveCanonicalProjectId
 } from '../projects/module-project-adapter';
 import { projectIdQuery } from '../projects/project-access';
+import { PermissionGuard } from '../auth/role-permission';
 
 export async function convertDwgToDxfGz(fileDataOrB64: string): Promise<{ dxfDataGz: Buffer; dxfSizeBytes: number } | null> {
   if (!fileDataOrB64) return null;
@@ -58,7 +59,7 @@ export async function convertDwgToDxfGz(fileDataOrB64: string): Promise<{ dxfDat
   return null;
 }
 
-export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any, logAudit?: any) {
+export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: PermissionGuard) {
   const router = Router();
 
   // Helper to extract companyId safely
@@ -90,7 +91,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   // ══════════════════════════════════════════════════════════════════════════
   // 1. DASHBOARD & KPIS
   // ══════════════════════════════════════════════════════════════════════════
-  router.get('/dashboard', authMiddleware, async (req: any, res) => {
+  router.get('/dashboard', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -182,7 +183,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   // ══════════════════════════════════════════════════════════════════════════
   // 2. INTERNAL PROJECTS
   // ══════════════════════════════════════════════════════════════════════════
-  router.get('/projects', authMiddleware, async (req: any, res) => {
+  router.get('/projects', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -218,14 +219,14 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
     }
   });
 
-  router.post('/projects', authMiddleware, async (_req: any, res) => {
+  router.post('/projects', authMiddleware, can('settings'), async (_req: any, res) => {
     return res.status(400).json({
       message: 'Create projects via Company Projects (POST /api/projects).',
       code: 'USE_GLOBAL_PROJECTS',
     });
   });
 
-  router.post('/projects/_legacy_disabled', authMiddleware, async (req: any, res) => {
+  router.post('/projects/_legacy_disabled', authMiddleware, can('settings'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -278,7 +279,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   // ══════════════════════════════════════════════════════════════════════════
   // 3. DISCIPLINES
   // ══════════════════════════════════════════════════════════════════════════
-  router.get('/disciplines', authMiddleware, async (req: any, res) => {
+  router.get('/disciplines', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -306,7 +307,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
     }
   });
 
-  router.post('/disciplines', authMiddleware, async (req: any, res) => {
+  router.post('/disciplines', authMiddleware, can('settings'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -348,7 +349,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   // ══════════════════════════════════════════════════════════════════════════
   // 3.5 BLOCKS & MATRIX
   // ══════════════════════════════════════════════════════════════════════════
-  router.get(['/blocks', '/drawings/blocks'], authMiddleware, async (req: any, res) => {
+  router.get(['/blocks', '/drawings/blocks'], authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -385,7 +386,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
     }
   });
 
-  router.get(['/matrix', '/drawings/matrix'], authMiddleware, async (req: any, res) => {
+  router.get(['/matrix', '/drawings/matrix'], authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -458,7 +459,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   // ══════════════════════════════════════════════════════════════════════════
   // 4. DRAWING REGISTER
   // ══════════════════════════════════════════════════════════════════════════
-  router.get(['/drawings', '/'], authMiddleware, async (req: any, res) => {
+  router.get(['/drawings', '/'], authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -551,7 +552,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
     }
   });
 
-  router.post(['/drawings', '/'], authMiddleware, async (req: any, res) => {
+  router.post(['/drawings', '/'], authMiddleware, can('upload'), async (req: any, res) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -776,7 +777,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   // ══════════════════════════════════════════════════════════════════════════
   // 5. DRAWING DETAILS & CANVAS PREVIEW
   // ══════════════════════════════════════════════════════════════════════════
-  router.get('/drawings/:id', authMiddleware, async (req: any, res) => {
+  router.get('/drawings/:id', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -833,7 +834,8 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
         revisions,
         reviews,
         approvals,
-        transmittals,
+        // Transmittals carry the recipients' private links
+        transmittals: (await can.has(req, 'transmittals')) ? transmittals : [],
         activities
       });
     } catch (err: any) {
@@ -842,7 +844,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   });
 
   // ── Download Drawing / Revision File ──────────────────────────────────────
-  router.get('/drawings/:id/download', authMiddleware, async (req: any, res) => {
+  router.get('/drawings/:id/download', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -892,7 +894,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   });
 
   // ── GET /drawings/:id/dxf (Stream converted DXF as binary gzip) ───────
-  router.get(['/drawings/:id/dxf', '/:id/dxf'], authMiddleware, async (req: any, res) => {
+  router.get(['/drawings/:id/dxf', '/:id/dxf'], authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -955,7 +957,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   // ══════════════════════════════════════════════════════════════════════════
   // 6. REVISION CONTROL & UPLOAD
   // ══════════════════════════════════════════════════════════════════════════
-  router.get(['/check-duplicate', '/drawings/check-duplicate'], authMiddleware, async (req: any, res) => {
+  router.get(['/check-duplicate', '/drawings/check-duplicate'], authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -990,7 +992,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
     }
   });
 
-  router.post(['/drawings/:id/revisions', '/:id/revisions'], authMiddleware, async (req: any, res) => {
+  router.post(['/drawings/:id/revisions', '/:id/revisions'], authMiddleware, can('upload'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1136,7 +1138,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   // 7. FORMAL REVIEW & APPROVAL WORKFLOW
   // ══════════════════════════════════════════════════════════════════════════
   // Submit for Review (Draft -> Under Review)
-  router.post('/drawings/:id/revisions/:revId/submit-review', authMiddleware, async (req: any, res) => {
+  router.post('/drawings/:id/revisions/:revId/submit-review', authMiddleware, can('upload'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1200,7 +1202,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   });
 
   // Reviewer logs comments & verdict
-  router.post('/drawings/:id/revisions/:revId/review', authMiddleware, async (req: any, res) => {
+  router.post('/drawings/:id/revisions/:revId/review', authMiddleware, can('review'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1277,7 +1279,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   });
 
   // Approver decision (Approve / Reject / Changes Requested)
-  router.post(['/drawings/:id/revisions/:revId/decision', '/:id/revisions/:revId/decision'], authMiddleware, async (req: any, res) => {
+  router.post(['/drawings/:id/revisions/:revId/decision', '/:id/revisions/:revId/decision'], authMiddleware, can('review'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1388,7 +1390,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   });
 
   // Publish Approved Revision (makes authorized, superseding earlier revisions)
-  router.post('/drawings/:id/revisions/:revId/publish', authMiddleware, async (req: any, res) => {
+  router.post('/drawings/:id/revisions/:revId/publish', authMiddleware, can('review'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1404,7 +1406,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   // ══════════════════════════════════════════════════════════════════════════
   // 8. DOCUMENT TRANSMITTALS
   // ══════════════════════════════════════════════════════════════════════════
-  router.get('/transmittals', authMiddleware, async (req: any, res) => {
+  router.get('/transmittals', authMiddleware, can('transmittals'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1416,7 +1418,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
     }
   });
 
-  router.post('/transmittals', authMiddleware, async (req: any, res) => {
+  router.post('/transmittals', authMiddleware, can('transmittals'), async (req: any, res) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -1506,7 +1508,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
     }
   });
 
-  router.get('/transmittals/:id', authMiddleware, async (req: any, res) => {
+  router.get('/transmittals/:id', authMiddleware, can('transmittals'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1597,7 +1599,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   // ══════════════════════════════════════════════════════════════════════════
   // 9. AUDIT ACTIVITY LOG
   // ══════════════════════════════════════════════════════════════════════════
-  router.get('/activity', authMiddleware, async (req: any, res) => {
+  router.get('/activity', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1626,7 +1628,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   // ══════════════════════════════════════════════════════════════════════════
   // 10. MODULE USERS & PERMISSIONS (RBAC)
   // ══════════════════════════════════════════════════════════════════════════
-  router.get('/users', authMiddleware, async (req: any, res) => {
+  router.get('/users', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1638,7 +1640,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
     }
   });
 
-  router.post('/users', authMiddleware, async (req: any, res) => {
+  router.post('/users', authMiddleware, can('settings'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1672,7 +1674,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   // ══════════════════════════════════════════════════════════════════════════
   // 11. MODULE SETTINGS
   // ══════════════════════════════════════════════════════════════════════════
-  router.get('/settings', authMiddleware, async (req: any, res) => {
+  router.get('/settings', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1683,7 +1685,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
     }
   });
 
-  router.put('/settings', authMiddleware, async (req: any, res) => {
+  router.put('/settings', authMiddleware, can('settings'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1713,7 +1715,7 @@ export function createDrawingsMasterRouter(getDb: () => any, authMiddleware: any
   // ══════════════════════════════════════════════════════════════════════════
   // 12. DEMO SEED ENDPOINT (NON-DESTRUCTIVE)
   // ══════════════════════════════════════════════════════════════════════════
-  router.post('/seed', authMiddleware, async (req: any, res) => {
+  router.post('/seed', authMiddleware, can('settings'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);

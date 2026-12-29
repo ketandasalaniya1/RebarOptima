@@ -22,6 +22,7 @@ import ReportBuilderModal from './ReportBuilderModal';
 import ExcelExportModal, { EXCEL_REPORT_TYPES } from './ExcelExportModal';
 import ReportPreviewModal from './ReportPreviewModal';
 import './ReportsPage.css';
+import RoleGate from '../../components/RoleGate';
 
 export default function ReportsPage() {
   const { projectId, selectedProject } = useActiveProject();
@@ -161,13 +162,13 @@ export default function ReportsPage() {
         </div>
 
         <div className="rep-header-actions">
-          <Button
+          <RoleGate permission="reports.export"><Button
             variant="secondary"
             onClick={() => setIsExcelOpen(true)}
           >
             <FileSpreadsheet size={16} />
             Export Excel
-          </Button>
+          </Button></RoleGate>
 
           <Button
             variant="primary"
@@ -379,7 +380,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Section 3: Available Excel Extracts */}
-      <div className="rep-extract-box">
+      <RoleGate permission="reports.export"><div className="rep-extract-box">
         <div className="rep-extract-box-header">
           <div>
             <div className="rep-extract-box-title">
@@ -414,7 +415,7 @@ export default function ReportsPage() {
             </div>
           ))}
         </div>
-      </div>
+      </div></RoleGate>
 
       {/* Modals */}
       <ReportBuilderModal

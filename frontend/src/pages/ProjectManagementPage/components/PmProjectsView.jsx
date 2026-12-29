@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Building2, MapPin, Calendar, Clock, DollarSign, CheckCircle2, AlertTriangle, ArrowRight, ShieldCheck } from 'lucide-react';
 import { pmApi } from '../../../utils/pmApi';
 import { formatLocation } from '../../../utils/formatLocation';
+import RoleGate from '../../../components/RoleGate';
 
 export default function PmProjectsView({ projects, selectedProjectId, onSelectProject, onRefreshProjects }) {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -58,10 +59,10 @@ export default function PmProjectsView({ projects, selectedProjectId, onSelectPr
           <h3>Enterprise Construction Projects</h3>
           <p className="pm-subtext">Manage active site projects, baseline commitments, and forecast schedules.</p>
         </div>
-        <button className="pm-btn pm-btn-primary" onClick={() => setIsCreateOpen(true)}>
+        <RoleGate permission="projectManagement.create"><button className="pm-btn pm-btn-primary" onClick={() => setIsCreateOpen(true)}>
           <Plus size={16} />
           <span>New Project</span>
-        </button>
+        </button></RoleGate>
       </div>
 
       {/* PROJECTS GRID */}

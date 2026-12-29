@@ -2,8 +2,9 @@ import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 import { checkDuplicateCustomer, generateBusinessReference } from './crm.reservation.service';
 import { calculateBookingFinancials } from './crm.calculation.service';
+import { PermissionGuard } from '../auth/role-permission';
 
-export function createCrmCustomerRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: (...features: string[]) => any) {
+export function createCrmCustomerRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: PermissionGuard) {
   const router = Router();
 
   const resolveCompanyId = async (req: any, db: any): Promise<ObjectId | string> => {

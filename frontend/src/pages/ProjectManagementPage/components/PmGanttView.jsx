@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Clock, ShieldCheck, ZoomIn, ZoomOut, AlertCircle, Calendar, Flag, ArrowRight, Edit3, Layers, CornerDownRight } from 'lucide-react';
 import PmRescheduleModal from './PmRescheduleModal';
 import { isMainActivity } from './PmTasksView';
+import RoleGate from '../../../components/RoleGate';
 
 export default function PmGanttView({ project, tasks, dependencies, onOpenDelayModal, onLockBaseline, onRefreshSchedule }) {
   const [zoomLevel, setZoomLevel] = useState('DAYS'); // 'DAYS' | 'WEEKS'
@@ -149,25 +150,25 @@ export default function PmGanttView({ project, tasks, dependencies, onOpenDelayM
               <Calendar size={13} />
               <span>Start: <strong>{project?.plannedStart || '—'}</strong></span>
             </span>
-            <button
+            <RoleGate permission="projectManagement.reschedule"><button
               className="pm-btn pm-btn-xs pm-btn-secondary"
               onClick={() => setIsRescheduleOpen(true)}
               title="Change project start date with automatic schedule recalculation"
             >
               <Edit3 size={11} /> Shift Start
-            </button>
+            </button></RoleGate>
           </div>
 
-          <button className="pm-btn pm-btn-sm pm-btn-warning" onClick={onOpenDelayModal}>
+          <RoleGate permission="projectManagement.reschedule"><button className="pm-btn pm-btn-sm pm-btn-warning" onClick={onOpenDelayModal}>
             <Clock size={14} />
             <span>Simulate / Record Delay</span>
-          </button>
+          </button></RoleGate>
 
           {!project?.isBaselineLocked && (
-            <button className="pm-btn pm-btn-sm pm-btn-secondary" onClick={onLockBaseline}>
+            <RoleGate permission="projectManagement.edit"><button className="pm-btn pm-btn-sm pm-btn-secondary" onClick={onLockBaseline}>
               <ShieldCheck size={14} />
               <span>Lock Baseline</span>
-            </button>
+            </button></RoleGate>
           )}
         </div>
       </div>

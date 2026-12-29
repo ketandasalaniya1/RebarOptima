@@ -89,6 +89,7 @@ import { engineeringRuleProvider } from './engineeringRules';
 import CalculationPanel from './CalculationPanel';
 import CalculationTraceModal from './CalculationTraceModal';
 import './CADEditor.css';
+import RoleGate from '../../../components/RoleGate';
 
 // Smooth local numeric property input component
 function CADPropInput({ value, onChange, min = -Infinity, allowZero = true }) {
@@ -1008,9 +1009,9 @@ export default function CADEditor({
           <div className="cad-divider" />
 
           {/* Save Shape */}
-          <button className="cad-save-btn" onClick={handleSaveShape}>
+          <RoleGate permission={['bbs.create', 'bbs.edit']}><button className="cad-save-btn" onClick={handleSaveShape}>
             💾 Save Shape
-          </button>
+          </button></RoleGate>
         </div>
       </header>
 

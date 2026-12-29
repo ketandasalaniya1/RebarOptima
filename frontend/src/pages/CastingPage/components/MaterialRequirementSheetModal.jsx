@@ -14,6 +14,7 @@ import {
   X
 } from 'lucide-react';
 import { castingApi } from '../castingApi';
+import RoleGate from '../../../components/RoleGate';
 
 export default function MaterialRequirementSheetModal({
   isOpen,
@@ -157,14 +158,14 @@ export default function MaterialRequirementSheetModal({
               <AlertTriangle size={16} color="#fbbf24" />
               <span><strong>Plan or Recipe Changed:</strong> The planned volumes or mix recipe bindings have been modified since this sheet was generated.</span>
             </div>
-            <button
+            <RoleGate permission={['casting.create', 'casting.edit']}><button
               className="casting-btn casting-btn-primary"
               style={{ fontSize: '0.8rem', padding: '0.35rem 0.75rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
               onClick={() => setShowRegenDialog(true)}
             >
               <RefreshCw size={13} />
               <span>Regenerate Latest Revision</span>
-            </button>
+            </button></RoleGate>
           </div>
         )}
 
@@ -202,9 +203,9 @@ export default function MaterialRequirementSheetModal({
             <button className="casting-btn casting-btn-secondary" style={{ fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }} onClick={handlePrint} disabled={!currentMRS}>
               <Printer size={14} /> Print Slip
             </button>
-            <button className="casting-btn casting-btn-primary" style={{ fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }} onClick={() => setShowRegenDialog(true)}>
+            <RoleGate permission={['casting.create', 'casting.edit']}><button className="casting-btn casting-btn-primary" style={{ fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }} onClick={() => setShowRegenDialog(true)}>
               <Plus size={14} /> New Revision
-            </button>
+            </button></RoleGate>
           </div>
         </div>
 

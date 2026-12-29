@@ -14,6 +14,7 @@ import { setView } from '../../store/slices/routingSlice';
 import { useActiveProject } from '../../hooks/useActiveProject';
 import { openCreateModal } from '../../store/slices/projectSlice';
 import './BbsProjectsPage.css';
+import RoleGate from '../../components/RoleGate';
 
 const CONCRETE_GRADES = ['M15', 'M20', 'M25', 'M30', 'M35', 'M40', 'M45', 'M50'];
 const STEEL_GRADES = ['Fe250', 'Fe415', 'Fe500', 'Fe500D', 'Fe550'];
@@ -281,7 +282,7 @@ export default function BbsProjectsPage() {
             onClick={() => handleSelectProject(p)}
           >
             <div className="bbs-project-card-actions">
-              <button 
+              <RoleGate permission="bbs.edit"><button 
                 className="bbs-card-action-btn" 
                 onClick={(e) => {
                   e.stopPropagation();
@@ -291,10 +292,10 @@ export default function BbsProjectsPage() {
                 title="Edit Project"
               >
                 <Edit3 size={14} />
-              </button>
-              <button className="bbs-card-action-btn" onClick={(e) => handleDeleteProject(e, p._id)} title="Delete Project">
+              </button></RoleGate>
+              <RoleGate permission="bbs.delete"><button className="bbs-card-action-btn" onClick={(e) => handleDeleteProject(e, p._id)} title="Delete Project">
                 <Trash2 size={14} />
-              </button>
+              </button></RoleGate>
             </div>
             
             {editingProjectId === p._id ? (
@@ -352,9 +353,9 @@ export default function BbsProjectsPage() {
                   <Building2 size={16} /> Blocks / Wings
                   <span className="bbs-hierarchy-count">{blocks.length}</span>
                 </h3>
-                <button className="bbs-add-item-btn" onClick={() => setAddingBlock(true)}>
+                <RoleGate permission="bbs.create"><button className="bbs-add-item-btn" onClick={() => setAddingBlock(true)}>
                   <Plus size={14} /> Add
-                </button>
+                </button></RoleGate>
               </div>
               <div className="bbs-hierarchy-list">
                 {blocks.length === 0 && !addingBlock && (
@@ -387,8 +388,8 @@ export default function BbsProjectsPage() {
                       <>
                         <span className="bbs-hierarchy-item-name">{block.name}</span>
                         <div className="bbs-hierarchy-item-actions">
-                          <button className="bbs-item-action-btn" onClick={() => { setEditingBlockId(block._id); setEditBlockName(block.name); }} title="Rename"><Edit3 size={13} /></button>
-                          <button className="bbs-item-action-btn danger" onClick={() => handleDeleteBlock(block._id)} title="Delete"><Trash2 size={13} /></button>
+                          <RoleGate permission="bbs.edit"><button className="bbs-item-action-btn" onClick={() => { setEditingBlockId(block._id); setEditBlockName(block.name); }} title="Rename"><Edit3 size={13} /></button></RoleGate>
+                          <RoleGate permission="bbs.delete"><button className="bbs-item-action-btn danger" onClick={() => handleDeleteBlock(block._id)} title="Delete"><Trash2 size={13} /></button></RoleGate>
                         </div>
                       </>
                     )}
@@ -418,13 +419,13 @@ export default function BbsProjectsPage() {
                   <Layers size={16} /> Levels / Floors
                   {activeBlockId && <span className="bbs-hierarchy-count">{levels.filter(l => l.block_id === activeBlockId).length}</span>}
                 </h3>
-                <button 
+                <RoleGate permission="bbs.create"><button 
                   className="bbs-add-item-btn" 
                   onClick={() => setAddingLevel(true)}
                   disabled={!activeBlockId}
                 >
                   <Plus size={14} /> Add
-                </button>
+                </button></RoleGate>
               </div>
               <div className="bbs-hierarchy-list">
                 {!activeBlockId ? (
@@ -452,28 +453,28 @@ export default function BbsProjectsPage() {
                       <>
                         <div className="bbs-hierarchy-item-left">
                           <div className="bbs-level-reorder-controls">
-                            <button 
+                            <RoleGate permission="bbs.edit"><button 
                               className="bbs-reorder-btn" 
                               disabled={idx === 0} 
                               onClick={() => handleReorder(level._id, 'up')}
                               title="Move Up"
                             >
                               <ChevronUp size={14} />
-                            </button>
-                            <button 
+                            </button></RoleGate>
+                            <RoleGate permission="bbs.edit"><button 
                               className="bbs-reorder-btn" 
                               disabled={idx === arr.length - 1} 
                               onClick={() => handleReorder(level._id, 'down')}
                               title="Move Down"
                             >
                               <ChevronDown size={14} />
-                            </button>
+                            </button></RoleGate>
                           </div>
                           <span className="bbs-hierarchy-item-name">{level.name}</span>
                         </div>
                         <div className="bbs-hierarchy-item-actions">
-                          <button className="bbs-item-action-btn" onClick={() => { setEditingLevelId(level._id); setEditLevelName(level.name); }} title="Rename"><Edit3 size={13} /></button>
-                          <button className="bbs-item-action-btn danger" onClick={() => handleDeleteLevel(level._id)} title="Delete"><Trash2 size={13} /></button>
+                          <RoleGate permission="bbs.edit"><button className="bbs-item-action-btn" onClick={() => { setEditingLevelId(level._id); setEditLevelName(level.name); }} title="Rename"><Edit3 size={13} /></button></RoleGate>
+                          <RoleGate permission="bbs.delete"><button className="bbs-item-action-btn danger" onClick={() => handleDeleteLevel(level._id)} title="Delete"><Trash2 size={13} /></button></RoleGate>
                         </div>
                       </>
                     )}

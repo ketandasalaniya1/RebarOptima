@@ -6,8 +6,9 @@ import {
   listAccessibleGlobalProjects,
   resolveCanonicalProjectId,
 } from '../projects/module-project-adapter';
+import { PermissionGuard } from '../auth/role-permission';
 
-export function createBBSRouter(getDb: () => any, authMiddleware: any) {
+export function createBBSRouter(getDb: () => any, authMiddleware: any, can: PermissionGuard) {
   const router = Router();
 
   // Helper to extract companyId from authenticated user
@@ -140,7 +141,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET all BBS projects with aggregated stats (global catalog)
-  router.get('/projects', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -153,7 +154,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // GET single BBS project with stats
-  router.get('/projects/:id', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:id', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -165,7 +166,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // POST create — deprecated; use POST /api/projects. Kept as thin proxy for compatibility.
-  router.post('/projects', authMiddleware, async (req: any, res: any) => {
+  router.post('/projects', authMiddleware, can('create'), async (req: any, res: any) => {
     return res.status(400).json({
       message: 'Create projects via Company Projects (POST /api/projects). Module-specific project catalogs are unified.',
       code: 'USE_GLOBAL_PROJECTS',
@@ -173,7 +174,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // PUT update BBS project
-  router.put('/projects/:id', authMiddleware, async (req: any, res: any) => {
+  router.put('/projects/:id', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -202,7 +203,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // DELETE BBS project (cascades to blocks, levels, members)
-  router.delete('/projects/:id', authMiddleware, async (req: any, res: any) => {
+  router.delete('/projects/:id', authMiddleware, can('delete'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -237,7 +238,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET blocks for a project (synced with canonical project_blocks)
-  router.get('/projects/:projectId/blocks', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/blocks', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -274,7 +275,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // POST create a block (persisted in bbs_blocks and synchronized to project_blocks)
-  router.post('/projects/:projectId/blocks', authMiddleware, async (req: any, res: any) => {
+  router.post('/projects/:projectId/blocks', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -333,7 +334,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // PUT update a block
-  router.put('/blocks/:id', authMiddleware, async (req: any, res: any) => {
+  router.put('/blocks/:id', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const id = req.params.id;
@@ -361,7 +362,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // DELETE a block (cascades to levels, members, and soft-deletes in project_blocks)
-  router.delete('/blocks/:id', authMiddleware, async (req: any, res: any) => {
+  router.delete('/blocks/:id', authMiddleware, can('delete'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const id = req.params.id;
@@ -393,7 +394,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET levels for a block
-  router.get('/blocks/:blockId/levels', authMiddleware, async (req: any, res: any) => {
+  router.get('/blocks/:blockId/levels', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const blockId = req.params.blockId;
@@ -424,7 +425,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // POST create a level
-  router.post('/blocks/:blockId/levels', authMiddleware, async (req: any, res: any) => {
+  router.post('/blocks/:blockId/levels', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -467,7 +468,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // PUT update a level
-  router.put('/levels/:id', authMiddleware, async (req: any, res: any) => {
+  router.put('/levels/:id', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const id = req.params.id;
@@ -494,7 +495,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // PUT reorder levels in a block
-  router.put('/blocks/:blockId/levels/reorder', authMiddleware, async (req: any, res: any) => {
+  router.put('/blocks/:blockId/levels/reorder', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const { levelIds } = req.body; // array of string level IDs in desired order
@@ -519,7 +520,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // DELETE a level (cascades to members)
-  router.delete('/levels/:id', authMiddleware, async (req: any, res: any) => {
+  router.delete('/levels/:id', authMiddleware, can('delete'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const id = req.params.id;
@@ -548,12 +549,12 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET member types list
-  router.get('/member-types', authMiddleware, (_req: any, res: any) => {
+  router.get('/member-types', authMiddleware, can('view'), (_req: any, res: any) => {
     res.json(BBS_MEMBER_TYPES);
   });
 
   // GET structural members for a level
-  router.get('/levels/:levelId/members', authMiddleware, async (req: any, res: any) => {
+  router.get('/levels/:levelId/members', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const levelId = req.params.levelId;
@@ -569,7 +570,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // POST create a structural member
-  router.post('/levels/:levelId/members', authMiddleware, async (req: any, res: any) => {
+  router.post('/levels/:levelId/members', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -621,7 +622,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // POST batch create structural members in series / range
-  router.post('/levels/:levelId/members/batch', authMiddleware, async (req: any, res: any) => {
+  router.post('/levels/:levelId/members/batch', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -682,7 +683,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // PUT update a structural member
-  router.put('/members/:id', authMiddleware, async (req: any, res: any) => {
+  router.put('/members/:id', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const id = req.params.id;
@@ -717,7 +718,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // DELETE a structural member
-  router.delete('/members/:id', authMiddleware, async (req: any, res: any) => {
+  router.delete('/members/:id', authMiddleware, can('delete'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const id = req.params.id;
@@ -737,7 +738,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET shapes with filtering, search, sort, and status lifecycle
-  router.get('/shapes', authMiddleware, async (req: any, res: any) => {
+  router.get('/shapes', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -788,7 +789,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // GET single shape details by ID
-  router.get('/shapes/:id', authMiddleware, async (req: any, res: any) => {
+  router.get('/shapes/:id', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const id = req.params.id;
@@ -807,7 +808,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // POST create a new shape definition
-  router.post('/shapes', authMiddleware, async (req: any, res: any) => {
+  router.post('/shapes', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -897,7 +898,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // PUT update existing shape definition
-  router.put('/shapes/:id', authMiddleware, async (req: any, res: any) => {
+  router.put('/shapes/:id', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const id = req.params.id;
@@ -997,7 +998,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // POST create a new version of an existing shape (Shape Versioning)
-  router.post('/shapes/:id/version', authMiddleware, async (req: any, res: any) => {
+  router.post('/shapes/:id/version', authMiddleware, can('create', 'edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const id = req.params.id;
@@ -1073,7 +1074,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // POST duplicate shape to a new custom shape definition
-  router.post('/shapes/:id/duplicate', authMiddleware, async (req: any, res: any) => {
+  router.post('/shapes/:id/duplicate', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const id = req.params.id;
@@ -1146,7 +1147,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // PUT update shape lifecycle status (DRAFT | ACTIVE | DEPRECATED | ARCHIVED)
-  router.put('/shapes/:id/status', authMiddleware, async (req: any, res: any) => {
+  router.put('/shapes/:id/status', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const id = req.params.id;
@@ -1193,7 +1194,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // POST archive shape (safe soft-archive)
-  router.post('/shapes/:id/archive', authMiddleware, async (req: any, res: any) => {
+  router.post('/shapes/:id/archive', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const id = req.params.id;
@@ -1215,7 +1216,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // POST restore shape from archive
-  router.post('/shapes/:id/restore', authMiddleware, async (req: any, res: any) => {
+  router.post('/shapes/:id/restore', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const id = req.params.id;
@@ -1237,7 +1238,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // DELETE a custom shape (Safe Delete Policy: preferred for drafts/unreferenced)
-  router.delete('/shapes/:id', authMiddleware, async (req: any, res: any) => {
+  router.delete('/shapes/:id', authMiddleware, can('delete'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const id = req.params.id;
@@ -1263,7 +1264,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET instances for a member
-  router.get('/shapes/instances/member/:memberId', authMiddleware, async (req: any, res: any) => {
+  router.get('/shapes/instances/member/:memberId', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const { memberId } = req.params;
@@ -1275,7 +1276,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // POST create a shape instance (Independent instance with parameter overrides & frozen calculation)
-  router.post('/shapes/instances', authMiddleware, async (req: any, res: any) => {
+  router.post('/shapes/instances', authMiddleware, can('create', 'edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1331,7 +1332,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // GET member detailing configuration & active schedule instances
-  router.get('/members/:memberId/detailing', authMiddleware, async (req: any, res: any) => {
+  router.get('/members/:memberId/detailing', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const memberId = req.params.memberId;
@@ -1365,7 +1366,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // POST save member schedule atomically (Staged revision write protocol)
-  router.post('/members/:memberId/schedule', authMiddleware, async (req: any, res: any) => {
+  router.post('/members/:memberId/schedule', authMiddleware, can('create', 'edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1463,7 +1464,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // GET Project Material Take-Off (MTO) Roll-Up
-  router.get('/projects/:projectId/mto', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/mto', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -1548,7 +1549,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   // ════════════════════════════════════════════════════════════════════════════
 
   // Compatibility: GET all levels for a project
-  router.get('/projects/:projectId/levels', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/levels', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -1565,7 +1566,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // Compatibility: GET dashboard matrix for a project
-  router.get('/projects/:projectId/matrix', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/matrix', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -1610,7 +1611,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   // DYNAMIC BBS SUMMARY DASHBOARD ENDPOINT
   // Returns synchronized blocks, levels, calculated members and strictly active revision shape instances
   // ════════════════════════════════════════════════════════════════════════════
-  router.get('/projects/:projectId/summary-dashboard', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/summary-dashboard', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -1711,7 +1712,7 @@ export function createBBSRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // Compatibility: GET templates
-  router.get('/templates', authMiddleware, async (_req: any, res: any) => {
+  router.get('/templates', authMiddleware, can('view'), async (_req: any, res: any) => {
     try {
       const db = getDb();
       const templates = await db.collection('bbs_templates').find({}).toArray().catch(() => []);

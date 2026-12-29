@@ -15,6 +15,7 @@ import { PageHeader, Button, EmptyState } from '../../components/ui';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
 import { SalaryControl, formatSalary } from './salaryUnits';
 import './ManpowerPage.css';
+import RoleGate from '../../components/RoleGate';
 
 const emptyWorkerForm = () => ({
   photo: null,
@@ -401,9 +402,9 @@ export default function ContractorLabourPage() {
                   <div className="mp-muted">
                     Workers for <strong>{selectedContractor?.name || 'contractor'}</strong>
                   </div>
-                  <Button variant="primary" onClick={openCreateWorker}>
+                  <RoleGate permission="manpower.create"><Button variant="primary" onClick={openCreateWorker}>
                     <Plus size={16} /> Add worker
-                  </Button>
+                  </Button></RoleGate>
                 </div>
                 <div className="mp-table-wrap">
                   {workers.length === 0 ? (
@@ -412,9 +413,9 @@ export default function ContractorLabourPage() {
                       title="No workers yet"
                       description="Add named labourers for this Depart labour contractor."
                       action={
-                        <Button variant="primary" onClick={openCreateWorker}>
+                        <RoleGate permission="manpower.create"><Button variant="primary" onClick={openCreateWorker}>
                           <Plus size={16} /> Add worker
-                        </Button>
+                        </Button></RoleGate>
                       }
                     />
                   ) : (
@@ -448,22 +449,22 @@ export default function ContractorLabourPage() {
                             <td>{row.phone || '—'}</td>
                             <td>{formatSalary(row.salaryAmount, row.salaryUnit)}</td>
                             <td className="mp-actions">
-                              <button
+                              <RoleGate permission="manpower.edit"><button
                                 type="button"
                                 className="mp-icon-btn"
                                 title="Edit"
                                 onClick={() => openEditWorker(row)}
                               >
                                 <Pencil size={15} />
-                              </button>
-                              <button
+                              </button></RoleGate>
+                              <RoleGate permission="manpower.delete"><button
                                 type="button"
                                 className="mp-icon-btn mp-icon-btn--danger"
                                 title="Deactivate"
                                 onClick={() => deactivateWorker(row)}
                               >
                                 <Trash2 size={15} />
-                              </button>
+                              </button></RoleGate>
                             </td>
                           </tr>
                         ))}
@@ -656,7 +657,7 @@ export default function ContractorLabourPage() {
                           <option value="per_hour">Per hour</option>
                         </select>
                       </div>
-                      <button
+                      <RoleGate permission={['manpower.create', 'manpower.edit']}><button
                         type="button"
                         className="mp-icon-btn mp-icon-btn--danger"
                         title="Remove row"
@@ -664,17 +665,17 @@ export default function ContractorLabourPage() {
                         disabled={workforceRows.length <= 1}
                       >
                         <Trash2 size={15} />
-                      </button>
+                      </button></RoleGate>
                     </div>
                   ))}
                 </div>
                 <div className="mp-form-actions" style={{ justifyContent: 'space-between' }}>
-                  <Button type="button" variant="secondary" onClick={addWorkforceRow}>
+                  <RoleGate permission={['manpower.create', 'manpower.edit']}><Button type="button" variant="secondary" onClick={addWorkforceRow}>
                     <Plus size={16} /> Add row
-                  </Button>
-                  <Button type="button" variant="primary" onClick={saveWorkforce} disabled={saving}>
+                  </Button></RoleGate>
+                  <RoleGate permission={['manpower.create', 'manpower.edit']}><Button type="button" variant="primary" onClick={saveWorkforce} disabled={saving}>
                     {saving ? 'Saving…' : 'Save workforce'}
-                  </Button>
+                  </Button></RoleGate>
                 </div>
               </div>
 

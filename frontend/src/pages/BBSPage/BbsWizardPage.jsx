@@ -5,6 +5,7 @@ import { bbsApi } from '../../utils/api';
 import { setView } from '../../store/slices/routingSlice';
 import { setLoading, setError } from '../../store/slices/bbsSlice';
 import './BbsWizardPage.css';
+import RoleGate from '../../components/RoleGate';
 
 const CONCRETE_GRADES = ['M15', 'M20', 'M25', 'M30', 'M35', 'M40', 'M45', 'M50'];
 const STEEL_GRADES = ['Fe250', 'Fe415', 'Fe500', 'Fe500D', 'Fe550'];
@@ -356,9 +357,9 @@ export default function BbsWizardPage() {
                         <input type="number" className="bbs-table-input" value={r.cut_length} onChange={e => handleRebarChange(r._id, 'cut_length', e.target.value)} />
                       </td>
                       <td>
-                        <button className="bbs-icon-btn" onClick={() => handleRemoveRebar(r._id)}>
+                        <RoleGate permission={['bbs.create', 'bbs.edit']}><button className="bbs-icon-btn" onClick={() => handleRemoveRebar(r._id)}>
                           <Trash2 size={16} />
-                        </button>
+                        </button></RoleGate>
                       </td>
                     </tr>
                   ))}
@@ -366,9 +367,9 @@ export default function BbsWizardPage() {
               </table>
             </div>
 
-            <button className="bbs-add-row-btn" onClick={handleAddRebar}>
+            <RoleGate permission={['bbs.create', 'bbs.edit']}><button className="bbs-add-row-btn" onClick={handleAddRebar}>
               <Plus size={16} /> Add Rebar Line
-            </button>
+            </button></RoleGate>
           </div>
 
         </div>
@@ -404,9 +405,9 @@ export default function BbsWizardPage() {
               </span>
             </div>
 
-            <button className="bbs-save-member-btn" onClick={handleSave}>
+            <RoleGate permission={['bbs.create', 'bbs.edit']}><button className="bbs-save-member-btn" onClick={handleSave}>
               <Save size={18} /> Save & Return
-            </button>
+            </button></RoleGate>
           </div>
         </div>
       </div>

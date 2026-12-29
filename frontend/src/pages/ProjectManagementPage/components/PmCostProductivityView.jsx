@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, DollarSign, TrendingUp, AlertTriangle, Layers, Calendar, CheckCircle2 } from 'lucide-react';
 import { pmApi } from '../../../utils/pmApi';
+import RoleGate from '../../../components/RoleGate';
 
 export default function PmCostProductivityView({ project, tasks, costs, onRefreshCosts }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -90,10 +91,10 @@ export default function PmCostProductivityView({ project, tasks, costs, onRefres
           <h3>Project Financial Entries & Procurement</h3>
           <p className="pm-subtext">Record planned versus actual commercial expenses against construction activities.</p>
         </div>
-        <button className="pm-btn pm-btn-primary" onClick={() => setIsOpen(true)}>
+        <RoleGate permission="projectManagement.cost"><button className="pm-btn pm-btn-primary" onClick={() => setIsOpen(true)}>
           <Plus size={16} />
           <span>Add Cost Entry</span>
-        </button>
+        </button></RoleGate>
       </div>
 
       {/* COST ENTRIES TABLE */}

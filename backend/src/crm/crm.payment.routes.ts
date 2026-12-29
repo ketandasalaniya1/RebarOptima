@@ -2,8 +2,9 @@ import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 import { generateBusinessReference } from './crm.reservation.service';
 import { roundCurrency } from './crm.calculation.service';
+import { PermissionGuard } from '../auth/role-permission';
 
-export function createCrmPaymentRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: (...features: string[]) => any) {
+export function createCrmPaymentRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: PermissionGuard) {
   const router = Router();
 
   const resolveCompanyId = async (req: any, db: any): Promise<ObjectId | string> => {

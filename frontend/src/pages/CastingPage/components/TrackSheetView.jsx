@@ -4,6 +4,7 @@ import {
   RefreshCw, Filter, Layers, CheckSquare, ChevronRight, Check, XCircle
 } from 'lucide-react';
 import { castingApi } from '../castingApi';
+import RoleGate from '../../../components/RoleGate';
 
 export default function TrackSheetView({ selectedProject, blocks = [], levels = {} }) {
   const [selectedBlockId, setSelectedBlockId] = useState('');
@@ -126,7 +127,7 @@ export default function TrackSheetView({ selectedProject, blocks = [], levels = 
           >
             <RefreshCw size={14} className={loading ? 'spin' : ''} /> Refresh Sheet
           </button>
-          <button 
+          <RoleGate permission="casting.edit"><button 
             className="casting-btn casting-btn-primary casting-btn-sm"
             onClick={() => {
               setFormError('');
@@ -135,7 +136,7 @@ export default function TrackSheetView({ selectedProject, blocks = [], levels = 
             disabled={!trackSheetData || entries.length === 0}
           >
             <CheckSquare size={14} /> Quality Sign-Off
-          </button>
+          </button></RoleGate>
         </div>
       </div>
 

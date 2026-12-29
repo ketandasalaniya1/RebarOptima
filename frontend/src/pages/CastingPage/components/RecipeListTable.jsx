@@ -21,6 +21,7 @@ import {
   FileSpreadsheet,
   X
 } from 'lucide-react';
+import RoleGate from '../../../components/RoleGate';
 
 export default function RecipeListTable({
   recipes = [],
@@ -180,10 +181,10 @@ export default function RecipeListTable({
               <RefreshCw size={15} className={loading ? 'spinning-icon' : ''} />
               <span>{loading ? 'Refreshing...' : 'Refresh'}</span>
             </button>
-            <button className="btn-primary-teal" onClick={onCreateNew}>
+            <RoleGate permission="casting.create"><button className="btn-primary-teal" onClick={onCreateNew}>
               <Plus size={16} />
               <span>Create Mix Recipe</span>
-            </button>
+            </button></RoleGate>
           </div>
         </div>
 
@@ -310,9 +311,9 @@ export default function RecipeListTable({
                 ? 'No recipes match your current filters. Try resetting the search or filter settings.'
                 : 'Define your first concrete mix design proportions per IS 10262 standard.'}
             </p>
-            <button className="btn-primary-teal" onClick={onCreateNew}>
+            <RoleGate permission="casting.create"><button className="btn-primary-teal" onClick={onCreateNew}>
               <Plus size={16} /> Create Mix Recipe
-            </button>
+            </button></RoleGate>
           </div>
         ) : viewMode === 'grid' ? (
           /* Visual Cards Grid (Bento Grid) */
@@ -470,23 +471,23 @@ export default function RecipeListTable({
                     </button>
 
                     {status === 'SUBMITTED_FOR_REVIEW' && (
-                      <button
+                      <RoleGate permission="casting.edit"><button
                         className="recipe-card-btn approve"
                         onClick={() => onApproveRecipe(recipe, activeVer?.versionNumber)}
                         title="Review and sign off"
                       >
                         <ShieldCheck size={13} /> Review
-                      </button>
+                      </button></RoleGate>
                     )}
 
                     {status === 'APPROVED' && (
-                      <button
+                      <RoleGate permission={['casting.create', 'casting.edit']}><button
                         className="recipe-card-btn fork"
                         onClick={() => onForkVersion(recipe)}
                         title="Fork a new revision"
                       >
                         <GitBranch size={13} /> Fork v+1
-                      </button>
+                      </button></RoleGate>
                     )}
                   </div>
                 </div>
@@ -605,22 +606,22 @@ export default function RecipeListTable({
                             <Eye size={12} /> View
                           </button>
                           {status === 'SUBMITTED_FOR_REVIEW' && (
-                            <button
+                            <RoleGate permission="casting.edit"><button
                               className="btn-primary-teal action-btn-mini approve"
                               onClick={() => onApproveRecipe(recipe, activeVer?.versionNumber)}
                               title="Sign-off"
                             >
                               <ShieldCheck size={12} /> Sign-off
-                            </button>
+                            </button></RoleGate>
                           )}
                           {status === 'APPROVED' && (
-                            <button
+                            <RoleGate permission={['casting.create', 'casting.edit']}><button
                               className="btn-secondary-dark action-btn-mini"
                               onClick={() => onForkVersion(recipe)}
                               title="Fork v+1"
                             >
                               <GitBranch size={12} /> Fork
-                            </button>
+                            </button></RoleGate>
                           )}
                         </div>
                       </td>

@@ -27,6 +27,7 @@ import {
 import { PageHeader, Button, EmptyState, StatusBadge, DataToolbar } from '../../components/ui';
 import ProjectBlocksPanel from './ProjectBlocksPanel';
 import './ProjectsPage.css';
+import RoleGate from '../../components/RoleGate';
 
 export default function ProjectsPage() {
   const dispatch = useDispatch();
@@ -366,14 +367,14 @@ export default function ProjectsPage() {
                       <Layers size={15} />
                     </button>
 
-                    <button
+                    <RoleGate permission="projects.geofence"><button
                       type="button"
                       className="pp-icon-btn"
                       onClick={() => dispatch(openGeofenceModal(p))}
                       title="Configure Geofences"
                     >
                       <Shield size={15} />
-                    </button>
+                    </button></RoleGate>
 
                     {isCompanyAdmin && (
                       <button
@@ -386,14 +387,14 @@ export default function ProjectsPage() {
                       </button>
                     )}
 
-                    <button
+                    <RoleGate permission="projects.edit"><button
                       type="button"
                       className="pp-icon-btn"
                       onClick={() => dispatch(openEditModal(p))}
                       title="Edit Project Details"
                     >
                       <Edit2 size={15} />
-                    </button>
+                    </button></RoleGate>
 
                     {isCompanyAdmin && (
                       <button

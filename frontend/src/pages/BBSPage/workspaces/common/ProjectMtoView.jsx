@@ -4,6 +4,7 @@ import { Scale, Box, Layers, Hash, Download, FileText, Scissors, ArrowLeft, Refr
 import { exportBbsToPrintPdf } from './pdfExport';
 import { exportBbsToExcelCsv } from './excelExport';
 import { pushBbsToCuttingOptimizer } from './optimizerBridge';
+import RoleGate from '../../../../components/RoleGate';
 
 export default function ProjectMtoView({
   project,
@@ -90,10 +91,10 @@ export default function ProjectMtoView({
         </div>
 
         <div className="bbs-workspace-header-actions">
-          <button className="bbs-btn bbs-btn-secondary bbs-btn-sm" onClick={handleExportCSV}>
+          <RoleGate permission="bbs.export"><button className="bbs-btn bbs-btn-secondary bbs-btn-sm" onClick={handleExportCSV}>
             <Download size={15} />
             <span>Export CSV</span>
-          </button>
+          </button></RoleGate>
           <button className="bbs-btn bbs-btn-primary" onClick={handlePushAllToOptimizer}>
             <Scissors size={15} />
             <span>Optimize Entire Project BBS</span>

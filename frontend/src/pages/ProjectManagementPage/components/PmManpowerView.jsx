@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { pmApi } from '../../../utils/pmApi';
 import { isMainActivity } from './PmTasksView';
+import RoleGate from '../../../components/RoleGate';
 
 export default function PmManpowerView({ project, tasks = [], onRefreshTasks }) {
   const [manpower, setManpower] = useState([]);
@@ -169,9 +170,9 @@ export default function PmManpowerView({ project, tasks = [], onRefreshTasks }) 
           <button className="pm-btn pm-btn-secondary" onClick={loadManpowerData} title="Refresh">
             <RefreshCw size={14} /> Refresh
           </button>
-          <button className="pm-btn pm-btn-primary" onClick={() => setIsAddModalOpen(true)}>
+          <RoleGate permission="projectManagement.edit"><button className="pm-btn pm-btn-primary" onClick={() => setIsAddModalOpen(true)}>
             <Plus size={14} /> Add Resource / Gang
-          </button>
+          </button></RoleGate>
         </div>
       </div>
 
@@ -341,13 +342,13 @@ export default function PmManpowerView({ project, tasks = [], onRefreshTasks }) 
                         </div>
                       </td>
                       <td>
-                        <button
+                        <RoleGate permission="projectManagement.edit"><button
                           className="pm-icon-btn pm-text-danger"
                           onClick={() => handleDeleteResource(m._id)}
                           title="Delete resource"
                         >
                           <Trash2 size={14} />
-                        </button>
+                        </button></RoleGate>
                       </td>
                     </tr>
                   ))}
@@ -490,7 +491,7 @@ export default function PmManpowerView({ project, tasks = [], onRefreshTasks }) 
                         </td>
 
                         <td style={{ textAlign: 'center' }}>
-                          <button
+                          <RoleGate permission="projectManagement.edit"><button
                             className={`pm-btn pm-btn-xs ${isMain ? 'pm-btn-primary' : 'pm-btn-secondary'}`}
                             onClick={() => {
                               setSelectedTask(t);
@@ -499,7 +500,7 @@ export default function PmManpowerView({ project, tasks = [], onRefreshTasks }) 
                             }}
                           >
                             {isMain ? 'Assign Lead' : 'Assign Crew'}
-                          </button>
+                          </button></RoleGate>
                         </td>
                       </tr>
                     );

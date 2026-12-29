@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Trash2, Edit3, Layers, Calculator, Info, CheckCircle2, AlertCircle, X } from 'lucide-react';
 import { castingApi } from '../castingApi';
+import RoleGate from '../../../components/RoleGate';
 
 const CONCRETE_GRADES = ['M15', 'M20', 'M25', 'M30', 'M35', 'M40', 'M45', 'M50'];
 
@@ -75,9 +76,9 @@ export default function MemberRegisterTable({
 
         <div className="content-pane-actions">
           {selectedLevel && (
-            <button className="casting-btn casting-btn-primary" onClick={onOpenCreateModal}>
+            <RoleGate permission="casting.create"><button className="casting-btn casting-btn-primary" onClick={onOpenCreateModal}>
               <Plus size={14} /> Add Member
-            </button>
+            </button></RoleGate>
           )}
         </div>
       </div>
@@ -116,9 +117,9 @@ export default function MemberRegisterTable({
           <p>
             Click '+ Add Member' above to register structural elements or generate batch series.
           </p>
-          <button className="casting-btn casting-btn-primary" onClick={onOpenCreateModal} style={{ marginTop: '0.75rem' }}>
+          <RoleGate permission="casting.create"><button className="casting-btn casting-btn-primary" onClick={onOpenCreateModal} style={{ marginTop: '0.75rem' }}>
             <Plus size={15} /> Add Member
-          </button>
+          </button></RoleGate>
         </div>
       ) : (
         <div className="casting-table-container">
@@ -195,20 +196,20 @@ export default function MemberRegisterTable({
                     </td>
                     <td>
                       <div className="casting-row-actions">
-                        <button
+                        <RoleGate permission="casting.edit"><button
                           className="casting-action-icon-btn"
                           onClick={() => handleStartEdit(m)}
                           title="Edit Member"
                         >
                           <Edit3 size={13} />
-                        </button>
-                        <button
+                        </button></RoleGate>
+                        <RoleGate permission="casting.delete"><button
                           className="casting-action-btn-danger"
                           onClick={() => handleDeleteMember(m)}
                           title="Delete Member"
                         >
                           <Trash2 size={13} />
-                        </button>
+                        </button></RoleGate>
                       </div>
                     </td>
                   </tr>

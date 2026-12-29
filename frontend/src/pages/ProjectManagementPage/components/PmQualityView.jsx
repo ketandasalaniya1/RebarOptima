@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, CheckCircle2, AlertCircle, ShieldAlert, FileCheck, ClipboardList } from 'lucide-react';
 import { pmApi } from '../../../utils/pmApi';
+import RoleGate from '../../../components/RoleGate';
 
 export default function PmQualityView({ project, tasks, inspections, onRefreshInspections }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -58,10 +59,10 @@ export default function PmQualityView({ project, tasks, inspections, onRefreshIn
           <h3>Quality Assurance & Inspection Records</h3>
           <p className="pm-subtext">Manage pre-pour checklists, structural inspections, defect records, and sign-offs.</p>
         </div>
-        <button className="pm-btn pm-btn-primary" onClick={() => setIsOpen(true)}>
+        <RoleGate permission="projectManagement.quality"><button className="pm-btn pm-btn-primary" onClick={() => setIsOpen(true)}>
           <Plus size={16} />
           <span>Conduct Inspection</span>
-        </button>
+        </button></RoleGate>
       </div>
 
       {/* INSPECTIONS TABLE */}

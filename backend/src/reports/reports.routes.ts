@@ -5,17 +5,53 @@ import { ReportsPdfBuilder } from './reports.pdf';
 import { ReportsExcelBuilder } from './reports.excel';
 import { ReportConfig, ExcelExportConfig } from './reports.types';
 import { resolveCompanyId } from '../projects/project-access';
+import { PermissionGuard } from '../auth/role-permission';
+
+// Each report section and Excel extract shows another module's data, so it needs that module's "view"
+const SECTION_MODULES: Record<string, string> = {
+  tasksAndProgress: 'projectManagement',
+  issues: 'generalInventory',
+  inventory: 'generalInventory',
+  grn: 'generalInventory',
+  materialIssued: 'generalInventory',
+  siteTransfer: 'generalInventory',
+  attendance: 'attendance',
+  payables: 'pettyCash',
+};
+
+const EXTRACT_MODULES: Record<string, string> = {
+  grn: 'generalInventory',
+  material_issued: 'generalInventory',
+  stock_inventory: 'generalInventory',
+  site_incidents: 'generalInventory',
+  site_transfers: 'generalInventory',
+  labour_attendance: 'attendance',
+  contractor_workforce: 'attendance',
+  petty_cash_expenses: 'pettyCash',
+  task_progress: 'projectManagement',
+};
 
 export function createReportsRouter(
   getDb: () => any,
   authMiddleware: any,
   logAudit: any,
-  canViewPettyCash: (req: any) => Promise<boolean>
+  can: PermissionGuard
 ): Router {
   const router = Router();
 
+  /** Keep only the sections whose source module this user may view. */
+  const allowedSections = async (req: any, sections: any) => {
+    const result: any = {};
+    for (const [section, wanted] of Object.entries(sections)) {
+      if (wanted && SECTION_MODULES[section] && (await can.has(req, `${SECTION_MODULES[section]}.view`))) {
+        result[section] = wanted;
+      }
+    }
+    return result;
+  };
+
   // ─── 1. GET CONFIG OPTIONS (Projects, Blocks, Categories) ─────────────────
-  router.get('/config-options', authMiddleware, async (req: any, res: any) => {
+  router.get('/config-options', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -78,7 +114,7 @@ export function createReportsRouter(
   });
 
   // ─── 2. LIVE REPORT PREVIEW (Aggregated JSON) ─────────────────────────────
-  router.post('/preview', authMiddleware, async (req: any, res: any) => {
+  router.post('/preview', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -96,7 +132,7 @@ export function createReportsRouter(
         config.filters.projectId = String(headerProjId);
       }
 
-      if (config.sections.payables && !(await canViewPettyCash(req))) config.sections.payables = false;
+      config.sections = await allowedSections(req, config.sections);
       const reportData = await service.getAggregatedReportData(companyId, req.user || {}, config);
       return res.json({ success: true, data: reportData });
     } catch (err: any) {
@@ -105,7 +141,7 @@ export function createReportsRouter(
   });
 
   // ─── 3. PDF REPORT GENERATION & DOWNLOAD ─────────────────────────────────
-  router.post('/pdf', authMiddleware, async (req: any, res: any) => {
+  router.post('/pdf', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -122,7 +158,7 @@ export function createReportsRouter(
         config.filters.projectId = String(headerProjId);
       }
 
-      if (config.sections.payables && !(await canViewPettyCash(req))) config.sections.payables = false;
+      config.sections = await allowedSections(req, config.sections);
       const reportData = await service.getAggregatedReportData(companyId, req.user || {}, config);
       const pdfBuffer = await ReportsPdfBuilder.generate(reportData);
 
@@ -150,7 +186,7 @@ export function createReportsRouter(
   });
 
   // ─── 4. EXCEL EXTRACT WORKBOOK EXPORT ─────────────────────────────────────
-  router.post('/excel', authMiddleware, async (req: any, res: any) => {
+  router.post('/excel', authMiddleware, can('export'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -160,8 +196,12 @@ export function createReportsRouter(
       if (!config.extractType) {
         return res.status(400).json({ success: false, message: 'extractType is required for Excel export.' });
       }
-      if (config.extractType === 'petty_cash_expenses' && !(await canViewPettyCash(req))) {
-        return res.status(403).json({ success: false, message: 'Your role does not have permission to view Petty Cash.', code: 'PERMISSION_DENIED' });
+      const extractModule = EXTRACT_MODULES[config.extractType];
+      if (!extractModule) {
+        return res.status(400).json({ success: false, message: 'Unknown extractType.' });
+      }
+      if (!(await can.has(req, `${extractModule}.view`))) {
+        return res.status(403).json({ success: false, message: 'Your role does not have permission to view the data in this export.', code: 'PERMISSION_DENIED' });
       }
 
       const headerProjId = req.headers['x-project-id'];

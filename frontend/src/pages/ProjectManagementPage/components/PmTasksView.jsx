@@ -18,6 +18,9 @@ import {
   ChevronsDownUp
 } from 'lucide-react';
 import { pmApi } from '../../../utils/pmApi';
+import RoleGate from '../../../components/RoleGate';
+import { selectHasFeature } from '../../../store/slices/permissionsSlice';
+import { useSelector } from 'react-redux';
 
 /**
  * Checks if a task is a Main Activity (Parent Phase / Work Package).
@@ -60,6 +63,7 @@ export function getParentIdForSubTask(task, allTasks = []) {
 }
 
 export default function PmTasksView({ project, tasks = [], onRefreshTasks, onOpenDelayModal }) {
+  const canEdit = useSelector((state) => selectHasFeature(state, 'projectManagement', 'edit'));
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [typeFilter, setTypeFilter] = useState('ALL'); // 'ALL' | 'MAIN_ONLY' | 'SUB_ONLY' | 'CRITICAL_ONLY'
@@ -406,13 +410,13 @@ export default function PmTasksView({ project, tasks = [], onRefreshTasks, onOpe
           )}
 
           {/* Add Activity Button */}
-          <button
+          <RoleGate permission="projectManagement.create"><button
             className="pm-btn pm-btn-primary"
             onClick={() => openCreateModal('SUB')}
           >
             <Plus size={16} />
             <span>Add Activity</span>
-          </button>
+          </button></RoleGate>
         </div>
       </div>
 
@@ -543,6 +547,7 @@ export default function PmTasksView({ project, tasks = [], onRefreshTasks, onOpe
                         <td>
                           <select
                             className="pm-status-select"
+                            disabled={!canEdit}
                             value={main.status}
                             onChange={(e) => handleStatusChange(main._id, e.target.value)}
                           >
@@ -557,7 +562,7 @@ export default function PmTasksView({ project, tasks = [], onRefreshTasks, onOpe
                         {/* Actions */}
                         <td>
                           <div className="pm-actions-cell" style={{ justifyContent: 'center' }}>
-                            <button
+                            <RoleGate permission="projectManagement.create"><button
                               type="button"
                               className="pm-btn-add-subtask"
                               title={`Add Sub-Activity under ${main.name}`}
@@ -565,16 +570,16 @@ export default function PmTasksView({ project, tasks = [], onRefreshTasks, onOpe
                             >
                               <Plus size={12} />
                               <span>Sub-task</span>
-                            </button>
+                            </button></RoleGate>
 
-                            <button
+                            <RoleGate permission="projectManagement.edit"><button
                               type="button"
                               className="pm-icon-btn pm-btn-del"
                               title="Delete Main Activity"
                               onClick={() => handleDeleteTask(main._id, main.name)}
                             >
                               <Trash2 size={14} />
-                            </button>
+                            </button></RoleGate>
                           </div>
                         </td>
                       </tr>
@@ -674,6 +679,7 @@ export default function PmTasksView({ project, tasks = [], onRefreshTasks, onOpe
                             <td>
                               <select
                                 className="pm-status-select"
+                                disabled={!canEdit}
                                 value={child.status}
                                 onChange={(e) => handleStatusChange(child._id, e.target.value)}
                               >
@@ -689,24 +695,24 @@ export default function PmTasksView({ project, tasks = [], onRefreshTasks, onOpe
                             <td>
                               <div className="pm-actions-cell" style={{ justifyContent: 'center' }}>
                                 {onOpenDelayModal && (
-                                  <button
+                                  <RoleGate permission="projectManagement.reschedule"><button
                                     type="button"
                                     className="pm-icon-btn"
                                     title="Log Delay Event"
                                     onClick={() => onOpenDelayModal(child)}
                                   >
                                     <Clock size={14} />
-                                  </button>
+                                  </button></RoleGate>
                                 )}
 
-                                <button
+                                <RoleGate permission="projectManagement.edit"><button
                                   type="button"
                                   className="pm-icon-btn pm-btn-del"
                                   title="Delete Activity"
                                   onClick={() => handleDeleteTask(child._id, child.name)}
                                 >
                                   <Trash2 size={14} />
-                                </button>
+                                </button></RoleGate>
                               </div>
                             </td>
                           </tr>
@@ -750,6 +756,7 @@ export default function PmTasksView({ project, tasks = [], onRefreshTasks, onOpe
                   <td>
                     <select
                       className="pm-status-select"
+                      disabled={!canEdit}
                       value={orphan.status}
                       onChange={(e) => handleStatusChange(orphan._id, e.target.value)}
                     >
@@ -762,13 +769,13 @@ export default function PmTasksView({ project, tasks = [], onRefreshTasks, onOpe
                   </td>
                   <td>
                     <div className="pm-actions-cell" style={{ justifyContent: 'center' }}>
-                      <button
+                      <RoleGate permission="projectManagement.edit"><button
                         type="button"
                         className="pm-icon-btn pm-btn-del"
                         onClick={() => handleDeleteTask(orphan._id, orphan.name)}
                       >
                         <Trash2 size={14} />
-                      </button>
+                      </button></RoleGate>
                     </div>
                   </td>
                 </tr>

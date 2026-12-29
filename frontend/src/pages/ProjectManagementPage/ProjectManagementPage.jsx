@@ -24,6 +24,7 @@ import PmDailyProgressView from './components/PmDailyProgressView';
 import PmQualityView from './components/PmQualityView';
 import PmDelayModal from './components/PmDelayModal';
 import './ProjectManagementPage.css';
+import RoleGate from '../../components/RoleGate';
 
 export default function ProjectManagementPage() {
   const [activeTab, setActiveTab] = useState('overview');
@@ -174,14 +175,14 @@ export default function ProjectManagementPage() {
             <RefreshCw size={16} />
           </button>
 
-          <button
+          <RoleGate permission="projectManagement.settings"><button
             className="pm-btn pm-btn-secondary"
             onClick={handleSeedData}
             disabled={isSeeding}
           >
             <Database size={16} />
             <span>{isSeeding ? 'Seeding...' : 'Seed Sample Project'}</span>
-          </button>
+          </button></RoleGate>
         </div>
       </div>
 

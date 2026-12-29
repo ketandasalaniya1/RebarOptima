@@ -16,6 +16,7 @@ import { useActiveProject } from '../../hooks/useActiveProject';
 import { PageHeader, Button, EmptyState } from '../../components/ui';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
 import './ContractorsPage.css';
+import RoleGate from '../../components/RoleGate';
 
 const ATTENDANCE_OPTIONS = [
   {
@@ -373,9 +374,9 @@ export default function ContractorsPage() {
             title="Contractors"
             subtitle={`Manage contractors for ${selectedProject?.name || 'this project'}. Attendance tracking will come later.`}
             actions={
-              <Button variant="primary" onClick={openCreate}>
+              <RoleGate permission="contractors.create"><Button variant="primary" onClick={openCreate}>
                 <Plus size={16} /> Create Contractor
-              </Button>
+              </Button></RoleGate>
             }
           />
 
@@ -404,9 +405,9 @@ export default function ContractorsPage() {
                 title="No contractors yet"
                 description="Create a contractor for this project to get started."
                 action={
-                  <Button variant="primary" onClick={openCreate}>
+                  <RoleGate permission="contractors.create"><Button variant="primary" onClick={openCreate}>
                     <Plus size={16} /> Create Contractor
-                  </Button>
+                  </Button></RoleGate>
                 }
               />
             ) : (
@@ -444,17 +445,17 @@ export default function ContractorsPage() {
                       </td>
                       <td>{attendanceLabel(c.attendanceMethod)}</td>
                       <td className="ctr-actions">
-                        <button type="button" className="ctr-icon-btn" title="Edit" onClick={() => openEdit(c)}>
+                        <RoleGate permission="contractors.edit"><button type="button" className="ctr-icon-btn" title="Edit" onClick={() => openEdit(c)}>
                           <Pencil size={15} />
-                        </button>
-                        <button
+                        </button></RoleGate>
+                        <RoleGate permission="contractors.delete"><button
                           type="button"
                           className="ctr-icon-btn ctr-icon-btn--danger"
                           title="Deactivate"
                           onClick={() => handleDeactivate(c)}
                         >
                           <Trash2 size={15} />
-                        </button>
+                        </button></RoleGate>
                       </td>
                     </tr>
                   ))}

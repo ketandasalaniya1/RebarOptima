@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
+import { PermissionGuard } from '../auth/role-permission';
 
-export function createCrmSettingsRouter(getDb: () => any, authMiddleware: any, can: (...features: string[]) => any) {
+export function createCrmSettingsRouter(getDb: () => any, authMiddleware: any, can: PermissionGuard) {
   const router = Router();
 
   const resolveCompanyId = async (req: any, db: any): Promise<ObjectId | string> => {

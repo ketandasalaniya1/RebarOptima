@@ -36,6 +36,7 @@ import {
   Settings2
 } from 'lucide-react';
 import './ShapeLibrary.css';
+import RoleGate from '../../components/RoleGate';
 
 export default function ShapeLibrary({
   customShapes = [],
@@ -332,10 +333,10 @@ export default function ShapeLibrary({
         </div>
 
         <div className="shape-header-actions">
-          <button className="shape-create-btn" onClick={() => setShowCreateModal(true)}>
+          <RoleGate permission="bbs.create"><button className="shape-create-btn" onClick={() => setShowCreateModal(true)}>
             <Plus size={16} />
             <span>Create New Shape</span>
-          </button>
+          </button></RoleGate>
         </div>
       </header>
 
@@ -521,10 +522,10 @@ export default function ShapeLibrary({
               </div>
               <h3>No custom shapes found</h3>
               <p>No shapes match your current filter criteria. Create your first parametric CAD block to expand your library.</p>
-              <button className="shape-create-btn" onClick={() => setShowCreateModal(true)}>
+              <RoleGate permission="bbs.create"><button className="shape-create-btn" onClick={() => setShowCreateModal(true)}>
                 <Plus size={16} />
                 <span>Create New Custom Shape</span>
-              </button>
+              </button></RoleGate>
             </div>
           ) : (
             <div className="shape-grid">
@@ -596,49 +597,49 @@ export default function ShapeLibrary({
 
                         <div className="shape-action-icons-group">
                           {onDuplicateShape && (
-                            <button
+                            <RoleGate permission="bbs.create"><button
                               className="shape-action-icon-btn"
                               onClick={() => onDuplicateShape(shape)}
                               title="Duplicate as new shape"
                             >
                               <Copy size={13} />
-                            </button>
+                            </button></RoleGate>
                           )}
                           {onNewVersionShape && !isArchived && (
-                            <button
+                            <RoleGate permission={['bbs.create', 'bbs.edit']}><button
                               className="shape-action-icon-btn"
                               onClick={() => setVersioningShape(shape)}
                               title="Create new version"
                             >
                               <GitBranch size={13} />
-                            </button>
+                            </button></RoleGate>
                           )}
                           {isArchived && onRestoreShape && (
-                            <button
+                            <RoleGate permission="bbs.edit"><button
                               className="shape-action-icon-btn restore"
                               onClick={() => onRestoreShape(shape)}
                               title="Restore shape"
                             >
                               <RotateCcw size={13} />
-                            </button>
+                            </button></RoleGate>
                           )}
                           {!isArchived && onArchiveShape && (
-                            <button
+                            <RoleGate permission="bbs.edit"><button
                               className="shape-action-icon-btn"
                               onClick={() => onArchiveShape(shape)}
                               title="Archive shape"
                             >
                               <Archive size={13} />
-                            </button>
+                            </button></RoleGate>
                           )}
                           {onDeleteShape && (
-                            <button
+                            <RoleGate permission="bbs.delete"><button
                               className="shape-action-icon-btn danger"
                               onClick={() => onDeleteShape(shape)}
                               title="Delete shape"
                             >
                               <Trash2 size={13} />
-                            </button>
+                            </button></RoleGate>
                           )}
                         </div>
                       </div>
@@ -717,13 +718,13 @@ export default function ShapeLibrary({
                       <span>Customize in CAD</span>
                     </button>
                     {onDuplicateShape && (
-                      <button
+                      <RoleGate permission="bbs.create"><button
                         className="shape-action-icon-btn"
                         onClick={() => onDuplicateShape(shape)}
                         title="Duplicate as editable custom shape"
                       >
                         <Copy size={13} />
-                      </button>
+                      </button></RoleGate>
                     )}
                   </div>
                 </div>

@@ -70,7 +70,8 @@ describe('Projects & Tasks company isolation', () => {
       req.user = { sub: req.headers['x-test-user'], accountType: 'user' };
       next();
     };
-    app.use('/api/pm', createPmMasterRouter(() => db as any, auth));
+    const allowAll = Object.assign(() => (_req: any, _res: any, next: any) => next(), { has: async () => true });
+    app.use('/api/pm', createPmMasterRouter(() => db as any, auth, undefined, allowAll));
     return { db, app };
   };
 

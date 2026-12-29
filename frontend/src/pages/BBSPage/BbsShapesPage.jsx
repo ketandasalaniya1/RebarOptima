@@ -6,6 +6,7 @@ import { setShapes, setTemplates, setLoading, setError } from '../../store/slice
 import { setView } from '../../store/slices/routingSlice';
 import ShapeRenderer from '../../components/ShapeRenderer/ShapeRenderer';
 import './BbsShapesPage.css';
+import RoleGate from '../../components/RoleGate';
 
 export default function BbsShapesPage() {
   const dispatch = useDispatch();
@@ -84,12 +85,12 @@ export default function BbsShapesPage() {
           <p>Manage IS standard shapes and create custom geometry templates.</p>
         </div>
         <div className="bbs-shapes-toolbar">
-          <button className="bbs-action-btn" onClick={() => setActiveTab('build-shape')}>
+          <RoleGate permission="bbs.create"><button className="bbs-action-btn" onClick={() => setActiveTab('build-shape')}>
             <Plus size={16} /> New Shape
-          </button>
-          <button className="bbs-action-btn primary" onClick={() => setActiveTab('build-template')}>
+          </button></RoleGate>
+          <RoleGate permission="bbs.create"><button className="bbs-action-btn primary" onClick={() => setActiveTab('build-template')}>
             <Plus size={16} /> New Template
-          </button>
+          </button></RoleGate>
         </div>
       </div>
 

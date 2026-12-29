@@ -5,6 +5,7 @@ import {
   TrendingUp, Check, AlertOctagon
 } from 'lucide-react';
 import { castingApi } from '../castingApi';
+import RoleGate from '../../../components/RoleGate';
 
 export default function CubeTestingView({ selectedProject, events = [] }) {
   const [samples, setSamples] = useState([]);
@@ -274,7 +275,7 @@ export default function CubeTestingView({ selectedProject, events = [] }) {
           >
             <RefreshCw size={14} className={loading ? 'spin' : ''} /> Refresh
           </button>
-          <button 
+          <RoleGate permission="casting.create"><button 
             className="casting-btn btn-outline casting-btn-sm"
             onClick={() => {
               setEvalResultPreview(null);
@@ -283,8 +284,8 @@ export default function CubeTestingView({ selectedProject, events = [] }) {
             }}
           >
             <Award size={14} /> Run Table 11 Evaluation
-          </button>
-          <button 
+          </button></RoleGate>
+          <RoleGate permission="casting.create"><button 
             className="casting-btn casting-btn-primary casting-btn-sm"
             onClick={() => {
               setFormError('');
@@ -292,7 +293,7 @@ export default function CubeTestingView({ selectedProject, events = [] }) {
             }}
           >
             <Plus size={14} /> Register Cube Sample
-          </button>
+          </button></RoleGate>
         </div>
       </div>
 
@@ -347,12 +348,12 @@ export default function CubeTestingView({ selectedProject, events = [] }) {
             <div className="empty-state-pane">
               <FlaskConical size={36} className="empty-icon" />
               <p>No cube samples registered yet for this project.</p>
-              <button 
+              <RoleGate permission="casting.create"><button 
                 className="btn-primary btn-sm"
                 onClick={() => setShowRegisterModal(true)}
               >
                 Register First Sample
-              </button>
+              </button></RoleGate>
             </div>
           ) : (
             <div className="table-responsive">
@@ -450,12 +451,12 @@ export default function CubeTestingView({ selectedProject, events = [] }) {
             <div className="empty-state-pane">
               <Award size={36} className="empty-icon" />
               <p>No compliance evaluations executed yet. Run Table 11 evaluation when samples are ready.</p>
-              <button 
+              <RoleGate permission="casting.create"><button 
                 className="btn-outline btn-sm"
                 onClick={() => setShowEvaluateModal(true)}
               >
                 Execute Table 11 Evaluation
-              </button>
+              </button></RoleGate>
             </div>
           ) : (
             <div className="table-responsive">
@@ -526,7 +527,7 @@ export default function CubeTestingView({ selectedProject, events = [] }) {
                         </td>
                         <td>
                           {!hasReview && (
-                            <button 
+                            <RoleGate permission="casting.edit"><button 
                               className="btn-primary btn-xs"
                               onClick={() => {
                                 setSelectedEvaluationForReview(ev);
@@ -535,7 +536,7 @@ export default function CubeTestingView({ selectedProject, events = [] }) {
                               }}
                             >
                               <Shield size={12} /> Review & Sign
-                            </button>
+                            </button></RoleGate>
                           )}
                         </td>
                       </tr>

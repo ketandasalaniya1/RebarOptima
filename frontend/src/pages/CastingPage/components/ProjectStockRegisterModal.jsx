@@ -6,6 +6,7 @@ import {
   Clock, PackageOpen, RefreshCw, Trash2, ArrowRight
 } from 'lucide-react';
 import { castingApi } from '../castingApi';
+import RoleGate from '../../../components/RoleGate';
 
 export default function ProjectStockRegisterModal({
   isOpen,
@@ -294,14 +295,14 @@ export default function ProjectStockRegisterModal({
               <span className="casting-tab-count">{stockBalances.length}</span>
             </button>
 
-            <button
+            <RoleGate permission="casting.create"><button
               type="button"
               className={`casting-nav-tab ${activeTab === 'inward' ? 'active' : ''}`}
               onClick={() => setActiveTab('inward')}
             >
               <Truck size={15} />
               Record Inward (GRN)
-            </button>
+            </button></RoleGate>
 
             <button
               type="button"
@@ -350,14 +351,14 @@ export default function ProjectStockRegisterModal({
                 <p style={{ margin: 0, fontSize: '0.825rem', color: 'var(--text-secondary, #94a3b8)', maxWidth: '420px', lineHeight: 1.5 }}>
                   No stock has been received on this project site yet. Inward cement, aggregates, or admixtures to begin tracking pour consumption.
                 </p>
-                <button
+                <RoleGate permission="casting.create"><button
                   type="button"
                   className="stock-btn-primary"
                   onClick={() => setActiveTab('inward')}
                   style={{ marginTop: '0.5rem' }}
                 >
                   <Plus size={15} /> Record Initial Material Inward (GRN)
-                </button>
+                </button></RoleGate>
               </div>
             ) : (
               <div>
@@ -425,14 +426,14 @@ export default function ProjectStockRegisterModal({
                         style={{ height: '36px', fontSize: '0.8rem' }}
                       />
                     </div>
-                    <button
+                    <RoleGate permission="casting.create"><button
                       type="button"
                       className="stock-btn-primary"
                       onClick={() => setActiveTab('inward')}
                       style={{ height: '36px', fontSize: '0.8rem', padding: '0 14px' }}
                     >
                       <Plus size={14} /> New Inward
-                    </button>
+                    </button></RoleGate>
                   </div>
                 </div>
 
@@ -481,7 +482,7 @@ export default function ProjectStockRegisterModal({
                               {st.updatedAt ? new Date(st.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Initial'}
                             </td>
                             <td style={{ textAlign: 'right' }}>
-                              <button
+                              <RoleGate permission="casting.create"><button
                                 type="button"
                                 className="stock-btn-secondary"
                                 onClick={() => handleQuickInward(st)}
@@ -489,7 +490,7 @@ export default function ProjectStockRegisterModal({
                                 title="Record new GRN for this specific material"
                               >
                                 <Plus size={12} /> Inward Stock
-                              </button>
+                              </button></RoleGate>
                             </td>
                           </tr>
                         ))

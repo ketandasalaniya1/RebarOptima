@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { Db, MongoClient, ObjectId } from 'mongodb';
 import { resolveCompanyId } from '../projects/project-access';
 import { processStockInward } from './casting.inventory.service';
+import { PermissionGuard } from '../auth/role-permission';
 
 function idQuery(id: string): any {
   if (ObjectId.isValid(id) && id.length === 24) {
@@ -14,12 +15,13 @@ export function createCastingStockRouter(
   getDb: () => Db,
   getClient: () => MongoClient,
   authMiddleware: any,
-  logAudit?: any
+  logAudit: any,
+  can: PermissionGuard
 ): Router {
   const router = Router();
 
   // 1. GET /projects/:projectId/stock — List project store stock balances
-  router.get('/projects/:projectId/stock', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/stock', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -40,7 +42,7 @@ export function createCastingStockRouter(
   });
 
   // 2. POST /projects/:projectId/stock/inward — Inward material delivery (GRN)
-  router.post('/projects/:projectId/stock/inward', authMiddleware, async (req: any, res: any) => {
+  router.post('/projects/:projectId/stock/inward', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const client = getClient();
@@ -105,7 +107,7 @@ export function createCastingStockRouter(
   });
 
   // 3. GET /projects/:projectId/stock/ledger — Project stock movement ledger
-  router.get('/projects/:projectId/stock/ledger', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/stock/ledger', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -131,7 +133,7 @@ export function createCastingStockRouter(
   });
 
   // 4. GET /projects/:projectId/stock/receipts/inward — Inward delivery receipts
-  router.get('/projects/:projectId/stock/receipts/inward', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/stock/receipts/inward', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);

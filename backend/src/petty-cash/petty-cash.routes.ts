@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { Db, ObjectId } from 'mongodb';
 import { resolveCompanyId } from '../projects/project-access';
+import { PermissionGuard } from '../auth/role-permission';
 
 // Helper to normalize queries for string / ObjectId
 export function idQuery(id: string | any): any {
@@ -40,7 +41,7 @@ export function createPettyCashRouter(
   getDb: () => any,
   authMiddleware: any,
   logAudit: any,
-  can: (...features: string[]) => any
+  can: PermissionGuard
 ): Router {
   const router = Router();
 

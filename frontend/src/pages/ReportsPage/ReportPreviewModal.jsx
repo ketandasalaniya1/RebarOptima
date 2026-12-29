@@ -10,6 +10,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { Button } from '../../components/ui';
+import RoleGate from '../../components/RoleGate';
 
 export default function ReportPreviewModal({
   isOpen,
@@ -261,14 +262,14 @@ export default function ReportPreviewModal({
             Back to Configurator
           </Button>
 
-          <Button
+          <RoleGate permission="reports.create"><Button
             variant="primary"
             onClick={onDownloadPdf}
             disabled={downloading}
           >
             <Download size={16} />
             {downloading ? 'Generating PDF...' : 'Download Full PDF Document'}
-          </Button>
+          </Button></RoleGate>
         </div>
       </div>
     </div>

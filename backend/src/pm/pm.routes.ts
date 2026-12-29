@@ -3,11 +3,13 @@ import { Db } from 'mongodb';
 import { PmService } from './pm.service';
 import { seedSampleProjectData } from './pm.seed.service';
 import { resolveCompanyId, NO_COMPANY } from '../projects/project-access';
+import { PermissionGuard } from '../auth/role-permission';
 
 export function createPmMasterRouter(
   getDb: () => Db | null,
   authMiddleware: any,
-  logAudit?: (db: Db, params: any) => Promise<any>
+  logAudit: ((db: Db, params: any) => Promise<any>) | undefined,
+  can: PermissionGuard
 ): Router {
   const router = Router();
   const pmService = new PmService(getDb);
@@ -34,7 +36,7 @@ export function createPmMasterRouter(
   // ══════════════════════════════════════════════════════════════════════════════
   // SEED SAMPLE DATA
   // ══════════════════════════════════════════════════════════════════════════════
-  router.post('/seed-sample-data', authMiddleware, async (req: any, res) => {
+  router.post('/seed-sample-data', authMiddleware, can('settings'), async (req: any, res) => {
     try {
       const db = getDb();
       if (!db) return res.status(503).json({ message: 'Database unavailable' });
@@ -69,7 +71,7 @@ export function createPmMasterRouter(
   // ══════════════════════════════════════════════════════════════════════════════
   // EXECUTIVE KPIS
   // ══════════════════════════════════════════════════════════════════════════════
-  router.get('/dashboard-kpis', authMiddleware, async (req: any, res) => {
+  router.get('/dashboard-kpis', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const kpis = await pmService.getExecutiveKPIs(companyId);
@@ -82,7 +84,7 @@ export function createPmMasterRouter(
   // ══════════════════════════════════════════════════════════════════════════════
   // PROJECTS
   // ══════════════════════════════════════════════════════════════════════════════
-  router.get('/projects', authMiddleware, async (req: any, res) => {
+  router.get('/projects', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const projects = await pmService.getProjects(companyId);
@@ -92,7 +94,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.post('/projects', authMiddleware, async (req: any, res) => {
+  router.post('/projects', authMiddleware, can('create'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const project = await pmService.createProject(companyId, req.body);
@@ -102,7 +104,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.get('/projects/:id', authMiddleware, async (req: any, res) => {
+  router.get('/projects/:id', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const project = await pmService.getProjectById(companyId, req.params.id);
@@ -113,7 +115,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.put('/projects/:id', authMiddleware, async (req: any, res) => {
+  router.put('/projects/:id', authMiddleware, can('edit'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const updated = await pmService.updateProject(companyId, req.params.id, req.body);
@@ -124,7 +126,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.post('/projects/:id/lock-baseline', authMiddleware, async (req: any, res) => {
+  router.post('/projects/:id/lock-baseline', authMiddleware, can('edit'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const updated = await pmService.lockBaseline(companyId, req.params.id, req.user?.email || 'admin');
@@ -137,7 +139,7 @@ export function createPmMasterRouter(
   // ══════════════════════════════════════════════════════════════════════════════
   // CALENDAR & WORKING HOURS
   // ══════════════════════════════════════════════════════════════════════════════
-  router.put('/projects/:id/calendar', authMiddleware, async (req: any, res) => {
+  router.put('/projects/:id/calendar', authMiddleware, can('settings'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const updated = await pmService.updateProjectCalendar(companyId, req.params.id, req.body);
@@ -151,7 +153,7 @@ export function createPmMasterRouter(
   // ══════════════════════════════════════════════════════════════════════════════
   // GANTT START DATE RESCHEDULING & PREVIEW
   // ══════════════════════════════════════════════════════════════════════════════
-  router.post('/projects/:id/reschedule-start-date/preview', authMiddleware, async (req: any, res) => {
+  router.post('/projects/:id/reschedule-start-date/preview', authMiddleware, can('reschedule'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const { newPlannedStart } = req.body;
@@ -164,7 +166,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.post('/projects/:id/reschedule-start-date/confirm', authMiddleware, async (req: any, res) => {
+  router.post('/projects/:id/reschedule-start-date/confirm', authMiddleware, can('reschedule'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const { newPlannedStart } = req.body;
@@ -181,7 +183,7 @@ export function createPmMasterRouter(
   // ══════════════════════════════════════════════════════════════════════════════
   // MANPOWER & WORKFORCE MANAGEMENT
   // ══════════════════════════════════════════════════════════════════════════════
-  router.get('/projects/:id/manpower', authMiddleware, async (req: any, res) => {
+  router.get('/projects/:id/manpower', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const list = await pmService.getManpower(companyId, req.params.id);
@@ -191,7 +193,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.post('/projects/:id/manpower', authMiddleware, async (req: any, res) => {
+  router.post('/projects/:id/manpower', authMiddleware, can('edit'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const item = await pmService.createManpower(companyId, req.params.id, req.body);
@@ -201,7 +203,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.put('/projects/:id/manpower/:resourceId', authMiddleware, async (req: any, res) => {
+  router.put('/projects/:id/manpower/:resourceId', authMiddleware, can('edit'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const item = await pmService.updateManpower(companyId, req.params.resourceId, req.body);
@@ -212,7 +214,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.delete('/projects/:id/manpower/:resourceId', authMiddleware, async (req: any, res) => {
+  router.delete('/projects/:id/manpower/:resourceId', authMiddleware, can('edit'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const success = await pmService.deleteManpower(companyId, req.params.resourceId);
@@ -222,7 +224,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.get('/projects/:id/manpower-conflicts', authMiddleware, async (req: any, res) => {
+  router.get('/projects/:id/manpower-conflicts', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const conflicts = await pmService.getManpowerConflicts(companyId, req.params.id);
@@ -235,7 +237,7 @@ export function createPmMasterRouter(
   // ══════════════════════════════════════════════════════════════════════════════
   // TASKS
   // ══════════════════════════════════════════════════════════════════════════════
-  router.get('/projects/:id/tasks', authMiddleware, async (req: any, res) => {
+  router.get('/projects/:id/tasks', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const tasks = await pmService.getTasks(companyId, req.params.id);
@@ -245,7 +247,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.post('/projects/:id/tasks', authMiddleware, async (req: any, res) => {
+  router.post('/projects/:id/tasks', authMiddleware, can('create'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const task = await pmService.createTask(companyId, req.params.id, req.body);
@@ -255,7 +257,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.put('/tasks/:id', authMiddleware, async (req: any, res) => {
+  router.put('/tasks/:id', authMiddleware, can('edit'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const updated = await pmService.updateTask(companyId, req.params.id, req.body);
@@ -266,7 +268,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.delete('/tasks/:id', authMiddleware, async (req: any, res) => {
+  router.delete('/tasks/:id', authMiddleware, can('edit'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const success = await pmService.deleteTask(companyId, req.params.id);
@@ -279,7 +281,7 @@ export function createPmMasterRouter(
   // ══════════════════════════════════════════════════════════════════════════════
   // DEPENDENCIES
   // ══════════════════════════════════════════════════════════════════════════════
-  router.get('/projects/:id/dependencies', authMiddleware, async (req: any, res) => {
+  router.get('/projects/:id/dependencies', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const deps = await pmService.getDependencies(companyId, req.params.id);
@@ -289,7 +291,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.post('/projects/:id/dependencies', authMiddleware, async (req: any, res) => {
+  router.post('/projects/:id/dependencies', authMiddleware, can('edit'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const dep = await pmService.createDependency(companyId, req.params.id, req.body);
@@ -299,7 +301,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.delete('/dependencies/:id', authMiddleware, async (req: any, res) => {
+  router.delete('/dependencies/:id', authMiddleware, can('edit'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const success = await pmService.deleteDependency(companyId, req.params.id);
@@ -312,7 +314,7 @@ export function createPmMasterRouter(
   // ══════════════════════════════════════════════════════════════════════════════
   // DELAY SIMULATION & RESCHEDULING
   // ══════════════════════════════════════════════════════════════════════════════
-  router.post('/projects/:id/delay-preview', authMiddleware, async (req: any, res) => {
+  router.post('/projects/:id/delay-preview', authMiddleware, can('reschedule'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const { taskId, delayDays } = req.body;
@@ -327,7 +329,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.post('/projects/:id/record-delay', authMiddleware, async (req: any, res) => {
+  router.post('/projects/:id/record-delay', authMiddleware, can('reschedule'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const { taskId, delayDays, category, reason, recoveryAction, delayStartDate } = req.body;
@@ -365,7 +367,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.get('/projects/:id/delays', authMiddleware, async (req: any, res) => {
+  router.get('/projects/:id/delays', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const delays = await pmService.getDelayRecords(companyId, req.params.id);
@@ -378,7 +380,7 @@ export function createPmMasterRouter(
   // ══════════════════════════════════════════════════════════════════════════════
   // DAILY PROGRESS REPORTS (DPR)
   // ══════════════════════════════════════════════════════════════════════════════
-  router.get('/projects/:id/dpr', authMiddleware, async (req: any, res) => {
+  router.get('/projects/:id/dpr', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const dprs = await pmService.getDprList(companyId, req.params.id);
@@ -388,7 +390,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.post('/projects/:id/dpr', authMiddleware, async (req: any, res) => {
+  router.post('/projects/:id/dpr', authMiddleware, can('progress'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const dpr = await pmService.submitDpr(companyId, req.params.id, req.body);
@@ -398,7 +400,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.put('/dpr/:id/approve', authMiddleware, async (req: any, res) => {
+  router.put('/dpr/:id/approve', authMiddleware, can('edit'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const approved = await pmService.approveDpr(companyId, req.params.id, req.user?.email || 'Approver');
@@ -412,7 +414,7 @@ export function createPmMasterRouter(
   // ══════════════════════════════════════════════════════════════════════════════
   // QUALITY INSPECTIONS
   // ══════════════════════════════════════════════════════════════════════════════
-  router.get('/projects/:id/inspections', authMiddleware, async (req: any, res) => {
+  router.get('/projects/:id/inspections', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const list = await pmService.getInspections(companyId, req.params.id);
@@ -422,7 +424,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.post('/projects/:id/inspections', authMiddleware, async (req: any, res) => {
+  router.post('/projects/:id/inspections', authMiddleware, can('quality'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const inspection = await pmService.recordInspection(companyId, req.params.id, req.body);
@@ -435,7 +437,7 @@ export function createPmMasterRouter(
   // ══════════════════════════════════════════════════════════════════════════════
   // COSTS & BUDGET
   // ══════════════════════════════════════════════════════════════════════════════
-  router.get('/projects/:id/costs', authMiddleware, async (req: any, res) => {
+  router.get('/projects/:id/costs', authMiddleware, can('cost'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const list = await pmService.getCosts(companyId, req.params.id);
@@ -445,7 +447,7 @@ export function createPmMasterRouter(
     }
   });
 
-  router.post('/projects/:id/costs', authMiddleware, async (req: any, res) => {
+  router.post('/projects/:id/costs', authMiddleware, can('cost'), async (req: any, res) => {
     try {
       const companyId = getCompanyId(req);
       const cost = await pmService.addCostEntry(companyId, req.params.id, req.body);

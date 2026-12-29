@@ -5,6 +5,7 @@ import {
   FlaskConical, ShieldCheck, Filter
 } from 'lucide-react';
 import { castingApi } from '../castingApi';
+import RoleGate from '../../../components/RoleGate';
 
 export default function CastingEventList({
   events,
@@ -90,9 +91,9 @@ export default function CastingEventList({
           )}
 
           {selectedProject && (
-            <button className="casting-btn casting-btn-primary" onClick={onOpenCreateModal}>
+            <RoleGate permission="casting.create"><button className="casting-btn casting-btn-primary" onClick={onOpenCreateModal}>
               <Plus size={15} /> Schedule Pour
-            </button>
+            </button></RoleGate>
           )}
         </div>
       </div>
@@ -106,9 +107,9 @@ export default function CastingEventList({
             Click '+ Schedule Pour' above to create planned casting events with multi-member segments.
           </p>
           {selectedProject && (
-            <button className="casting-btn casting-btn-primary" onClick={onOpenCreateModal} style={{ marginTop: '0.75rem' }}>
+            <RoleGate permission="casting.create"><button className="casting-btn casting-btn-primary" onClick={onOpenCreateModal} style={{ marginTop: '0.75rem' }}>
               <Plus size={15} /> Schedule Pour
-            </button>
+            </button></RoleGate>
           )}
         </div>
       ) : (
@@ -192,38 +193,38 @@ export default function CastingEventList({
                         </button>
 
                         {!isPoured && (
-                          <button
+                          <RoleGate permission={['casting.create', 'casting.edit']}><button
                             className="casting-action-btn recipes"
                             onClick={() => onAssignRecipes && onAssignRecipes(e)}
                             title="Assign Mix Recipes to Segments"
                           >
                             <FlaskConical size={13} /> Mix Recipes
-                          </button>
+                          </button></RoleGate>
                         )}
 
-                        <button
+                        <RoleGate permission={['casting.create', 'casting.edit']}><button
                           className="casting-action-btn actuals"
                           onClick={() => onRecordActuals(e)}
                           title="Record Actual Pour & Material Consumption"
                         >
                           <CheckCircle2 size={13} /> {isPoured ? 'Actuals' : 'Record Actuals'}
-                        </button>
+                        </button></RoleGate>
 
-                        <button
+                        <RoleGate permission="casting.edit"><button
                           className="casting-action-btn review"
                           onClick={() => onReviewConsumption && onReviewConsumption(e)}
                           title="Review & Post Stock"
                         >
                           <ShieldCheck size={13} /> Review & Post
-                        </button>
+                        </button></RoleGate>
 
-                        <button
+                        <RoleGate permission="casting.delete"><button
                           className="casting-action-btn-danger"
                           onClick={() => handleCancelEvent(e)}
                           title="Cancel Event"
                         >
                           <Trash2 size={13} />
-                        </button>
+                        </button></RoleGate>
                       </div>
                     </td>
                   </tr>

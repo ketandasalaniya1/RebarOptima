@@ -17,12 +17,14 @@ import {
   assertBlockInProject,
   ensureProjectBlocksIndexes,
 } from './project-blocks.service';
+import { PermissionGuard } from '../auth/role-permission';
 
 export function createProjectsRouter(
   getDb: () => any,
   authMiddleware: any,
-  logAudit?: any,
-  getClient?: () => MongoClient | null,
+  logAudit: any,
+  getClient: (() => MongoClient | null) | undefined,
+  can: PermissionGuard,
 ) {
   const router = Router();
 
@@ -148,7 +150,7 @@ export function createProjectsRouter(
   });
 
   // 3. POST /api/projects
-  router.post('/', authMiddleware, async (req: any, res: any) => {
+  router.post('/', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -299,7 +301,7 @@ export function createProjectsRouter(
   });
 
   // POST /api/projects/:id/blocks
-  router.post('/:id/blocks', authMiddleware, async (req: any, res: any) => {
+  router.post('/:id/blocks', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -344,7 +346,7 @@ export function createProjectsRouter(
   });
 
   // PUT /api/projects/:id/blocks/:blockId
-  router.put('/:id/blocks/:blockId', authMiddleware, async (req: any, res: any) => {
+  router.put('/:id/blocks/:blockId', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -373,7 +375,7 @@ export function createProjectsRouter(
   });
 
   // DELETE /api/projects/:id/blocks/:blockId — soft-archive by default; ?hard=true only if no children
-  router.delete('/:id/blocks/:blockId', authMiddleware, async (req: any, res: any) => {
+  router.delete('/:id/blocks/:blockId', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -409,7 +411,7 @@ export function createProjectsRouter(
   });
 
   // 4. PUT /api/projects/:id
-  router.put('/:id', authMiddleware, async (req: any, res: any) => {
+  router.put('/:id', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -480,7 +482,7 @@ export function createProjectsRouter(
   });
 
   // 5. PUT /api/projects/:id/status
-  router.put('/:id/status', authMiddleware, async (req: any, res: any) => {
+  router.put('/:id/status', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -510,7 +512,7 @@ export function createProjectsRouter(
   });
 
   // 6. PUT /api/projects/:id/geofences
-  router.put('/:id/geofences', authMiddleware, async (req: any, res: any) => {
+  router.put('/:id/geofences', authMiddleware, can('geofence'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -571,7 +573,7 @@ export function createProjectsRouter(
   });
 
   // 7. POST /api/projects/:id/assign-partner
-  router.post('/:id/assign-partner', authMiddleware, async (req: any, res: any) => {
+  router.post('/:id/assign-partner', authMiddleware, can('settings'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);

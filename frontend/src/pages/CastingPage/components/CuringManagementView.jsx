@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Droplet, Calendar, Plus, CheckCircle2, AlertTriangle, ShieldCheck, RefreshCw, X, FileText, Info } from 'lucide-react';
 import { castingApi } from '../castingApi';
+import RoleGate from '../../../components/RoleGate';
 
 export default function CuringManagementView({
   events = [],
@@ -179,7 +180,7 @@ export default function CuringManagementView({
           >
             <RefreshCw size={15} /> Refresh
           </button>
-          <button
+          <RoleGate permission="casting.create"><button
             className="btn-primary-teal"
             onClick={() => {
               if (events.length > 0) {
@@ -192,7 +193,7 @@ export default function CuringManagementView({
             }}
           >
             <Plus size={16} /> New Curing Schedule
-          </button>
+          </button></RoleGate>
         </div>
       </div>
 
@@ -252,7 +253,7 @@ export default function CuringManagementView({
                       </td>
                       <td>
                         {sched.status === 'PENDING_APPROVAL' && (
-                          <button
+                          <RoleGate permission="casting.edit"><button
                             className="casting-btn casting-btn-secondary casting-btn-xs"
                             onClick={(e) => {
                               e.stopPropagation();
@@ -260,7 +261,7 @@ export default function CuringManagementView({
                             }}
                           >
                             <ShieldCheck size={12} /> Approve
-                          </button>
+                          </button></RoleGate>
                         )}
                       </td>
                     </tr>
@@ -287,13 +288,13 @@ export default function CuringManagementView({
                   </div>
                 </div>
 
-                <button
+                <RoleGate permission="casting.create"><button
                   className="casting-btn casting-btn-primary casting-btn-sm"
                   onClick={() => setShowLogModal(true)}
                   disabled={selectedSchedule.status === 'PENDING_APPROVAL'}
                 >
                   <Plus size={14} /> Log Inspection Session
-                </button>
+                </button></RoleGate>
               </div>
 
               {/* Status Banner */}
@@ -357,7 +358,7 @@ export default function CuringManagementView({
                           </td>
                           <td>
                             {!log.isSuperseded && (
-                              <button
+                              <RoleGate permission="casting.edit"><button
                                 className="casting-btn casting-btn-secondary casting-btn-xs"
                                 onClick={() => {
                                   setSelectedLogForCompensation(log);
@@ -367,7 +368,7 @@ export default function CuringManagementView({
                                 }}
                               >
                                 Correct
-                              </button>
+                              </button></RoleGate>
                             )}
                           </td>
                         </tr>

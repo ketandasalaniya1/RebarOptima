@@ -10,6 +10,7 @@ import {
   Square,
 } from 'lucide-react';
 import { Button } from '../../components/ui';
+import RoleGate from '../../components/RoleGate';
 
 export default function ReportBuilderModal({
   isOpen,
@@ -422,14 +423,14 @@ export default function ReportBuilderModal({
               Preview Report
             </Button>
 
-            <Button
+            <RoleGate permission="reports.create"><Button
               variant="primary"
               onClick={() => onGeneratePdf(getPayload())}
               disabled={loading || selectedCount === 0}
             >
               <Download size={16} />
               {loading ? 'Generating...' : 'Download PDF Report'}
-            </Button>
+            </Button></RoleGate>
           </div>
         </div>
       </div>

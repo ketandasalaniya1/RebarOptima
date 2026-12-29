@@ -6,6 +6,7 @@ import { PageHeader, Button, EmptyState } from '../../components/ui';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
 import { SOURCES, STATUSES, summarizeStatuses, todayISO } from './attendanceConstants';
 import './AttendancePage.css';
+import RoleGate from '../../components/RoleGate';
 
 function isDepartLabourDeptName(name) {
   const normalized = String(name || '')
@@ -361,9 +362,9 @@ export default function MarkAttendancePage() {
           />
         </div>
         {source === 'company_labour' && (
-          <Button variant="secondary" onClick={() => setAssignOpen((v) => !v)}>
+          <RoleGate permission={['attendance.create', 'attendance.edit']}><Button variant="secondary" onClick={() => setAssignOpen((v) => !v)}>
             Assign company labour
-          </Button>
+          </Button></RoleGate>
         )}
       </div>
 
@@ -408,9 +409,9 @@ export default function MarkAttendancePage() {
             <Button variant="secondary" onClick={() => setAssignOpen(false)}>
               Cancel
             </Button>
-            <Button variant="primary" onClick={saveAssignments} disabled={saving}>
+            <RoleGate permission={['attendance.create', 'attendance.edit']}><Button variant="primary" onClick={saveAssignments} disabled={saving}>
               Save assignments
-            </Button>
+            </Button></RoleGate>
           </div>
         </div>
       )}
@@ -565,9 +566,9 @@ export default function MarkAttendancePage() {
       )}
 
       <div className="att-actions">
-        <Button variant="primary" onClick={handleSave} disabled={!canSave}>
+        <RoleGate permission={['attendance.create', 'attendance.edit']}><Button variant="primary" onClick={handleSave} disabled={!canSave}>
           {saving ? 'Saving…' : 'Save attendance'}
-        </Button>
+        </Button></RoleGate>
       </div>
     </div>
   );

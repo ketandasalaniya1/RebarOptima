@@ -36,6 +36,7 @@ import {
   Clock
 } from 'lucide-react';
 import './ShapeDetailsModal.css';
+import RoleGate from '../../components/RoleGate';
 
 export default function ShapeDetailsModal({
   shape,
@@ -697,33 +698,33 @@ export default function ShapeDetailsModal({
         {/* Global Modal Footer Across Entire Width */}
         <footer className="shape-details-footer">
           <div className="shape-footer-left">
-            <button className="shape-btn shape-btn-secondary" onClick={handleExportJSON} title="Download structured JSON definition">
+            <RoleGate permission="bbs.export"><button className="shape-btn shape-btn-secondary" onClick={handleExportJSON} title="Download structured JSON definition">
               <Download size={14} />
               <span>Export JSON</span>
-            </button>
+            </button></RoleGate>
             {!isStandard && onDuplicate && (
-              <button className="shape-btn shape-btn-secondary" onClick={() => onDuplicate(shape)} title="Duplicate Shape">
+              <RoleGate permission="bbs.create"><button className="shape-btn shape-btn-secondary" onClick={() => onDuplicate(shape)} title="Duplicate Shape">
                 <Copy size={14} />
                 <span>Duplicate</span>
-              </button>
+              </button></RoleGate>
             )}
             {!isStandard && isArchived && onRestore && (
-              <button className="shape-btn shape-btn-success" onClick={() => onRestore(shape)}>
+              <RoleGate permission="bbs.edit"><button className="shape-btn shape-btn-success" onClick={() => onRestore(shape)}>
                 <RotateCcw size={14} />
                 <span>Restore to Active</span>
-              </button>
+              </button></RoleGate>
             )}
             {!isStandard && !isArchived && onArchive && (
-              <button className="shape-btn shape-btn-secondary" onClick={() => onArchive(shape)} title="Archive Shape">
+              <RoleGate permission="bbs.edit"><button className="shape-btn shape-btn-secondary" onClick={() => onArchive(shape)} title="Archive Shape">
                 <Archive size={14} />
                 <span>Archive</span>
-              </button>
+              </button></RoleGate>
             )}
           </div>
 
           <div className="shape-footer-right">
             {!isStandard && isDraft && onStatusChange && (
-              <button
+              <RoleGate permission="bbs.edit"><button
                 className="shape-btn shape-btn-success"
                 onClick={() => onStatusChange(shape, 'ACTIVE')}
                 disabled={validationResult.errors.length > 0}
@@ -731,21 +732,21 @@ export default function ShapeDetailsModal({
               >
                 <Check size={14} />
                 <span>Activate Shape</span>
-              </button>
+              </button></RoleGate>
             )}
 
             {!isStandard && isActive && onStatusChange && (
-              <button className="shape-btn shape-btn-secondary" onClick={() => onStatusChange(shape, 'DEPRECATED')}>
+              <RoleGate permission="bbs.edit"><button className="shape-btn shape-btn-secondary" onClick={() => onStatusChange(shape, 'DEPRECATED')}>
                 <AlertTriangle size={14} />
                 <span>Mark Deprecated</span>
-              </button>
+              </button></RoleGate>
             )}
 
             {!isStandard && onNewVersion && (
-              <button className="shape-btn shape-btn-secondary" onClick={() => onNewVersion(shape)}>
+              <RoleGate permission={['bbs.create', 'bbs.edit']}><button className="shape-btn shape-btn-secondary" onClick={() => onNewVersion(shape)}>
                 <GitBranch size={14} />
                 <span>New Version</span>
-              </button>
+              </button></RoleGate>
             )}
 
             <button

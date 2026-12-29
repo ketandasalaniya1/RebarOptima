@@ -19,12 +19,14 @@ import {
   listAccessibleGlobalProjects,
 } from '../projects/module-project-adapter';
 import { assertProjectAccess, resolveCompanyId } from '../projects/project-access';
+import { PermissionGuard } from '../auth/role-permission';
 
 export function createGeneralInventoryRouter(
   getDb: () => any,
   getClient: () => any,
   authMiddleware: any,
-  logAudit?: any
+  logAudit: any,
+  can: PermissionGuard
 ): Router {
   const router = Router();
 
@@ -44,7 +46,7 @@ export function createGeneralInventoryRouter(
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET all projects for General Inventory (global catalog — no name-sync inventing)
-  router.get('/projects', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -92,7 +94,7 @@ export function createGeneralInventoryRouter(
   });
 
   // POST create project — unified to global catalog
-  router.post('/projects', authMiddleware, async (_req: any, res: any) => {
+  router.post('/projects', authMiddleware, can('create'), async (_req: any, res: any) => {
     return res.status(400).json({
       success: false,
       message: 'Create projects via Company Projects (POST /api/projects).',
@@ -101,7 +103,7 @@ export function createGeneralInventoryRouter(
   });
 
   // Legacy create body retained below as dead route removed — stub for store bootstrap only
-  router.post('/projects/_legacy_disabled', authMiddleware, async (req: any, res: any) => {
+  router.post('/projects/_legacy_disabled', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -150,7 +152,7 @@ export function createGeneralInventoryRouter(
   });
 
   // GET stores of a project
-  router.get('/projects/:projectId/stores', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/stores', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -193,7 +195,7 @@ export function createGeneralInventoryRouter(
   });
 
   // POST create store in project
-  router.post('/projects/:projectId/stores', authMiddleware, async (req: any, res: any) => {
+  router.post('/projects/:projectId/stores', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -248,7 +250,7 @@ export function createGeneralInventoryRouter(
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET materials for project (with stock balances)
-  router.get('/projects/:projectId/materials', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/materials', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -275,7 +277,7 @@ export function createGeneralInventoryRouter(
   });
 
   // POST create material (with duplicate warning)
-  router.post('/projects/:projectId/materials', authMiddleware, async (req: any, res: any) => {
+  router.post('/projects/:projectId/materials', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -356,7 +358,7 @@ export function createGeneralInventoryRouter(
   });
 
   // PUT update material
-  router.put('/projects/:projectId/materials/:materialId', authMiddleware, async (req: any, res: any) => {
+  router.put('/projects/:projectId/materials/:materialId', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -394,7 +396,7 @@ export function createGeneralInventoryRouter(
   });
 
   // DELETE / Deactivate material (Preserves history per Section 5)
-  router.delete('/projects/:projectId/materials/:materialId', authMiddleware, async (req: any, res: any) => {
+  router.delete('/projects/:projectId/materials/:materialId', authMiddleware, can('delete'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -439,7 +441,7 @@ export function createGeneralInventoryRouter(
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET stock balances
-  router.get('/projects/:projectId/stock', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/stock', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -457,7 +459,7 @@ export function createGeneralInventoryRouter(
   });
 
   // POST set explicit opening balance
-  router.post('/projects/:projectId/stock/opening-balance', authMiddleware, async (req: any, res: any) => {
+  router.post('/projects/:projectId/stock/opening-balance', authMiddleware, can('create', 'edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -492,7 +494,7 @@ export function createGeneralInventoryRouter(
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET inward receipts
-  router.get('/projects/:projectId/inward', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/inward', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -516,7 +518,7 @@ export function createGeneralInventoryRouter(
   });
 
   // GET inward receipt by ID
-  router.get('/projects/:projectId/inward/:id', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/inward/:id', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -536,7 +538,7 @@ export function createGeneralInventoryRouter(
   });
 
   // POST record inward receipt
-  router.post('/projects/:projectId/inward', authMiddleware, async (req: any, res: any) => {
+  router.post('/projects/:projectId/inward', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -589,7 +591,7 @@ export function createGeneralInventoryRouter(
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET outward issues
-  router.get('/projects/:projectId/outward', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/outward', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -614,7 +616,7 @@ export function createGeneralInventoryRouter(
   });
 
   // GET outward issue by ID
-  router.get('/projects/:projectId/outward/:id', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/outward/:id', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -634,7 +636,7 @@ export function createGeneralInventoryRouter(
   });
 
   // GET eligible outward issues for returns
-  router.get('/projects/:projectId/outward/returnable/eligible', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/outward/returnable/eligible', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -659,7 +661,7 @@ export function createGeneralInventoryRouter(
   });
 
   // POST record outward issue (Backend validates sufficient stock)
-  router.post('/projects/:projectId/outward', authMiddleware, async (req: any, res: any) => {
+  router.post('/projects/:projectId/outward', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -725,7 +727,7 @@ export function createGeneralInventoryRouter(
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET returns register
-  router.get('/projects/:projectId/returns', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/returns', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -746,7 +748,7 @@ export function createGeneralInventoryRouter(
   });
 
   // POST record material return (Unused or Borrowed)
-  router.post('/projects/:projectId/returns', authMiddleware, async (req: any, res: any) => {
+  router.post('/projects/:projectId/returns', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -799,7 +801,7 @@ export function createGeneralInventoryRouter(
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET transfers
-  router.get('/projects/:projectId/transfers', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/transfers', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -816,7 +818,7 @@ export function createGeneralInventoryRouter(
   });
 
   // POST process transfer between stores in same project
-  router.post('/projects/:projectId/transfers', authMiddleware, async (req: any, res: any) => {
+  router.post('/projects/:projectId/transfers', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const client = getClient();
@@ -866,7 +868,7 @@ export function createGeneralInventoryRouter(
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET verifications
-  router.get('/projects/:projectId/verifications', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/verifications', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -887,7 +889,7 @@ export function createGeneralInventoryRouter(
   });
 
   // POST record physical verification (Audit check, does not overwrite stock)
-  router.post('/projects/:projectId/verifications', authMiddleware, async (req: any, res: any) => {
+  router.post('/projects/:projectId/verifications', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -922,7 +924,7 @@ export function createGeneralInventoryRouter(
   });
 
   // GET adjustments
-  router.get('/projects/:projectId/adjustments', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/adjustments', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -943,7 +945,7 @@ export function createGeneralInventoryRouter(
   });
 
   // POST record authorized stock adjustment
-  router.post('/projects/:projectId/adjustments', authMiddleware, async (req: any, res: any) => {
+  router.post('/projects/:projectId/adjustments', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -983,7 +985,7 @@ export function createGeneralInventoryRouter(
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET incidents
-  router.get('/projects/:projectId/incidents', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/incidents', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1005,7 +1007,7 @@ export function createGeneralInventoryRouter(
   });
 
   // POST report incident (Does NOT deduct stock!)
-  router.post('/projects/:projectId/incidents', authMiddleware, async (req: any, res: any) => {
+  router.post('/projects/:projectId/incidents', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1046,7 +1048,7 @@ export function createGeneralInventoryRouter(
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET transaction ledger
-  router.get('/projects/:projectId/ledger', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/ledger', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1071,7 +1073,7 @@ export function createGeneralInventoryRouter(
   });
 
   // GET report by type
-  router.get('/projects/:projectId/reports/:reportType', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/reports/:reportType', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);

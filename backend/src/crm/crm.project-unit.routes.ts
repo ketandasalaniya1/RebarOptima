@@ -3,8 +3,9 @@ import { ObjectId } from 'mongodb';
 import { reserveUnitSafely, releaseUnitSafely, evaluateUnitAvailability, generateBusinessReference } from './crm.reservation.service';
 import { calculateBookingFinancials } from './crm.calculation.service';
 import { resolveUserAndCompany, listAccessibleGlobalProjects } from '../projects/module-project-adapter';
+import { PermissionGuard } from '../auth/role-permission';
 
-export function createCrmProjectUnitRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: (...features: string[]) => any) {
+export function createCrmProjectUnitRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: PermissionGuard) {
   const router = Router();
 
   const resolveCompanyId = async (req: any, db: any): Promise<ObjectId | string> => {

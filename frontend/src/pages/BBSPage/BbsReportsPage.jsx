@@ -6,6 +6,7 @@ import { setView } from '../../store/slices/routingSlice';
 import { setMTO, setLoading, setError, setActiveProject } from '../../store/slices/bbsSlice';
 import { useActiveProject } from '../../hooks/useActiveProject';
 import './BbsReportsPage.css';
+import RoleGate from '../../components/RoleGate';
 
 export default function BbsReportsPage() {
   const dispatch = useDispatch();
@@ -120,12 +121,12 @@ export default function BbsReportsPage() {
           <p>Consolidated quantities for {activeProject?.name}</p>
         </div>
         <div className="bbs-reports-toolbar">
-          <button className="bbs-action-btn" onClick={handleExportExcel}>
+          <RoleGate permission="bbs.export"><button className="bbs-action-btn" onClick={handleExportExcel}>
             <Download size={16} /> Export Excel
-          </button>
-          <button className="bbs-action-btn" onClick={handleExportPDF}>
+          </button></RoleGate>
+          <RoleGate permission="bbs.export"><button className="bbs-action-btn" onClick={handleExportPDF}>
             <FileText size={16} /> Export PDF
-          </button>
+          </button></RoleGate>
           <button className="bbs-action-btn primary" onClick={handlePushToOptimizer}>
             <Scissors size={16} /> Push to Optimizer
           </button>

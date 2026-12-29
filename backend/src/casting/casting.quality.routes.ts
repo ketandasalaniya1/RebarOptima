@@ -15,6 +15,7 @@ import {
   evaluateCubeCompliance,
   generateReviewSignatureHash
 } from './casting.quality.service';
+import { PermissionGuard } from '../auth/role-permission';
 
 function idQuery(id: string): any {
   if (ObjectId.isValid(id) && id.length === 24) {
@@ -27,7 +28,8 @@ export function createCastingQualityRouter(
   getDb: () => Db,
   getClient: () => MongoClient,
   authMiddleware: any,
-  logAudit?: any
+  logAudit: any,
+  can: PermissionGuard
 ): Router {
   const router = Router();
 
@@ -36,7 +38,7 @@ export function createCastingQualityRouter(
   // ══════════════════════════════════════════════════════════════════════════════
 
   // 1.1 POST /curing/schedules — Create a Curing Schedule (Maker)
-  router.post('/curing/schedules', authMiddleware, async (req: any, res: any) => {
+  router.post('/curing/schedules', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -145,7 +147,7 @@ export function createCastingQualityRouter(
   });
 
   // 1.2 GET /curing/schedules — List Curing Schedules
-  router.get('/curing/schedules', authMiddleware, async (req: any, res: any) => {
+  router.get('/curing/schedules', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -167,7 +169,7 @@ export function createCastingQualityRouter(
   });
 
   // 1.3 POST /curing/schedules/:id/approve — Approve Curing Schedule (Checker)
-  router.post('/curing/schedules/:id/approve', authMiddleware, async (req: any, res: any) => {
+  router.post('/curing/schedules/:id/approve', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -223,7 +225,7 @@ export function createCastingQualityRouter(
   });
 
   // 1.4 POST /curing/logs — Submit Daily Session Inspection Log (Idempotent)
-  router.post('/curing/logs', authMiddleware, async (req: any, res: any) => {
+  router.post('/curing/logs', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -315,7 +317,7 @@ export function createCastingQualityRouter(
   });
 
   // 1.5 GET /curing/logs — List Curing Daily Logs
-  router.get('/curing/logs', authMiddleware, async (req: any, res: any) => {
+  router.get('/curing/logs', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -337,7 +339,7 @@ export function createCastingQualityRouter(
   });
 
   // 1.6 POST /curing/logs/:id/compensate — Immutable Compensating Correction
-  router.post('/curing/logs/:id/compensate', authMiddleware, async (req: any, res: any) => {
+  router.post('/curing/logs/:id/compensate', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -419,7 +421,7 @@ export function createCastingQualityRouter(
   // ══════════════════════════════════════════════════════════════════════════════
 
   // 2.1 POST /cubes/samples — Register 3-Specimen Test Set
-  router.post('/cubes/samples', authMiddleware, async (req: any, res: any) => {
+  router.post('/cubes/samples', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -510,7 +512,7 @@ export function createCastingQualityRouter(
   });
 
   // 2.2 GET /cubes/samples — List Registered Cube Samples
-  router.get('/cubes/samples', authMiddleware, async (req: any, res: any) => {
+  router.get('/cubes/samples', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -529,7 +531,7 @@ export function createCastingQualityRouter(
   });
 
   // 2.3 POST /cubes/evaluations/run — Execute Objective Table 11 Evaluation
-  router.post('/cubes/evaluations/run', authMiddleware, async (req: any, res: any) => {
+  router.post('/cubes/evaluations/run', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -622,7 +624,7 @@ export function createCastingQualityRouter(
   });
 
   // 2.4 GET /cubes/evaluations — List Evaluations
-  router.get('/cubes/evaluations', authMiddleware, async (req: any, res: any) => {
+  router.get('/cubes/evaluations', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -639,7 +641,7 @@ export function createCastingQualityRouter(
   });
 
   // 2.5 POST /cubes/evaluations/:id/approve — Maker-Checker Formal Engineer Review
-  router.post('/cubes/evaluations/:id/approve', authMiddleware, async (req: any, res: any) => {
+  router.post('/cubes/evaluations/:id/approve', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -744,7 +746,7 @@ export function createCastingQualityRouter(
   // ══════════════════════════════════════════════════════════════════════════════
 
   // 3.1 GET /track-sheet/:eventId — Read-Only Aggregated Operational Dashboard
-  router.get('/track-sheet/:eventId', authMiddleware, async (req: any, res: any) => {
+  router.get('/track-sheet/:eventId', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -828,7 +830,7 @@ export function createCastingQualityRouter(
   });
 
   // 3.2 POST /track-sheet/:eventId/signoff — Quality Stage-Gate Sign-Off (Checker)
-  router.post('/track-sheet/:eventId/signoff', authMiddleware, async (req: any, res: any) => {
+  router.post('/track-sheet/:eventId/signoff', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);

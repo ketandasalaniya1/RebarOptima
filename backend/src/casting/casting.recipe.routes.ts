@@ -6,8 +6,9 @@ import {
   ConcreteGrade
 } from './casting.types';
 import { calculateWaterRatios } from './casting.calculation.service';
+import { PermissionGuard } from '../auth/role-permission';
 
-export function createCastingRecipeRouter(getDb: () => any, authMiddleware: any, logAudit?: any) {
+export function createCastingRecipeRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: PermissionGuard) {
   const router = Router();
 
   const resolveCompanyId = async (req: any, db: any): Promise<string> => {
@@ -43,7 +44,7 @@ export function createCastingRecipeRouter(getDb: () => any, authMiddleware: any,
   };
 
   // 1. GET / — List recipes with optional grade/status filters
-  router.get('/', authMiddleware, async (req: any, res: any) => {
+  router.get('/', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -76,7 +77,7 @@ export function createCastingRecipeRouter(getDb: () => any, authMiddleware: any,
   });
 
   // 2. POST / — Create new recipe (Draft v1.0)
-  router.post('/', authMiddleware, async (req: any, res: any) => {
+  router.post('/', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -172,7 +173,7 @@ export function createCastingRecipeRouter(getDb: () => any, authMiddleware: any,
   });
 
   // 3. GET /:id — Get recipe details with all version history
-  router.get('/:id', authMiddleware, async (req: any, res: any) => {
+  router.get('/:id', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -198,7 +199,7 @@ export function createCastingRecipeRouter(getDb: () => any, authMiddleware: any,
   });
 
   // 4. POST /:id/versions — Fork existing recipe into a new draft version
-  router.post('/:id/versions', authMiddleware, async (req: any, res: any) => {
+  router.post('/:id/versions', authMiddleware, can('create', 'edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -267,7 +268,7 @@ export function createCastingRecipeRouter(getDb: () => any, authMiddleware: any,
   });
 
   // 5. PUT /:id/versions/:vNum — Update a draft version
-  router.put('/:id/versions/:vNum', authMiddleware, async (req: any, res: any) => {
+  router.put('/:id/versions/:vNum', authMiddleware, can('create', 'edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -335,7 +336,7 @@ export function createCastingRecipeRouter(getDb: () => any, authMiddleware: any,
   });
 
   // 6. POST /:id/versions/:vNum/submit — Submit draft for technical review
-  router.post('/:id/versions/:vNum/submit', authMiddleware, async (req: any, res: any) => {
+  router.post('/:id/versions/:vNum/submit', authMiddleware, can('create', 'edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -387,7 +388,7 @@ export function createCastingRecipeRouter(getDb: () => any, authMiddleware: any,
   });
 
   // 7. POST /:id/versions/:vNum/approve — Approve recipe version (enforces maker-checker)
-  router.post('/:id/versions/:vNum/approve', authMiddleware, async (req: any, res: any) => {
+  router.post('/:id/versions/:vNum/approve', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -532,7 +533,7 @@ export function createCastingRecipeRouter(getDb: () => any, authMiddleware: any,
   });
 
   // 8. POST /:id/versions/:vNum/reject — Reject version with mandatory remarks
-  router.post('/:id/versions/:vNum/reject', authMiddleware, async (req: any, res: any) => {
+  router.post('/:id/versions/:vNum/reject', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -586,7 +587,7 @@ export function createCastingRecipeRouter(getDb: () => any, authMiddleware: any,
   });
 
   // 9. DELETE /:id — Soft-archive recipe
-  router.delete('/:id', authMiddleware, async (req: any, res: any) => {
+  router.delete('/:id', authMiddleware, can('delete'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);

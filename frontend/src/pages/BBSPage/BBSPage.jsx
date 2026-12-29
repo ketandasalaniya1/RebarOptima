@@ -29,6 +29,7 @@ import {
 } from './workspaces';
 import ProjectMtoView from './workspaces/common/ProjectMtoView';
 import BbsSummaryDashboard from './dashboard/BbsSummaryDashboard';
+import RoleGate from '../../components/RoleGate';
 
 const MEMBER_TYPE_OPTIONS = [
   'Footing',
@@ -992,10 +993,10 @@ export default function BBSPage() {
           subtitle="Project-bound bar bending schedules, members, and cutting shapes."
           projectName={orgProject?.name}
           actions={
-            <Button variant="primary" onClick={() => openProjectModal('create')}>
+            <RoleGate permission="bbs.create"><Button variant="primary" onClick={() => openProjectModal('create')}>
               <Plus size={16} />
               New Project
-            </Button>
+            </Button></RoleGate>
           }
         />
 
@@ -1037,10 +1038,10 @@ export default function BBSPage() {
             description={searchQuery ? 'No projects match your search query.' : 'Get started by creating your first structural BBS project profile.'}
             action={
               !searchQuery ? (
-                <button className="bbs-btn bbs-btn-primary" onClick={() => openProjectModal('create')}>
+                <RoleGate permission="bbs.create"><button className="bbs-btn bbs-btn-primary" onClick={() => openProjectModal('create')}>
                   <Plus size={18} />
                   <span>Create First Project</span>
-                </button>
+                </button></RoleGate>
               ) : null
             }
           />
@@ -1071,20 +1072,20 @@ export default function BBSPage() {
                       )}
                     </div>
                     <div className="bbs-card-actions">
-                      <button 
+                      <RoleGate permission="bbs.edit"><button 
                         className="bbs-icon-btn" 
                         title="Edit Project"
                         onClick={(e) => { e.stopPropagation(); openProjectModal('edit', project); }}
                       >
                         <Edit3 size={16} />
-                      </button>
-                      <button 
+                      </button></RoleGate>
+                      <RoleGate permission="bbs.delete"><button 
                         className="bbs-icon-btn bbs-icon-btn-danger" 
                         title="Delete Project"
                         onClick={(e) => { e.stopPropagation(); confirmDelete('project', projId, project.name); }}
                       >
                         <Trash2 size={16} />
-                      </button>
+                      </button></RoleGate>
                     </div>
                   </div>
 
@@ -1441,13 +1442,13 @@ export default function BBSPage() {
             <span className="bbs-banner-stat-num">{members.length}</span>
             <span className="bbs-banner-stat-lbl">Members (Active Level)</span>
           </div>
-          <button 
+          <RoleGate permission="bbs.edit"><button 
             className="bbs-btn bbs-btn-outline-secondary" 
             onClick={() => openProjectModal('edit', activeProject)}
           >
             <Edit3 size={16} />
             <span>Edit Project</span>
-          </button>
+          </button></RoleGate>
           <button 
             className="bbs-btn bbs-btn-secondary" 
             onClick={() => setShowProjectMto(true)}
@@ -1476,10 +1477,10 @@ export default function BBSPage() {
             <LayoutGrid size={16} />
             <span>Blocks / Buildings:</span>
           </div>
-          <button className="bbs-btn bbs-btn-sm bbs-btn-secondary" onClick={() => openBlockModal('create')}>
+          <RoleGate permission="bbs.create"><button className="bbs-btn bbs-btn-sm bbs-btn-secondary" onClick={() => openBlockModal('create')}>
             <Plus size={15} />
             <span>Add Block</span>
-          </button>
+          </button></RoleGate>
         </div>
 
         <div className="bbs-block-tabs-row">
@@ -1504,20 +1505,20 @@ export default function BBSPage() {
                   </button>
                   {isSelected && (
                     <div className="bbs-block-tab-actions">
-                      <button 
+                      <RoleGate permission="bbs.edit"><button 
                         className="bbs-tab-action-btn" 
                         title="Edit Block" 
                         onClick={() => openBlockModal('edit', block)}
                       >
                         <Edit3 size={13} />
-                      </button>
-                      <button 
+                      </button></RoleGate>
+                      <RoleGate permission="bbs.delete"><button 
                         className="bbs-tab-action-btn bbs-tab-action-danger" 
                         title="Delete Block" 
                         onClick={() => confirmDelete('block', blkId, block.name)}
                       >
                         <Trash2 size={13} />
-                      </button>
+                      </button></RoleGate>
                     </div>
                   )}
                 </div>
@@ -1538,20 +1539,20 @@ export default function BBSPage() {
                 <h3>Levels</h3>
                 <span className="bbs-count-pill">{levels.length}</span>
               </div>
-              <button className="bbs-btn bbs-btn-sm bbs-btn-primary" onClick={() => openLevelModal('create')}>
+              <RoleGate permission="bbs.create"><button className="bbs-btn bbs-btn-sm bbs-btn-primary" onClick={() => openLevelModal('create')}>
                 <Plus size={15} />
                 <span>Add Level</span>
-              </button>
+              </button></RoleGate>
             </div>
 
             <div className="bbs-levels-list">
               {levels.length === 0 ? (
                 <div className="bbs-empty-substate">
                   <p>No levels in <strong>{currentBlock?.name}</strong>.</p>
-                  <button className="bbs-btn bbs-btn-sm bbs-btn-secondary" onClick={() => openLevelModal('create')}>
+                  <RoleGate permission="bbs.create"><button className="bbs-btn bbs-btn-sm bbs-btn-secondary" onClick={() => openLevelModal('create')}>
                     <Plus size={14} />
                     <span>Create Level (e.g. Footing, Ground Floor)</span>
-                  </button>
+                  </button></RoleGate>
                 </div>
               ) : (
                 levels.map((lvl, index) => {
@@ -1577,37 +1578,37 @@ export default function BBSPage() {
                       <div className="bbs-level-actions" onClick={e => e.stopPropagation()}>
                         {/* Reorder Up/Down buttons */}
                         <div className="bbs-reorder-group">
-                          <button 
+                          <RoleGate permission="bbs.edit"><button 
                             className="bbs-icon-btn-tiny" 
                             title="Move Level Up" 
                             disabled={index === 0}
                             onClick={() => handleReorderLevel(index, 'up')}
                           >
                             <MoveUp size={12} />
-                          </button>
-                          <button 
+                          </button></RoleGate>
+                          <RoleGate permission="bbs.edit"><button 
                             className="bbs-icon-btn-tiny" 
                             title="Move Level Down" 
                             disabled={index === levels.length - 1}
                             onClick={() => handleReorderLevel(index, 'down')}
                           >
                             <MoveDown size={12} />
-                          </button>
+                          </button></RoleGate>
                         </div>
-                        <button 
+                        <RoleGate permission="bbs.edit"><button 
                           className="bbs-icon-btn-tiny" 
                           title="Edit Level" 
                           onClick={() => openLevelModal('edit', lvl)}
                         >
                           <Edit3 size={12} />
-                        </button>
-                        <button 
+                        </button></RoleGate>
+                        <RoleGate permission="bbs.delete"><button 
                           className="bbs-icon-btn-tiny bbs-icon-btn-danger" 
                           title="Delete Level" 
                           onClick={() => confirmDelete('level', lvlId, lvl.name)}
                         >
                           <Trash2 size={12} />
-                        </button>
+                        </button></RoleGate>
                       </div>
                     </div>
                   );
@@ -1630,10 +1631,10 @@ export default function BBSPage() {
               </div>
 
               {selectedLevelId && (
-                <button className="bbs-btn bbs-btn-primary" onClick={() => openMemberModal('create')}>
+                <RoleGate permission="bbs.create"><button className="bbs-btn bbs-btn-primary" onClick={() => openMemberModal('create')}>
                   <Plus size={16} />
                   <span>Add Structural Member</span>
-                </button>
+                </button></RoleGate>
               )}
             </div>
 
@@ -1671,10 +1672,10 @@ export default function BBSPage() {
                 <Hash size={36} className="bbs-empty-icon" />
                 <h4>No Structural Members Registered</h4>
                 <p>Add columns, beams, footings, or slabs for <strong>{currentLevel?.name}</strong>.</p>
-                <button className="bbs-btn bbs-btn-primary" onClick={() => openMemberModal('create')}>
+                <RoleGate permission="bbs.create"><button className="bbs-btn bbs-btn-primary" onClick={() => openMemberModal('create')}>
                   <Plus size={16} />
                   <span>Register First Member</span>
-                </button>
+                </button></RoleGate>
               </div>
             ) : filteredMembers.length === 0 ? (
               <div className="bbs-empty-substate">
@@ -1725,7 +1726,7 @@ export default function BBSPage() {
                             </code>
                           </td>
                           <td>
-                            <button 
+                            <RoleGate permission="bbs.edit" fallback={<span>{isComplete ? '100% Completed' : '0% Not Started'}</span>}><button 
                               className={`bbs-status-toggle-btn ${isComplete ? 'complete' : 'not-started'}`}
                               onClick={() => handleToggleMemberCompletion(member)}
                               title="Click to toggle BBS completion (0% / 100%)"
@@ -1741,7 +1742,7 @@ export default function BBSPage() {
                                   <span>0% Not Started</span>
                                 </>
                               )}
-                            </button>
+                            </button></RoleGate>
                           </td>
                           <td className="bbs-td-actions">
                             <button
@@ -1753,20 +1754,20 @@ export default function BBSPage() {
                               <Calculator size={13} />
                               <span>Open BBS</span>
                             </button>
-                            <button 
+                            <RoleGate permission="bbs.edit"><button 
                               className="bbs-icon-btn" 
                               title="Edit Member"
                               onClick={() => openMemberModal('edit', member)}
                             >
                               <Edit3 size={15} />
-                            </button>
-                            <button 
+                            </button></RoleGate>
+                            <RoleGate permission="bbs.delete"><button 
                               className="bbs-icon-btn bbs-icon-btn-danger" 
                               title="Delete Member"
                               onClick={() => confirmDelete('member', memberId, `${member.memberType} ${member.displayId}`)}
                             >
                               <Trash2 size={15} />
-                            </button>
+                            </button></RoleGate>
                           </td>
                         </tr>
                       );

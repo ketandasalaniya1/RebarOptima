@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, ChevronRight, ChevronDown, Layers, Building, FolderPlus, Trash2, Edit3, X } from 'lucide-react';
 import { castingApi } from '../castingApi';
+import RoleGate from '../../../components/RoleGate';
 
 export default function ProjectHierarchyManager({
   projects,
@@ -140,7 +141,7 @@ export default function ProjectHierarchyManager({
           <Building size={17} className="casting-accent-icon" />
           Structure Hierarchy
         </span>
-        <button
+        <RoleGate permission="casting.create"><button
           className="casting-btn casting-btn-secondary casting-btn-sm"
           onClick={() => {
             setErrorMsg('');
@@ -149,7 +150,7 @@ export default function ProjectHierarchyManager({
           title="Create New Project"
         >
           <FolderPlus size={13} /> New Project
-        </button>
+        </button></RoleGate>
       </div>
 
       {/* Project Selector */}
@@ -177,7 +178,7 @@ export default function ProjectHierarchyManager({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
           <span className="project-select-lbl">Blocks & Levels</span>
           {selectedProject && (
-            <button
+            <RoleGate permission="casting.create"><button
               className="casting-btn casting-btn-secondary casting-btn-xs"
               onClick={() => {
                 setErrorMsg('');
@@ -185,7 +186,7 @@ export default function ProjectHierarchyManager({
               }}
             >
               <Plus size={12} /> Add Block
-            </button>
+            </button></RoleGate>
           )}
         </div>
 
@@ -213,7 +214,7 @@ export default function ProjectHierarchyManager({
                     {block.name} ({block.code || 'BLK'})
                   </span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <button
+                    <RoleGate permission="casting.create"><button
                       className="casting-btn casting-btn-secondary casting-btn-xs"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -223,14 +224,14 @@ export default function ProjectHierarchyManager({
                       title="Add Floor / Level"
                     >
                       <Plus size={11} /> Floor
-                    </button>
-                    <button
+                    </button></RoleGate>
+                    <RoleGate permission="casting.delete"><button
                       className="casting-action-btn-danger"
                       onClick={(e) => handleDeleteBlock(block, e)}
                       title="Delete Block"
                     >
                       <Trash2 size={12} />
-                    </button>
+                    </button></RoleGate>
                   </div>
                 </div>
 
@@ -262,14 +263,14 @@ export default function ProjectHierarchyManager({
                               <span style={{ fontSize: '0.7rem', color: isLvlSelected ? '#2dd4bf' : '#64748b' }}>
                                 {level.memberCount || 0} elements
                               </span>
-                              <button
+                              <RoleGate permission="casting.delete"><button
                                 className="btn-icon-danger"
                                 style={{ padding: '0.15rem 0.25rem' }}
                                 onClick={(e) => handleDeleteLevel(level, e)}
                                 title="Delete Level"
                               >
                                 <Trash2 size={11} />
-                              </button>
+                              </button></RoleGate>
                             </div>
                           </div>
                         );

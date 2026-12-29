@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, AlertTriangle, Save, Sparkles } from 'lucide-react';
+import RoleGate from '../../../components/RoleGate';
 
 export default function SegmentRecipeAssignModal({
   isOpen,
@@ -175,7 +176,7 @@ export default function SegmentRecipeAssignModal({
             </button>
 
             <div style={{ display: 'flex', gap: '0.65rem' }}>
-              <button
+              <RoleGate permission={['casting.create', 'casting.edit']}><button
                 type="button"
                 className="casting-btn casting-btn-secondary"
                 onClick={handleSaveOnly}
@@ -184,8 +185,8 @@ export default function SegmentRecipeAssignModal({
               >
                 <Save size={14} />
                 <span>{saving ? 'Saving...' : 'Save Bindings Only'}</span>
-              </button>
-              <button
+              </button></RoleGate>
+              <RoleGate permission={['casting.create', 'casting.edit']}><button
                 type="button"
                 className="casting-btn casting-btn-primary"
                 onClick={handleSaveAndGenerate}
@@ -194,7 +195,7 @@ export default function SegmentRecipeAssignModal({
               >
                 <Sparkles size={14} />
                 <span>{saving ? 'Processing...' : 'Save & Generate Material Sheet'}</span>
-              </button>
+              </button></RoleGate>
             </div>
           </div>
         </div>

@@ -9,8 +9,9 @@ import { createCrmPaymentRouter } from './crm.payment.routes';
 import { createCrmReportRouter } from './crm.report.routes';
 import { createCrmSettingsRouter } from './crm.settings.routes';
 import { seedCrmSampleData } from './crm.seed.service';
+import { PermissionGuard } from '../auth/role-permission';
 
-export function createCrmMasterRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: (...features: string[]) => any) {
+export function createCrmMasterRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: PermissionGuard) {
   const router = Router();
 
   // Sub-routers mounted under master /api/crm

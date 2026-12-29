@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowLeft, Save, FileText, Scissors, CheckCircle, RefreshCw } from 'lucide-react';
+import RoleGate from '../../../../components/RoleGate';
 
 export default function WorkspaceHeader({
   member,
@@ -60,10 +61,10 @@ export default function WorkspaceHeader({
 
       <div className="bbs-workspace-header-actions">
         {onExportPDF && (
-          <button className="bbs-btn bbs-btn-secondary bbs-btn-sm" onClick={onExportPDF} title="Print / PDF Bar Bending Schedule">
+          <RoleGate permission="bbs.export"><button className="bbs-btn bbs-btn-secondary bbs-btn-sm" onClick={onExportPDF} title="Print / PDF Bar Bending Schedule">
             <FileText size={15} />
             <span>PDF BBS</span>
-          </button>
+          </button></RoleGate>
         )}
 
         {onPushOptimizer && (
@@ -73,7 +74,7 @@ export default function WorkspaceHeader({
           </button>
         )}
 
-        <button
+        <RoleGate permission={['bbs.create', 'bbs.edit']}><button
           className="bbs-btn bbs-btn-primary"
           onClick={onSave}
           disabled={saving}
@@ -81,7 +82,7 @@ export default function WorkspaceHeader({
         >
           {saving ? <RefreshCw size={16} className="bbs-spin" /> : <Save size={16} />}
           <span>{saving ? 'Saving Schedule...' : 'Save Schedule'}</span>
-        </button>
+        </button></RoleGate>
       </div>
     </div>
   );

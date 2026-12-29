@@ -22,6 +22,7 @@ import {
   TrendingDown,
   X
 } from 'lucide-react';
+import RoleGate from '../../../components/RoleGate';
 
 export default function RecipeDetailModal({
   isOpen,
@@ -656,7 +657,7 @@ export default function RecipeDetailModal({
 
           <div className="recipe-footer-right">
             {status === 'DRAFT' && (
-              <button
+              <RoleGate permission={['casting.create', 'casting.edit']}><button
                 className="btn-primary-teal"
                 onClick={() => {
                   if (onSubmitForReview) onSubmitForReview(recipe, activeVer?.versionNumber);
@@ -664,11 +665,11 @@ export default function RecipeDetailModal({
                 }}
               >
                 <Clock size={15} /> Submit for Review
-              </button>
+              </button></RoleGate>
             )}
 
             {status === 'SUBMITTED_FOR_REVIEW' && (
-              <button
+              <RoleGate permission="casting.edit"><button
                 className="btn-primary-teal"
                 style={{ background: 'linear-gradient(135deg, #059669 0%, #047857 100%)' }}
                 onClick={() => {
@@ -677,11 +678,11 @@ export default function RecipeDetailModal({
                 }}
               >
                 <ShieldCheck size={15} /> Technical Review / Sign-off
-              </button>
+              </button></RoleGate>
             )}
 
             {status === 'APPROVED' && (
-              <button
+              <RoleGate permission={['casting.create', 'casting.edit']}><button
                 className="btn-secondary-dark"
                 onClick={() => {
                   onClose();
@@ -689,10 +690,10 @@ export default function RecipeDetailModal({
                 }}
               >
                 <GitBranch size={15} /> Fork v+1 Revision
-              </button>
+              </button></RoleGate>
             )}
 
-            <button
+            <RoleGate permission={['casting.create', 'casting.edit']}><button
               className="btn-secondary-dark"
               onClick={() => {
                 onClose();
@@ -700,7 +701,7 @@ export default function RecipeDetailModal({
               }}
             >
               <Edit3 size={15} /> Edit Recipe
-            </button>
+            </button></RoleGate>
 
             <button className="btn-secondary-dark" onClick={onClose}>
               Close

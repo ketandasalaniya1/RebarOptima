@@ -1,5 +1,6 @@
 import React from 'react';
 import { LayoutDashboard, TrendingUp, AlertTriangle, CheckCircle2, Clock, Calendar, ArrowRight, ShieldCheck, Database } from 'lucide-react';
+import RoleGate from '../../../components/RoleGate';
 
 export default function PmDashboardView({ kpis, projects, tasks, onSelectProject, onSeedData, isSeeding }) {
   const activeCount = projects.filter(p => p.status === 'ACTIVE').length;
@@ -22,9 +23,9 @@ export default function PmDashboardView({ kpis, projects, tasks, onSelectProject
               <p>Initialize a realistic G+24 high-rise tower project with 18 WBS tasks, Critical Path Method (CPM) calculations, daily progress reports, and delay audit history.</p>
             </div>
           </div>
-          <button className="pm-btn pm-btn-primary" onClick={onSeedData} disabled={isSeeding}>
+          <RoleGate permission="projectManagement.settings"><button className="pm-btn pm-btn-primary" onClick={onSeedData} disabled={isSeeding}>
             {isSeeding ? 'Seeding Enterprise Data...' : 'Seed Sample Project'}
-          </button>
+          </button></RoleGate>
         </div>
       )}
 

@@ -5,6 +5,7 @@ import { PageHeader, Button, EmptyState } from '../../components/ui';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
 import { SalaryControl, formatSalary } from './salaryUnits';
 import './ManpowerPage.css';
+import RoleGate from '../../components/RoleGate';
 
 const emptyForm = () => ({
   name: '',
@@ -172,9 +173,9 @@ export default function CompanyLabourPage() {
             title="Labour"
             subtitle="Company-wide labour records. Not tied to a project."
             actions={
-              <Button variant="primary" onClick={openCreate}>
+              <RoleGate permission="manpower.create"><Button variant="primary" onClick={openCreate}>
                 <Plus size={16} /> Add Labour
-              </Button>
+              </Button></RoleGate>
             }
           />
 
@@ -203,9 +204,9 @@ export default function CompanyLabourPage() {
                 title="No labour yet"
                 description="Add company labour with salary amount and unit."
                 action={
-                  <Button variant="primary" onClick={openCreate}>
+                  <RoleGate permission="manpower.create"><Button variant="primary" onClick={openCreate}>
                     <Plus size={16} /> Add Labour
-                  </Button>
+                  </Button></RoleGate>
                 }
               />
             ) : (
@@ -230,17 +231,17 @@ export default function CompanyLabourPage() {
                       <td>{row.phone || '—'}</td>
                       <td>{formatSalary(row.salaryAmount, row.salaryUnit)}</td>
                       <td className="mp-actions">
-                        <button type="button" className="mp-icon-btn" title="Edit" onClick={() => openEdit(row)}>
+                        <RoleGate permission="manpower.edit"><button type="button" className="mp-icon-btn" title="Edit" onClick={() => openEdit(row)}>
                           <Pencil size={15} />
-                        </button>
-                        <button
+                        </button></RoleGate>
+                        <RoleGate permission="manpower.delete"><button
                           type="button"
                           className="mp-icon-btn mp-icon-btn--danger"
                           title="Deactivate"
                           onClick={() => handleDeactivate(row)}
                         >
                           <Trash2 size={15} />
-                        </button>
+                        </button></RoleGate>
                       </td>
                     </tr>
                   ))}

@@ -11,6 +11,7 @@ import {
 import { setView } from '../../store/slices/routingSlice';
 import { useActiveProject } from '../../hooks/useActiveProject';
 import './BbsDashboardPage.css';
+import RoleGate from '../../components/RoleGate';
 
 export default function BbsDashboardPage() {
   const dispatch = useDispatch();
@@ -127,9 +128,9 @@ export default function BbsDashboardPage() {
           <p>Interactive overview — Blocks (columns) × Levels (rows). Click any cell to manage members.</p>
         </div>
         <div className="bbs-dash-toolbar">
-          <button className="bbs-toolbar-btn" onClick={handleExportMTO}>
+          <RoleGate permission="bbs.export"><button className="bbs-toolbar-btn" onClick={handleExportMTO}>
             <FileSpreadsheet size={16} /> Reports & MTO
-          </button>
+          </button></RoleGate>
         </div>
       </div>
 

@@ -27,44 +27,31 @@ import {
   resolveCanonicalProjectId,
 } from '../projects/module-project-adapter';
 import { normalizeBlockName } from '../projects/project-blocks.service';
+import { PermissionGuard } from '../auth/role-permission';
 
 export function createCastingRouter(
   getDb: () => any,
-  getClientOrAuth: any,
-  authMiddlewareOrLog?: any,
-  logAuditOrNone?: any
+  getClient: () => any,
+  authMiddleware: any,
+  logAudit: any,
+  can: PermissionGuard
 ) {
   const router = Router();
 
-  // Normalize arguments for backward compatibility
-  let getClient: () => any;
-  let authMiddleware: any;
-  let logAudit: any;
-
-  if (typeof getClientOrAuth === 'function' && typeof authMiddlewareOrLog === 'function') {
-    getClient = getClientOrAuth;
-    authMiddleware = authMiddlewareOrLog;
-    logAudit = logAuditOrNone;
-  } else {
-    getClient = () => null;
-    authMiddleware = getClientOrAuth;
-    logAudit = authMiddlewareOrLog;
-  }
-
   // Mount Recipe Management Router (Phase 2)
-  router.use('/recipes', createCastingRecipeRouter(getDb, authMiddleware, logAudit));
+  router.use('/recipes', createCastingRecipeRouter(getDb, authMiddleware, logAudit, can));
 
   // Mount Consumption & Actuals Router (Phase 3)
-  router.use('/', createCastingConsumptionRouter(getDb, getClient, authMiddleware, logAudit));
+  router.use('/', createCastingConsumptionRouter(getDb, getClient, authMiddleware, logAudit, can));
 
   // Mount Project Stock & Ledger Router (Phase 3)
-  router.use('/', createCastingStockRouter(getDb, getClient, authMiddleware, logAudit));
+  router.use('/', createCastingStockRouter(getDb, getClient, authMiddleware, logAudit, can));
 
   // Mount Quality Management Router (Phase 4: Curing, Cubes, Track Sheet)
-  router.use('/', createCastingQualityRouter(getDb, getClient, authMiddleware, logAudit));
+  router.use('/', createCastingQualityRouter(getDb, getClient, authMiddleware, logAudit, can));
 
   // Mount Visual Planning & Casting Timeline Router (Phase 5)
-  router.use('/', createCastingTimelineRouter(getDb, authMiddleware, logAudit));
+  router.use('/', createCastingTimelineRouter(getDb, authMiddleware, logAudit, can));
 
   // Helper to resolve companyId from authenticated user
   const resolveCompanyId = async (req: any, db: any): Promise<string> => {
@@ -272,7 +259,7 @@ export function createCastingRouter(
   // ════════════════════════════════════════════════════════════════════════════
   // 1. MEMBER TYPES LOOKUP
   // ════════════════════════════════════════════════════════════════════════════
-  router.get('/member-types', authMiddleware, (_req: any, res: any) => {
+  router.get('/member-types', authMiddleware, can('view'), (_req: any, res: any) => {
     res.json(CASTING_MEMBER_TYPES);
   });
 
@@ -281,7 +268,7 @@ export function createCastingRouter(
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET all projects with aggregated metrics (global catalog)
-  router.get('/projects', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -328,7 +315,7 @@ export function createCastingRouter(
   });
 
   // GET single project
-  router.get('/projects/:id', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:id', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -340,7 +327,7 @@ export function createCastingRouter(
   });
 
   // POST create project — creates unified global project
-  router.post('/projects', authMiddleware, async (req: any, res: any) => {
+  router.post('/projects', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -399,7 +386,7 @@ export function createCastingRouter(
   });
 
   // PUT update project
-  router.put('/projects/:id', authMiddleware, async (req: any, res: any) => {
+  router.put('/projects/:id', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -448,7 +435,7 @@ export function createCastingRouter(
   });
 
   // DELETE project (Soft Delete with safety guard)
-  router.delete('/projects/:id', authMiddleware, async (req: any, res: any) => {
+  router.delete('/projects/:id', authMiddleware, can('delete'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -538,7 +525,7 @@ export function createCastingRouter(
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET blocks for project
-  router.get('/projects/:projectId/blocks', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/blocks', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -577,7 +564,7 @@ export function createCastingRouter(
   });
 
   // POST create block
-  router.post('/projects/:projectId/blocks', authMiddleware, async (req: any, res: any) => {
+  router.post('/projects/:projectId/blocks', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -697,7 +684,7 @@ export function createCastingRouter(
   });
 
   // PUT update block
-  router.put('/blocks/:id', authMiddleware, async (req: any, res: any) => {
+  router.put('/blocks/:id', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -756,7 +743,7 @@ export function createCastingRouter(
   });
 
   // DELETE block (Soft delete with safety guard)
-  router.delete('/blocks/:id', authMiddleware, async (req: any, res: any) => {
+  router.delete('/blocks/:id', authMiddleware, can('delete'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -840,7 +827,7 @@ export function createCastingRouter(
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET levels for block
-  router.get('/blocks/:blockId/levels', authMiddleware, async (req: any, res: any) => {
+  router.get('/blocks/:blockId/levels', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -870,7 +857,7 @@ export function createCastingRouter(
   });
 
   // POST create level
-  router.post('/blocks/:blockId/levels', authMiddleware, async (req: any, res: any) => {
+  router.post('/blocks/:blockId/levels', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -942,7 +929,7 @@ export function createCastingRouter(
   });
 
   // PUT update level
-  router.put('/levels/:id', authMiddleware, async (req: any, res: any) => {
+  router.put('/levels/:id', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -970,7 +957,7 @@ export function createCastingRouter(
   });
 
   // DELETE level (Soft delete with safety guard)
-  router.delete('/levels/:id', authMiddleware, async (req: any, res: any) => {
+  router.delete('/levels/:id', authMiddleware, can('delete'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1021,7 +1008,7 @@ export function createCastingRouter(
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET all members for a level
-  router.get('/levels/:levelId/members', authMiddleware, async (req: any, res: any) => {
+  router.get('/levels/:levelId/members', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1044,7 +1031,7 @@ export function createCastingRouter(
   });
 
   // GET all members for a project (useful helper for multi-block event creation)
-  router.get('/projects/:projectId/all-members', authMiddleware, async (req: any, res: any) => {
+  router.get('/projects/:projectId/all-members', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1075,7 +1062,7 @@ export function createCastingRouter(
   });
 
   // POST create a single member
-  router.post('/levels/:levelId/members', authMiddleware, async (req: any, res: any) => {
+  router.post('/levels/:levelId/members', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1185,7 +1172,7 @@ export function createCastingRouter(
   });
 
   // POST batch create members in series (e.g. C1 to C12)
-  router.post('/levels/:levelId/members/batch', authMiddleware, async (req: any, res: any) => {
+  router.post('/levels/:levelId/members/batch', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1313,7 +1300,7 @@ export function createCastingRouter(
   });
 
   // PUT update a member
-  router.put('/members/:id', authMiddleware, async (req: any, res: any) => {
+  router.put('/members/:id', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1378,7 +1365,7 @@ export function createCastingRouter(
   });
 
   // DELETE a member (Soft delete with reference guard)
-  router.delete('/members/:id', authMiddleware, async (req: any, res: any) => {
+  router.delete('/members/:id', authMiddleware, can('delete'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1424,7 +1411,7 @@ export function createCastingRouter(
   // ════════════════════════════════════════════════════════════════════════════
 
   // GET casting events
-  router.get('/events', authMiddleware, async (req: any, res: any) => {
+  router.get('/events', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1451,7 +1438,7 @@ export function createCastingRouter(
   });
 
   // GET single casting event
-  router.get('/events/:id', authMiddleware, async (req: any, res: any) => {
+  router.get('/events/:id', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1469,7 +1456,7 @@ export function createCastingRouter(
   });
 
   // POST create casting event (Multi-Member & Multi-Block Segments)
-  router.post('/events', authMiddleware, async (req: any, res: any) => {
+  router.post('/events', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1578,7 +1565,7 @@ export function createCastingRouter(
   });
 
   // PUT update casting event (Record Actuals / Edit Planned)
-  router.put('/events/:id', authMiddleware, async (req: any, res: any) => {
+  router.put('/events/:id', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1667,7 +1654,7 @@ export function createCastingRouter(
   });
 
   // DELETE casting event (Soft delete and volume reversal)
-  router.delete('/events/:id', authMiddleware, async (req: any, res: any) => {
+  router.delete('/events/:id', authMiddleware, can('delete'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1725,7 +1712,7 @@ export function createCastingRouter(
   // ════════════════════════════════════════════════════════════════════════════
 
   // PUT /events/:id/segments/recipes — Bind approved recipes to segments in a casting event
-  router.put('/events/:id/segments/recipes', authMiddleware, async (req: any, res: any) => {
+  router.put('/events/:id/segments/recipes', authMiddleware, can('create', 'edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1804,7 +1791,7 @@ export function createCastingRouter(
   });
 
   // POST /events/:id/mrs/generate — Atomic MRS revision generation with CAS concurrency control
-  router.post('/events/:id/mrs/generate', authMiddleware, async (req: any, res: any) => {
+  router.post('/events/:id/mrs/generate', authMiddleware, can('create', 'edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -1962,7 +1949,7 @@ export function createCastingRouter(
   });
 
   // GET /events/:id/mrs — Retrieve active or specified revision of MRS
-  router.get('/events/:id/mrs', authMiddleware, async (req: any, res: any) => {
+  router.get('/events/:id/mrs', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -2013,7 +2000,7 @@ export function createCastingRouter(
   });
 
   // GET /events/:id/mrs/revisions — List all revision metadata
-  router.get('/events/:id/mrs/revisions', authMiddleware, async (req: any, res: any) => {
+  router.get('/events/:id/mrs/revisions', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);

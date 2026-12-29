@@ -11,6 +11,7 @@ import {
   ICastingSegmentActual,
   ICastingMaterialConsumptionItem
 } from './casting.types';
+import { PermissionGuard } from '../auth/role-permission';
 
 function idQuery(id: string): any {
   if (ObjectId.isValid(id) && id.length === 24) {
@@ -23,12 +24,13 @@ export function createCastingConsumptionRouter(
   getDb: () => Db,
   getClient: () => MongoClient,
   authMiddleware: any,
-  logAudit?: any
+  logAudit: any,
+  can: PermissionGuard
 ): Router {
   const router = Router();
 
   // 1. POST /events/:id/consumption — Draft actual pour and material consumption
-  router.post('/events/:id/consumption', authMiddleware, async (req: any, res: any) => {
+  router.post('/events/:id/consumption', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -207,7 +209,7 @@ export function createCastingConsumptionRouter(
   });
 
   // 2. GET /events/:id/consumption — Get consumption records for event
-  router.get('/events/:id/consumption', authMiddleware, async (req: any, res: any) => {
+  router.get('/events/:id/consumption', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -228,7 +230,7 @@ export function createCastingConsumptionRouter(
   });
 
   // 3. GET /events/:id/consumption/:cid — Get single consumption record
-  router.get('/events/:id/consumption/:cid', authMiddleware, async (req: any, res: any) => {
+  router.get('/events/:id/consumption/:cid', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -251,7 +253,7 @@ export function createCastingConsumptionRouter(
   });
 
   // 4. PUT /events/:id/consumption/:cid — Update draft consumption record
-  router.put('/events/:id/consumption/:cid', authMiddleware, async (req: any, res: any) => {
+  router.put('/events/:id/consumption/:cid', authMiddleware, can('create', 'edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -329,7 +331,7 @@ export function createCastingConsumptionRouter(
   });
 
   // 5. POST /events/:id/consumption/:cid/submit — Submit consumption record for review
-  router.post('/events/:id/consumption/:cid/submit', authMiddleware, async (req: any, res: any) => {
+  router.post('/events/:id/consumption/:cid/submit', authMiddleware, can('create', 'edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -378,7 +380,7 @@ export function createCastingConsumptionRouter(
   });
 
   // 6. POST /events/:id/consumption/:cid/approve-and-post — Maker-Checker Approve & Atomic Stock Post
-  router.post('/events/:id/consumption/:cid/approve-and-post', authMiddleware, async (req: any, res: any) => {
+  router.post('/events/:id/consumption/:cid/approve-and-post', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const client = getClient();
@@ -428,7 +430,7 @@ export function createCastingConsumptionRouter(
   });
 
   // 7. POST /events/:id/consumption/:cid/reject — Reject consumption record back to draft
-  router.post('/events/:id/consumption/:cid/reject', authMiddleware, async (req: any, res: any) => {
+  router.post('/events/:id/consumption/:cid/reject', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -475,7 +477,7 @@ export function createCastingConsumptionRouter(
   });
 
   // 8. POST /events/:id/consumption/:cid/reverse — Authorized PM Reversal
-  router.post('/events/:id/consumption/:cid/reverse', authMiddleware, async (req: any, res: any) => {
+  router.post('/events/:id/consumption/:cid/reverse', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const client = getClient();

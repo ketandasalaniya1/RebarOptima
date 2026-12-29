@@ -70,6 +70,7 @@ export default function SideNavbar({ currentView, onViewChange, onLogout }) {
   }));
   const user = useSelector((state) => state.auth.user);
   const permissions = useSelector((state) => state.permissions.modules);
+  const features = useSelector((state) => state.permissions.features);
 
   useEffect(() => {
     setOpenGroups((prev) => {
@@ -201,6 +202,7 @@ export default function SideNavbar({ currentView, onViewChange, onLogout }) {
           label: 'Transmittals',
           icon: <ClipboardList size={17} />,
           moduleKey: 'drawings',
+          featureKey: 'drawings.transmittals',
         },
         {
           id: 'drawings-activity',
@@ -311,7 +313,9 @@ export default function SideNavbar({ currentView, onViewChange, onLogout }) {
   const menuItems = MENU_STRUCTURE.map((item) => {
     if (item.isGroup && item.children) {
       if (item.moduleKey && !checkPermission(item.moduleKey)) return null;
-      const allowedChildren = item.children.filter((child) => checkPermission(child.moduleKey));
+      const allowedChildren = item.children.filter(
+        (child) => checkPermission(child.moduleKey) && (!child.featureKey || features?.[child.featureKey] !== false),
+      );
       if (allowedChildren.length === 0) return null;
       return { ...item, children: allowedChildren };
     }

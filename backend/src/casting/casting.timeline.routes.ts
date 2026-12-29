@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
+import { PermissionGuard } from '../auth/role-permission';
 
 export interface ITimelineDelayMetrics {
   delayStatus: 'ON_SCHEDULE' | 'EARLY' | 'DELAYED' | 'OVERDUE' | 'UPCOMING' | 'CANCELLED' | 'INCOMPLETE_TIMESTAMPS';
@@ -214,7 +215,8 @@ export function calculateTimelineDelay(event: {
 export function createCastingTimelineRouter(
   getDb: () => any,
   authMiddleware: any,
-  logAudit?: any
+  logAudit: any,
+  can: PermissionGuard
 ): Router {
   const router = Router();
 
@@ -251,7 +253,7 @@ export function createCastingTimelineRouter(
   };
 
   // 1. GET /timeline/events — Aggregated chronological casting events
-  router.get('/timeline/events', authMiddleware, async (req: any, res: any) => {
+  router.get('/timeline/events', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -582,7 +584,7 @@ export function createCastingTimelineRouter(
   });
 
   // 2. GET /timeline/events/:id — Single event details with deep contextual drilldown
-  router.get('/timeline/events/:id', authMiddleware, async (req: any, res: any) => {
+  router.get('/timeline/events/:id', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);

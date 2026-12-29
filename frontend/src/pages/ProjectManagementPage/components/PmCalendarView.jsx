@@ -13,6 +13,7 @@ import {
   Info
 } from 'lucide-react';
 import { pmApi } from '../../../utils/pmApi';
+import RoleGate from '../../../components/RoleGate';
 
 export default function PmCalendarView({ project, onRefreshProject }) {
   const [workingDaysPerWeek, setWorkingDaysPerWeek] = useState(6);
@@ -174,14 +175,14 @@ export default function PmCalendarView({ project, onRefreshProject }) {
             Configure working days, shift hours, lunch and recess intervals, and public/site holidays. Schedules and completion dates automatically recalculate.
           </p>
         </div>
-        <button
+        <RoleGate permission="projectManagement.settings"><button
           className="pm-btn pm-btn-primary"
           onClick={handleSaveCalendar}
           disabled={isSaving}
         >
           {isSaving ? <RefreshCw size={14} className="pm-spin" /> : <Save size={14} />}
           <span>{isSaving ? 'Recalculating Schedule...' : 'Save & Recalculate CPM'}</span>
-        </button>
+        </button></RoleGate>
       </div>
 
       {/* FEEDBACK BANNERS */}
@@ -316,9 +317,9 @@ export default function PmCalendarView({ project, onRefreshProject }) {
               <div className="pm-subsection-title">
                 <Coffee size={14} className="pm-text-accent" /> Recess & Tea Intervals
               </div>
-              <button className="pm-btn pm-btn-xs pm-btn-secondary" onClick={handleAddRecess}>
+              <RoleGate permission="projectManagement.settings"><button className="pm-btn pm-btn-xs pm-btn-secondary" onClick={handleAddRecess}>
                 <Plus size={12} /> Add Interval
-              </button>
+              </button></RoleGate>
             </div>
 
             <div className="pm-recess-list">
@@ -344,13 +345,13 @@ export default function PmCalendarView({ project, onRefreshProject }) {
                     onChange={(e) => handleUpdateRecess(idx, 'endTime', e.target.value)}
                   />
                   <span className="pm-badge pm-badge-subtle">{rec.durationMinutes || 15}m</span>
-                  <button
+                  <RoleGate permission="projectManagement.settings"><button
                     className="pm-icon-btn pm-text-danger"
                     onClick={() => handleRemoveRecess(idx)}
                     title="Remove break"
                   >
                     <Trash2 size={13} />
-                  </button>
+                  </button></RoleGate>
                 </div>
               ))}
             </div>
@@ -394,9 +395,9 @@ export default function PmCalendarView({ project, onRefreshProject }) {
                   value={newHolidayName}
                   onChange={(e) => setNewHolidayName(e.target.value)}
                 />
-                <button className="pm-btn pm-btn-sm pm-btn-secondary" onClick={handleAddHoliday}>
+                <RoleGate permission="projectManagement.settings"><button className="pm-btn pm-btn-sm pm-btn-secondary" onClick={handleAddHoliday}>
                   <Plus size={14} /> Add
-                </button>
+                </button></RoleGate>
               </div>
             </div>
 
@@ -428,13 +429,13 @@ export default function PmCalendarView({ project, onRefreshProject }) {
                           </span>
                         </td>
                         <td>
-                          <button
+                          <RoleGate permission="projectManagement.settings"><button
                             className="pm-icon-btn pm-text-danger"
                             onClick={() => handleRemoveHoliday(h.date)}
                             title="Remove holiday"
                           >
                             <Trash2 size={13} />
-                          </button>
+                          </button></RoleGate>
                         </td>
                       </tr>
                     ))}

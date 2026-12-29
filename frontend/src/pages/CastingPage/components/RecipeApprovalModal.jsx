@@ -15,6 +15,7 @@ import {
   X,
   RotateCcw
 } from 'lucide-react';
+import RoleGate from '../../../components/RoleGate';
 
 export default function RecipeApprovalModal({
   isOpen,
@@ -307,7 +308,7 @@ export default function RecipeApprovalModal({
             </button>
 
             {!isRejectMode ? (
-              <button
+              <RoleGate permission="casting.edit"><button
                 type="button"
                 className="btn-primary-teal"
                 style={{ background: 'linear-gradient(135deg, #059669 0%, #047857 100%)', display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}
@@ -316,9 +317,9 @@ export default function RecipeApprovalModal({
               >
                 <ShieldCheck size={15} />
                 <span>{actionLoading ? 'Approving...' : 'Approve Mix Design'}</span>
-              </button>
+              </button></RoleGate>
             ) : (
-              <button
+              <RoleGate permission="casting.edit"><button
                 type="button"
                 className="btn-icon-danger"
                 style={{ padding: '0.6rem 1.25rem', fontSize: '0.85rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}
@@ -327,7 +328,7 @@ export default function RecipeApprovalModal({
               >
                 <XCircle size={15} />
                 <span>{actionLoading ? 'Rejecting...' : 'Confirm Rejection'}</span>
-              </button>
+              </button></RoleGate>
             )}
           </div>
         </div>

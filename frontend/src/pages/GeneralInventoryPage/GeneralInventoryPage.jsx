@@ -34,6 +34,7 @@ import { generalInventoryApi } from '../../utils/api';
 import { useActiveProject } from '../../hooks/useActiveProject';
 import { PageHeader } from '../../components/ui';
 import './GeneralInventoryPage.css';
+import RoleGate from '../../components/RoleGate';
 
 const DEFAULT_CATEGORIES = [
   'Electrical',
@@ -751,9 +752,9 @@ export default function GeneralInventoryPage() {
                 </option>
               ))}
             </select>
-            <button className="gi-btn-sm" onClick={() => setShowProjectModal(true)} title="Add New Project">
+            <RoleGate permission="projects.create"><button className="gi-btn-sm" onClick={() => setShowProjectModal(true)} title="Add New Project">
               <Plus size={14} />
-            </button>
+            </button></RoleGate>
           </div>
 
           {/* Store Selector */}
@@ -772,7 +773,7 @@ export default function GeneralInventoryPage() {
                 </option>
               ))}
             </select>
-            <button
+            <RoleGate permission="generalInventory.create"><button
               className="gi-btn-sm"
               onClick={() => {
                 setStoreForm({ name: '', code: '', location: activeProject?.address || '' });
@@ -781,7 +782,7 @@ export default function GeneralInventoryPage() {
               title="Add New Store to Project"
             >
               <Plus size={14} />
-            </button>
+            </button></RoleGate>
           </div>
 
           <button className="gi-btn-sm" onClick={loadStoresAndData} title="Refresh Live Inventory Data">
@@ -825,9 +826,9 @@ export default function GeneralInventoryPage() {
               <strong>Welcome to General Inventory:</strong> No construction project is selected yet. Click to create or load your project.
             </span>
           </div>
-          <button className="gi-btn-sm" onClick={() => setShowProjectModal(true)}>
+          <RoleGate permission="projects.create"><button className="gi-btn-sm" onClick={() => setShowProjectModal(true)}>
             + Create New Project
-          </button>
+          </button></RoleGate>
         </div>
       )}
 
@@ -961,7 +962,7 @@ export default function GeneralInventoryPage() {
             </div>
 
             <div className="gi-toolbar-right">
-              <button
+              <RoleGate permission="generalInventory.create"><button
                 className="gi-btn-secondary"
                 onClick={() => {
                   resetInwardForm();
@@ -970,9 +971,9 @@ export default function GeneralInventoryPage() {
               >
                 <ArrowDownLeft size={16} />
                 <span>Inward Entry</span>
-              </button>
+              </button></RoleGate>
 
-              <button
+              <RoleGate permission="generalInventory.create"><button
                 className="gi-btn-secondary"
                 onClick={() => {
                   setOutwardForm({
@@ -994,9 +995,9 @@ export default function GeneralInventoryPage() {
               >
                 <ArrowUpRight size={16} />
                 <span>Issue Outward</span>
-              </button>
+              </button></RoleGate>
 
-              <button
+              <RoleGate permission="generalInventory.create"><button
                 className="gi-btn-primary"
                 onClick={() => {
                   setEditingMaterial(null);
@@ -1019,7 +1020,7 @@ export default function GeneralInventoryPage() {
               >
                 <Plus size={16} />
                 <span>New Material</span>
-              </button>
+              </button></RoleGate>
             </div>
           </div>
 
@@ -1049,7 +1050,7 @@ export default function GeneralInventoryPage() {
                               ? 'No materials match the filter criteria.'
                               : 'Create materials to start tracking stock across project stores.'}
                           </p>
-                          <button
+                          <RoleGate permission="generalInventory.create"><button
                             className="gi-btn-primary"
                             onClick={() => {
                               setEditingMaterial(null);
@@ -1058,7 +1059,7 @@ export default function GeneralInventoryPage() {
                           >
                             <Plus size={16} />
                             <span>Register First Material</span>
-                          </button>
+                          </button></RoleGate>
                         </div>
                       </td>
                     </tr>
@@ -1096,7 +1097,7 @@ export default function GeneralInventoryPage() {
                         </td>
                         <td style={{ textAlign: 'right' }}>
                           <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
-                            <button
+                            <RoleGate permission={['generalInventory.create', 'generalInventory.edit']}><button
                               className="gi-btn-sm"
                               title="Set Opening Balance"
                               onClick={() => {
@@ -1110,8 +1111,8 @@ export default function GeneralInventoryPage() {
                               }}
                             >
                               Opening
-                            </button>
-                            <button
+                            </button></RoleGate>
+                            <RoleGate permission="generalInventory.create"><button
                               className="gi-btn-sm"
                               title="Quick Inward"
                               onClick={() => {
@@ -1125,8 +1126,8 @@ export default function GeneralInventoryPage() {
                               }}
                             >
                               + Inward
-                            </button>
-                            <button
+                            </button></RoleGate>
+                            <RoleGate permission="generalInventory.create"><button
                               className="gi-btn-sm"
                               title="Quick Issue"
                               onClick={() => {
@@ -1148,7 +1149,7 @@ export default function GeneralInventoryPage() {
                               }}
                             >
                               - Issue
-                            </button>
+                            </button></RoleGate>
                           </div>
                         </td>
                       </tr>
@@ -1189,7 +1190,7 @@ export default function GeneralInventoryPage() {
             </div>
 
             <div className="gi-toolbar-right">
-              <button
+              <RoleGate permission="generalInventory.create"><button
                 className="gi-btn-primary"
                 onClick={() => {
                   setEditingMaterial(null);
@@ -1212,7 +1213,7 @@ export default function GeneralInventoryPage() {
               >
                 <Plus size={16} />
                 <span>Register Material</span>
-              </button>
+              </button></RoleGate>
             </div>
           </div>
 
@@ -1269,7 +1270,7 @@ export default function GeneralInventoryPage() {
                         </td>
                         <td style={{ textAlign: 'right' }}>
                           <div style={{ display: 'inline-flex', gap: '0.35rem' }}>
-                            <button
+                            <RoleGate permission="generalInventory.edit"><button
                               className="gi-btn-sm"
                               onClick={() => {
                                 setEditingMaterial(m);
@@ -1292,9 +1293,9 @@ export default function GeneralInventoryPage() {
                             >
                               <Edit2 size={13} />
                               <span>Edit</span>
-                            </button>
+                            </button></RoleGate>
 
-                            <button
+                            <RoleGate permission="generalInventory.delete"><button
                               className="gi-btn-sm"
                               onClick={() => handleDeactivateMaterial(m)}
                               title={m.isActive !== false ? 'Deactivate (Preserve History)' : 'Reactivate'}
@@ -1302,7 +1303,7 @@ export default function GeneralInventoryPage() {
                             >
                               {m.isActive !== false ? <Trash2 size={13} /> : <CheckCircle2 size={13} />}
                               <span>{m.isActive !== false ? 'Deactivate' : 'Reactivate'}</span>
-                            </button>
+                            </button></RoleGate>
                           </div>
                         </td>
                       </tr>
@@ -1328,7 +1329,7 @@ export default function GeneralInventoryPage() {
             </div>
 
             <div className="gi-toolbar-right">
-              <button
+              <RoleGate permission="generalInventory.create"><button
                 className="gi-btn-primary"
                 onClick={() => {
                   resetInwardForm();
@@ -1337,7 +1338,7 @@ export default function GeneralInventoryPage() {
               >
                 <Plus size={16} />
                 <span>New Inward Delivery</span>
-              </button>
+              </button></RoleGate>
             </div>
           </div>
 
@@ -1419,7 +1420,7 @@ export default function GeneralInventoryPage() {
             </div>
 
             <div className="gi-toolbar-right">
-              <button
+              <RoleGate permission="generalInventory.create"><button
                 className="gi-btn-primary"
                 onClick={() => {
                   setOutwardForm({
@@ -1441,7 +1442,7 @@ export default function GeneralInventoryPage() {
               >
                 <Plus size={16} />
                 <span>New Outward Issue</span>
-              </button>
+              </button></RoleGate>
             </div>
           </div>
 
@@ -1560,7 +1561,7 @@ export default function GeneralInventoryPage() {
             </div>
 
             <div className="gi-toolbar-right">
-              <button
+              <RoleGate permission="generalInventory.create"><button
                 className="gi-btn-primary"
                 onClick={() => {
                   if (eligibleOutward.length === 0) {
@@ -1584,7 +1585,7 @@ export default function GeneralInventoryPage() {
               >
                 <RotateCcw size={16} />
                 <span>Record Return</span>
-              </button>
+              </button></RoleGate>
             </div>
           </div>
 
@@ -1662,7 +1663,7 @@ export default function GeneralInventoryPage() {
             </div>
 
             <div className="gi-toolbar-right">
-              <button
+              <RoleGate permission="generalInventory.create"><button
                 className="gi-btn-primary"
                 onClick={() => {
                   if (stores.length < 2) {
@@ -1683,7 +1684,7 @@ export default function GeneralInventoryPage() {
               >
                 <ArrowRightLeft size={16} />
                 <span>New Store Transfer</span>
-              </button>
+              </button></RoleGate>
             </div>
           </div>
 
@@ -1777,7 +1778,7 @@ export default function GeneralInventoryPage() {
                   </span>
                 </div>
                 <div className="gi-toolbar-right">
-                  <button
+                  <RoleGate permission="generalInventory.create"><button
                     className="gi-btn-primary"
                     onClick={() => {
                       setVerificationForm({
@@ -1792,7 +1793,7 @@ export default function GeneralInventoryPage() {
                   >
                     <Plus size={16} />
                     <span>New Physical Count</span>
-                  </button>
+                  </button></RoleGate>
                 </div>
               </div>
 
@@ -1848,7 +1849,7 @@ export default function GeneralInventoryPage() {
                               {v.adjustmentCreated ? (
                                 <span className="gi-badge normal">Adjustment Committed</span>
                               ) : v.difference !== 0 ? (
-                                <button
+                                <RoleGate permission="generalInventory.edit"><button
                                   className="gi-btn-sm"
                                   onClick={() => {
                                     setAdjustmentForm({
@@ -1864,7 +1865,7 @@ export default function GeneralInventoryPage() {
                                   style={{ color: 'var(--accent)' }}
                                 >
                                   Post Adjustment
-                                </button>
+                                </button></RoleGate>
                               ) : (
                                 <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>No Adjustment Needed</span>
                               )}
@@ -1889,7 +1890,7 @@ export default function GeneralInventoryPage() {
                   </span>
                 </div>
                 <div className="gi-toolbar-right">
-                  <button
+                  <RoleGate permission="generalInventory.edit"><button
                     className="gi-btn-primary"
                     onClick={() => {
                       setAdjustmentForm({
@@ -1905,7 +1906,7 @@ export default function GeneralInventoryPage() {
                   >
                     <Plus size={16} />
                     <span>New Stock Adjustment</span>
-                  </button>
+                  </button></RoleGate>
                 </div>
               </div>
 
@@ -1970,7 +1971,7 @@ export default function GeneralInventoryPage() {
                   </span>
                 </div>
                 <div className="gi-toolbar-right">
-                  <button
+                  <RoleGate permission="generalInventory.create"><button
                     className="gi-btn-primary"
                     onClick={() => {
                       setIncidentForm({
@@ -1987,7 +1988,7 @@ export default function GeneralInventoryPage() {
                   >
                     <Plus size={16} />
                     <span>Report Incident</span>
-                  </button>
+                  </button></RoleGate>
                 </div>
               </div>
 
@@ -2080,14 +2081,14 @@ export default function GeneralInventoryPage() {
             </div>
 
             <div className="gi-toolbar-right">
-              <button
+              <RoleGate permission="generalInventory.export"><button
                 className="gi-btn-secondary"
                 onClick={() => exportToCSV(`General_Inventory_${reportType}`, reportData?.rows || [])}
                 disabled={!reportData?.rows?.length}
               >
                 <Download size={15} />
                 <span>Export CSV / Excel</span>
-              </button>
+              </button></RoleGate>
 
               <button className="gi-btn-primary" onClick={() => window.print()} disabled={!reportData?.rows?.length}>
                 <Printer size={15} />
@@ -2309,7 +2310,7 @@ export default function GeneralInventoryPage() {
                       <AlertTriangle size={18} />
                       <span>No project found. Please create a project first before registering materials.</span>
                     </div>
-                    <button
+                    <RoleGate permission="projects.create"><button
                       type="button"
                       className="gi-btn-sm"
                       onClick={() => {
@@ -2318,7 +2319,7 @@ export default function GeneralInventoryPage() {
                       }}
                     >
                       + Create Project
-                    </button>
+                    </button></RoleGate>
                   </div>
                 )}
 

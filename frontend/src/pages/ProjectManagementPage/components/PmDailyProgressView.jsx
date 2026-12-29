@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, CheckCircle2, Clock, Users, Wrench, FileText, CheckSquare } from 'lucide-react';
 import { pmApi } from '../../../utils/pmApi';
+import RoleGate from '../../../components/RoleGate';
 
 export default function PmDailyProgressView({ project, tasks, dprs, onRefreshDprs }) {
   const [isSubmitOpen, setIsSubmitOpen] = useState(false);
@@ -75,10 +76,10 @@ export default function PmDailyProgressView({ project, tasks, dprs, onRefreshDpr
           <h3>Daily Site Progress Reports (DPR)</h3>
           <p className="pm-subtext">Record daily quantities, labour deployed, hours, and supervisor sign-offs.</p>
         </div>
-        <button className="pm-btn pm-btn-primary" onClick={() => setIsSubmitOpen(true)}>
+        <RoleGate permission="projectManagement.progress"><button className="pm-btn pm-btn-primary" onClick={() => setIsSubmitOpen(true)}>
           <Plus size={16} />
           <span>New Daily Report</span>
-        </button>
+        </button></RoleGate>
       </div>
 
       {/* DPR TABLE */}
@@ -133,13 +134,13 @@ export default function PmDailyProgressView({ project, tasks, dprs, onRefreshDpr
                       </td>
                       <td>
                         {r.status === 'SUBMITTED' ? (
-                          <button
+                          <RoleGate permission="projectManagement.edit"><button
                             className="pm-btn pm-btn-sm pm-btn-primary"
                             onClick={() => handleApproveDpr(r._id)}
                           >
                             <CheckSquare size={14} />
                             <span>Approve & Credit</span>
-                          </button>
+                          </button></RoleGate>
                         ) : (
                           <span className="pm-text-label pm-text-sm">Verified</span>
                         )}

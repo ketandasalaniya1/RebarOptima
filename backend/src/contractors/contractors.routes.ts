@@ -6,6 +6,7 @@ import {
   extractProjectId,
   idQuery,
 } from '../projects/project-access';
+import { PermissionGuard } from '../auth/role-permission';
 
 const DEFAULT_DEPARTMENTS = [
   'Steel agency',
@@ -144,12 +145,13 @@ function handleErr(res: any, e: any) {
 export function createContractorsRouter(
   getDb: () => any,
   authMiddleware: any,
-  logAudit?: any,
+  logAudit: any,
+  can: PermissionGuard,
 ): Router {
   const router = Router();
 
   // ── Departments: list (+ ensure defaults) ─────────────────────────────────
-  router.get('/departments', authMiddleware, async (req: any, res: any) => {
+  router.get('/departments', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const { companyId, projectId } = await resolveProjectContext(req, db);
@@ -205,7 +207,7 @@ export function createContractorsRouter(
   });
 
   // ── Departments: suggest across company ───────────────────────────────────
-  router.get('/departments/suggest', authMiddleware, async (req: any, res: any) => {
+  router.get('/departments/suggest', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const { companyId, projectId } = await resolveProjectContext(req, db);
@@ -271,7 +273,7 @@ export function createContractorsRouter(
   });
 
   // ── Departments: create on active project ─────────────────────────────────
-  router.post('/departments', authMiddleware, async (req: any, res: any) => {
+  router.post('/departments', authMiddleware, can('create', 'edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const { companyId, projectId, ctx } = await resolveProjectContext(req, db);
@@ -333,7 +335,7 @@ export function createContractorsRouter(
   });
 
   // ── Contractors: company-wide suggest (other projects) ────────────────────
-  router.get('/suggest', authMiddleware, async (req: any, res: any) => {
+  router.get('/suggest', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const { companyId, projectId } = await resolveProjectContext(req, db);
@@ -407,7 +409,7 @@ export function createContractorsRouter(
   });
 
   // ── Contractors: list ─────────────────────────────────────────────────────
-  router.get('/', authMiddleware, async (req: any, res: any) => {
+  router.get('/', authMiddleware, can('view', 'manpower.view', 'attendance.create', 'attendance.edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const { companyId, projectId } = await resolveProjectContext(req, db);
@@ -421,14 +423,19 @@ export function createContractorsRouter(
         })
         .sort({ name: 1 })
         .toArray();
-      res.json(rows.map((r: any) => sanitizeContractor(r, deptMap)));
+      const contractors = rows.map((r: any) => sanitizeContractor(r, deptMap));
+      if (await can.has(req, 'view')) return res.json(contractors);
+      // Manpower and Attendance screens only need to pick a contractor, not their private details
+      res.json(
+        contractors.map((c: any) => ({ ...c, aadharNumber: '', aadharImage: null, email: '', phone: '', address: '', businessGst: '' })),
+      );
     } catch (e: any) {
       handleErr(res, e);
     }
   });
 
   // ── Contractors: detail ───────────────────────────────────────────────────
-  router.get('/:id', authMiddleware, async (req: any, res: any) => {
+  router.get('/:id', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const { companyId, projectId } = await resolveProjectContext(req, db);
@@ -448,7 +455,7 @@ export function createContractorsRouter(
   });
 
   // ── Contractors: create ───────────────────────────────────────────────────
-  router.post('/', authMiddleware, async (req: any, res: any) => {
+  router.post('/', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const { companyId, projectId, ctx } = await resolveProjectContext(req, db);
@@ -551,7 +558,7 @@ export function createContractorsRouter(
   });
 
   // ── Contractors: update ───────────────────────────────────────────────────
-  router.put('/:id', authMiddleware, async (req: any, res: any) => {
+  router.put('/:id', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const { companyId, projectId, ctx } = await resolveProjectContext(req, db);
@@ -646,7 +653,7 @@ export function createContractorsRouter(
   });
 
   // ── Contractors: soft delete ─────────────────────────────────────────────
-  router.delete('/:id', authMiddleware, async (req: any, res: any) => {
+  router.delete('/:id', authMiddleware, can('delete'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const { companyId, projectId, ctx } = await resolveProjectContext(req, db);

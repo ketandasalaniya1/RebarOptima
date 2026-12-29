@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, CheckCircle2, AlertCircle, AlertTriangle, ShieldCheck, RotateCcw, Ban, ArrowRight, Scale, Clock, User, FileText } from 'lucide-react';
 import { castingApi } from '../castingApi';
+import RoleGate from '../../../components/RoleGate';
 
 export default function ConsumptionApprovalModal({
   isOpen,
@@ -296,9 +297,9 @@ export default function ConsumptionApprovalModal({
                   />
                   <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                     <button className="casting-btn secondary" onClick={() => setShowReversalPrompt(false)}>Cancel</button>
-                    <button className="casting-btn danger" onClick={handleReverse} disabled={isProcessing || reversalReason.trim().length < 5}>
+                    <RoleGate permission="casting.edit"><button className="casting-btn danger" onClick={handleReverse} disabled={isProcessing || reversalReason.trim().length < 5}>
                       Confirm Full Reversal
-                    </button>
+                    </button></RoleGate>
                   </div>
                 </div>
               )}
@@ -319,9 +320,9 @@ export default function ConsumptionApprovalModal({
                   />
                   <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                     <button className="casting-btn secondary" onClick={() => setShowRejectPrompt(false)}>Cancel</button>
-                    <button className="casting-btn danger" onClick={handleReject} disabled={isProcessing || !rejectionReason.trim()}>
+                    <RoleGate permission="casting.edit"><button className="casting-btn danger" onClick={handleReject} disabled={isProcessing || !rejectionReason.trim()}>
                       Confirm Rejection
-                    </button>
+                    </button></RoleGate>
                   </div>
                 </div>
               )}
@@ -336,34 +337,34 @@ export default function ConsumptionApprovalModal({
 
           {consumptionRecord && consumptionRecord.status === 'SUBMITTED' && (
             <div style={{ display: 'flex', gap: '0.75rem' }}>
-              <button
+              <RoleGate permission="casting.edit"><button
                 className="casting-btn danger"
                 onClick={() => setShowRejectPrompt(true)}
                 disabled={isProcessing || showRejectPrompt}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
               >
                 <Ban size={15} /> Reject
-              </button>
-              <button
+              </button></RoleGate>
+              <RoleGate permission="casting.edit"><button
                 className="casting-btn primary"
                 onClick={handleApproveAndPost}
                 disabled={isProcessing}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#22c55e' }}
               >
                 <ShieldCheck size={15} /> Approve & Atomic Post to Inventory
-              </button>
+              </button></RoleGate>
             </div>
           )}
 
           {consumptionRecord && consumptionRecord.status === 'APPROVED_POSTED' && !showReversalPrompt && (
-            <button
+            <RoleGate permission="casting.edit"><button
               className="casting-btn danger"
               onClick={() => setShowReversalPrompt(true)}
               disabled={isProcessing}
               style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
             >
               <RotateCcw size={15} /> Execute Full Reversal
-            </button>
+            </button></RoleGate>
           )}
         </div>
       </div>

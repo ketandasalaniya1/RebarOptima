@@ -7,6 +7,7 @@ import {
   idQuery,
 } from '../projects/project-access';
 import { loadContractorMode } from './contractor-mode';
+import { PermissionGuard } from '../auth/role-permission';
 
 const SALARY_UNITS = new Set(['per_month', 'per_day', 'per_hour']);
 
@@ -170,14 +171,14 @@ function normalizeWorkforceRows(rows: any[]): { rows?: any[]; error?: string } {
   return { rows: normalized };
 }
 
-export function createManpowerRouter(getDb: () => any, authMiddleware: any, logAudit?: any): Router {
+export function createManpowerRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: PermissionGuard): Router {
   const router = Router();
 
   // ═══════════════════════════════════════════════════════════════════════════
   // Company labour (no project required)
   // ═══════════════════════════════════════════════════════════════════════════
 
-  router.get('/labours', authMiddleware, async (req: any, res: any) => {
+  router.get('/labours', authMiddleware, can('view', 'attendance.create', 'attendance.edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -186,13 +187,16 @@ export function createManpowerRouter(getDb: () => any, authMiddleware: any, logA
         .find(andFilters(companyFilter(ctx.companyId), { isActive: { $ne: false } }))
         .sort({ name: 1 })
         .toArray();
-      res.json(rows.map(sanitizeLabour));
+      const labours = rows.map(sanitizeLabour);
+      if (await can.has(req, 'view')) return res.json(labours);
+      // The Attendance screen only needs to pick workers, not see their private details
+      res.json(labours.map((l: any) => ({ ...l, aadharImage: null, salaryAmount: 0, phone: '', address: '' })));
     } catch (e: any) {
       handleErr(res, e);
     }
   });
 
-  router.get('/labours/:id', authMiddleware, async (req: any, res: any) => {
+  router.get('/labours/:id', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -206,7 +210,7 @@ export function createManpowerRouter(getDb: () => any, authMiddleware: any, logA
     }
   });
 
-  router.post('/labours', authMiddleware, async (req: any, res: any) => {
+  router.post('/labours', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -250,7 +254,7 @@ export function createManpowerRouter(getDb: () => any, authMiddleware: any, logA
     }
   });
 
-  router.put('/labours/:id', authMiddleware, async (req: any, res: any) => {
+  router.put('/labours/:id', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -304,7 +308,7 @@ export function createManpowerRouter(getDb: () => any, authMiddleware: any, logA
     }
   });
 
-  router.delete('/labours/:id', authMiddleware, async (req: any, res: any) => {
+  router.delete('/labours/:id', authMiddleware, can('delete'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -328,7 +332,7 @@ export function createManpowerRouter(getDb: () => any, authMiddleware: any, logA
   // Contractor labour (project-scoped)
   // ═══════════════════════════════════════════════════════════════════════════
 
-  router.get('/contractor-labours/mode', authMiddleware, async (req: any, res: any) => {
+  router.get('/contractor-labours/mode', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const { companyId, projectId } = await resolveProjectContext(req, db);
@@ -353,7 +357,7 @@ export function createManpowerRouter(getDb: () => any, authMiddleware: any, logA
     }
   });
 
-  router.get('/contractor-labours', authMiddleware, async (req: any, res: any) => {
+  router.get('/contractor-labours', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const { companyId, projectId } = await resolveProjectContext(req, db);
@@ -415,7 +419,7 @@ export function createManpowerRouter(getDb: () => any, authMiddleware: any, logA
   });
 
   // Named workers
-  router.post('/contractor-labours/workers', authMiddleware, async (req: any, res: any) => {
+  router.post('/contractor-labours/workers', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const { companyId, projectId, ctx } = await resolveProjectContext(req, db);
@@ -460,7 +464,7 @@ export function createManpowerRouter(getDb: () => any, authMiddleware: any, logA
     }
   });
 
-  router.put('/contractor-labours/workers/:id', authMiddleware, async (req: any, res: any) => {
+  router.put('/contractor-labours/workers/:id', authMiddleware, can('edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const { companyId, projectId } = await resolveProjectContext(req, db);
@@ -505,7 +509,7 @@ export function createManpowerRouter(getDb: () => any, authMiddleware: any, logA
     }
   });
 
-  router.delete('/contractor-labours/workers/:id', authMiddleware, async (req: any, res: any) => {
+  router.delete('/contractor-labours/workers/:id', authMiddleware, can('delete'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const { companyId, projectId } = await resolveProjectContext(req, db);
@@ -526,7 +530,7 @@ export function createManpowerRouter(getDb: () => any, authMiddleware: any, logA
   });
 
   // Workforce rows + history
-  router.put('/contractor-labours/workforce', authMiddleware, async (req: any, res: any) => {
+  router.put('/contractor-labours/workforce', authMiddleware, can('create', 'edit'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const { companyId, projectId, ctx } = await resolveProjectContext(req, db);

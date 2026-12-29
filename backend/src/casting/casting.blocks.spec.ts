@@ -225,7 +225,9 @@ describe('Casting Module Project & Blocks Integration', () => {
       next();
     };
 
-    router = createCastingRouter(() => mockDb, authMiddleware);
+    const allowAll = Object.assign(() => (_req: any, _res: any, next: any) => next(), { has: async () => true });
+
+    router = createCastingRouter(() => mockDb, () => null, authMiddleware, undefined, allowAll);
   });
 
   it('GET /projects/:projectId/blocks should sync blocks from project_blocks to casting_blocks', async () => {

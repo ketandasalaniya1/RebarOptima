@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-color-theme="slate-emerald" data-input="mouse">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RebarOptima design system preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Copy of tokens.css, so this file opens on its own. Edit tokens.css first. */
+/* ==========================================================================
+   RebarOptima design tokens (proposed)
+
+   Not imported by the app yet. When approved, these blocks replace the :root,
+   dark and colour-theme blocks at the top of frontend/src/index.css.
+
+   Every variable name that exists there today is still defined here, so no page
+   loses a value. Names marked NEW are additions.
+
+   Two rules explain the colour names:
+   - --accent is a FILL (white text sits on it). Accent-coloured TEXT and icons
+     use --accent-text. In dark mode no single colour can do both jobs.
+   - --success, --warning, --danger and --info are safe as TEXT in both modes.
+     Solid red buttons use --danger-fill.
+   ========================================================================== */
+
+:root {
+  color-scheme: light; /* NEW: native date pickers and selects follow the mode */
+
+  /* Type: one family, six sizes */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; /* NEW */
+  --fs-xs: 12px;   /* NEW: smallest size allowed. Badges, table headers, captions */
+  --fs-sm: 13px;   /* NEW: secondary text, sidebar */
+  --fs-base: 14px; /* NEW: tables, body, buttons */
+  --fs-md: 16px;   /* NEW: section titles, all inputs on touch screens */
+  --fs-lg: 20px;   /* NEW: page titles, summary figures */
+  --fs-xl: 28px;   /* NEW: one headline figure per page */
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Shape and size */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --sidebar-width: 240px;
+  --touch-min: 40px;
+  --row-h: 36px; /* NEW: table row height */
+
+  /* Depth: borders separate things on the page. Only overlays cast a shadow. */
+  --card-shadow: none;
+  --card-shadow-hover: none;
+  --shadow-overlay: 0 12px 32px -8px rgba(15, 23, 42, 0.28); /* NEW */
+
+  /* Motion */
+  --dur-fast: 150ms; /* NEW: hover, press, focus */
+  --dur-panel: 200ms; /* NEW: drawers, modals */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* NEW */
+
+  /* Surfaces and text: light */
+  --main-bg: #f8fafc;
+  --card-bg: #ffffff;
+  --card-border: #e2e8f0;
+  --row-hover: #f1f5f9; /* NEW */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-label: #5b6b82;
+  --navbar-bg: #ffffff;
+  --navbar-border: #e2e8f0;
+  --input-bg: #ffffff;
+  --input-border: #7c8aa0;
+  --auth-gradient: linear-gradient(to bottom, rgba(248, 250, 252, 0.85), rgba(248, 250, 252, 0.98));
+
+  /* Status: always shown with an icon or a word, never colour alone */
+  --success: #047857;
+  --success-subtle: #e7f5ef;
+  --warning: #a14a07;
+  --warning-subtle: #fdf3e1;
+  --danger: #b91c1c;
+  --danger-subtle: #fdecec;
+  --info: #1d4ed8;        /* NEW */
+  --info-subtle: #e9f0fe; /* NEW */
+  --danger-fill: #dc2626;       /* NEW: solid destructive button */
+  --danger-fill-hover: #b91c1c; /* NEW */
+
+  /* Theme: slate-emerald (default) */
+  --accent: #047857;
+  --accent-hover: #065f46;
+  --accent-subtle: #e7f5ef;
+  --accent-text: #047857; /* NEW */
+  --on-accent: #ffffff;   /* NEW */
+  --sidebar-bg: #334155;
+  --sidebar-active-border: #047857;
+  --sidebar-text: #94a3b8;
+  --sidebar-text-active: #ffffff;
+
+  /* Charts: series 1 follows the theme, series 2 never changes */
+  --chart-1: #059669; /* NEW */
+  --chart-2: #ea580c; /* NEW */
+  --chart-grid: #e2e8f0; /* NEW */
+
+  /* Aliases kept for older page CSS */
+  --border-color: var(--card-border);
+  --bg-primary: var(--main-bg);
+  --bg-secondary: var(--main-bg);
+  --bg-tertiary: var(--input-bg);
+  --text-muted: var(--text-label);
+  --accent-alpha: var(--accent-subtle);
+}
+
+/* Phones and tablets: bigger targets, same design */
+@media (pointer: coarse) {
+  :root {
+    --touch-min: 48px;
+    --row-h: 48px;
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --main-bg: #0b1120;
+  --card-bg: #131c31;
+  --card-border: #23314d;
+  --row-hover: #1a2540;
+  --text-primary: #f8fafc;
+  --text-secondary: #a3b1c6;
+  --text-label: #8b9bb3;
+  --navbar-bg: #10172a;
+  --navbar-border: #1e293b;
+  --input-bg: #0b1120;
+  --input-border: #5a6f94;
+  --shadow-overlay: 0 16px 40px -8px rgba(0, 0, 0, 0.6);
+  --auth-gradient: linear-gradient(to bottom, rgba(11, 17, 32, 0.85), rgba(11, 17, 32, 0.98));
+
+  --success: #6ee7b7;
+  --success-subtle: #12352f;
+  --warning: #fcd34d;
+  --warning-subtle: #37301f;
+  --danger: #fca5a5;
+  --danger-subtle: #3b2230;
+  --info: #93c5fd;
+  --info-subtle: #1b2f55;
+
+  --accent: #047857;
+  --accent-hover: #065f46;
+  --accent-subtle: #12352f;
+  --accent-text: #34d399;
+  --sidebar-bg: #131c31;
+
+  --chart-1: #10b981;
+  --chart-grid: #23314d;
+}
+
+/* Theme: steel-blue */
+[data-color-theme="steel-blue"] {
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-subtle: #e9f0fe;
+  --accent-text: #1d4ed8;
+  --sidebar-bg: #1e3a8a;
+  --sidebar-active-border: #2563eb;
+  --chart-1: #2563eb;
+}
+[data-theme="dark"][data-color-theme="steel-blue"] {
+  --accent-subtle: #1b2f55;
+  --accent-text: #7db0ff;
+  --sidebar-bg: #131c31;
+  --chart-1: #3b82f6;
+}
+
+/* Theme: classic-purple */
+[data-color-theme="classic-purple"] {
+  --accent: #7016d2;
+  --accent-hover: #591cc2;
+  --accent-subtle: #f2eafc;
+  --accent-text: #7016d2;
+  --sidebar-bg: #1a1259;
+  --sidebar-active-border: #7016d2;
+  --main-bg: #f5f4fa;
+  --row-hover: #f3f1f9;
+  --text-primary: #1a1259;
+  --text-secondary: #5e578c;
+  --text-label: #6b6399;
+  --input-border: #857db0;
+  --chart-1: #7016d2;
+}
+[data-theme="dark"][data-color-theme="classic-purple"] {
+  --accent: #8436ea;
+  --accent-hover: #7016d2;
+  --accent-subtle: #2a1c4a;
+  --accent-text: #c4a1ff;
+  --sidebar-bg: #151125;
+  --main-bg: #0e0b17;
+  --card-bg: #151125;
+  --card-border: #282142;
+  --row-hover: #1d1833;
+  --text-primary: #ffffff;
+  --text-secondary: #aca8c0;
+  --text-label: #958ebf;
+  --navbar-bg: #151125;
+  --navbar-border: #282142;
+  --input-bg: #0e0b17;
+  --input-border: #6e6397;
+  --chart-1: #9a5cf5;
+  --chart-grid: #282142;
+}
+</style>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px;-webkit-text-size-adjust:100%}
+body{font:400 var(--fs-base)/1.5 var(--font-sans);color:var(--text-primary);background:var(--main-bg);-webkit-font-smoothing:antialiased}
+[data-input="touch"]{--touch-min:48px;--row-h:48px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.ic{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums lining-nums;text-align:right}
+
+/* ---- document around the specimens ---- */
+.top{position:sticky;top:0;z-index:20;background:var(--navbar-bg);border-bottom:1px solid var(--navbar-border)}
+.top-in{max-width:1400px;margin:auto;padding:var(--space-2) var(--space-5);display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5);align-items:center}
+.top strong{font-weight:600;margin-right:auto}
+.ctl{display:flex;align-items:center;gap:var(--space-2)}
+.ctl-l{font-size:var(--fs-xs);color:var(--text-label)}
+.seg{display:inline-flex;border:1px solid var(--input-border);border-radius:var(--radius-sm);overflow:hidden}
+.seg button{border:0;background:var(--card-bg);min-height:34px;padding:0 var(--space-3);font-size:var(--fs-sm);font-weight:500;color:var(--text-secondary);display:inline-flex;align-items:center;gap:6px}
+.seg button+button{border-left:1px solid var(--card-border)}
+.seg button:hover{background:var(--row-hover)}
+.seg button[aria-pressed=true]{background:var(--accent-subtle);color:var(--accent-text);font-weight:600}
+.seg button:focus-visible{outline-offset:-3px}
+.sw{width:10px;height:10px;border-radius:50%}
+main{max-width:1400px;margin:auto;padding:var(--space-6) var(--space-5) 80px}
+.doc{margin-top:64px}
+.doc:first-child{margin-top:0}
+.doc>h2{font-size:var(--fs-lg);font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.doc>p.lead{color:var(--text-secondary);max-width:68ch;margin:var(--space-1) 0 var(--space-4)}
+h3{font-size:var(--fs-md);font-weight:600}
+.note{font-size:var(--fs-xs);color:var(--text-label)}
+
+/* ---- app frame: the layout answers to the frame's own width ---- */
+.frame{container-type:inline-size;border:1px solid var(--card-border);border-radius:var(--radius-lg);overflow:hidden;background:var(--main-bg)}
+.app{display:grid;grid-template-columns:var(--sidebar-width) minmax(0,1fr)}
+.side{background:var(--navbar-bg);border-right:1px solid var(--navbar-border);padding:var(--space-4) var(--space-3)}
+.brand{font-size:18px;font-weight:600;letter-spacing:-.02em}
+.brand b{color:var(--accent-text);font-weight:600}
+.side .brand{padding:0 var(--space-2) var(--space-3)}
+.grp+.grp{margin-top:var(--space-3)}
+.grp-h{font-size:var(--fs-xs);color:var(--text-label);font-weight:500;padding:0 var(--space-2) var(--space-1)}
+.ni{display:flex;align-items:center;gap:10px;min-height:32px;padding:0 var(--space-2);border-radius:var(--radius-sm);font-size:var(--fs-sm);font-weight:500;color:var(--text-secondary);transition:background var(--dur-fast)}
+.ni:hover{background:var(--row-hover);color:var(--text-primary)}
+.ni.on{background:var(--accent-subtle);color:var(--accent-text);font-weight:600}
+.mob{position:relative;display:none;align-items:center;gap:var(--space-2);height:56px;padding:0 var(--space-2);background:var(--navbar-bg);border-bottom:1px solid var(--navbar-border)}
+.page{padding:var(--space-5);min-width:0}
+.ph{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:flex-start;justify-content:space-between;margin-bottom:var(--space-4)}
+.ph h3{font-size:var(--fs-lg);letter-spacing:-.01em;line-height:1.3}
+.ph p{color:var(--text-secondary);font-size:var(--fs-sm)}
+.ph .acts{display:flex;gap:var(--space-2)}
+
+/* ---- buttons ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--touch-min);padding:0 14px;border:1px solid transparent;border-radius:var(--radius-sm);font-weight:600;white-space:nowrap;transition:background var(--dur-fast),border-color var(--dur-fast)}
+.btn.pri{background:var(--accent);color:var(--on-accent)}.btn.pri:hover{background:var(--accent-hover)}
+.btn.sec{background:var(--card-bg);border-color:var(--input-border)}.btn.sec:hover{background:var(--row-hover)}
+.btn.gho{background:transparent;color:var(--text-secondary)}.btn.gho:hover{background:var(--row-hover);color:var(--text-primary)}
+.btn.dan{background:var(--danger-fill);color:var(--on-accent)}.btn.dan:hover{background:var(--danger-fill-hover)}
+.btn:disabled{background:var(--row-hover);border-color:var(--card-border);color:var(--text-label);cursor:not-allowed}
+.btn[aria-busy=true]{cursor:progress}
+.ib{width:var(--touch-min);height:var(--touch-min);display:inline-grid;place-items:center;border:0;background:transparent;border-radius:var(--radius-sm);color:var(--text-secondary)}
+.ib:hover{background:var(--row-hover);color:var(--text-primary)}
+.spin{animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+
+/* ---- bar section: a circle drawn to the bar's true relative size ---- */
+.bar{display:inline-flex;vertical-align:middle;line-height:1;align-items:center;gap:var(--space-2);font-weight:600;font-variant-numeric:tabular-nums}
+.bar i{width:16px;height:16px;display:grid;place-items:center;flex:none}
+.bar i::before{content:"";width:calc(var(--d)*.5px);height:calc(var(--d)*.5px);border-radius:50%;background:currentColor}
+
+/* ---- panels and summary ---- */
+.panel{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-md)}
+.sum{display:grid;grid-template-columns:1.45fr repeat(5,1fr);margin-bottom:var(--space-4)}
+.sum>div{padding:var(--space-3) var(--space-4);min-width:0}
+.sum>div+div{border-left:1px solid var(--card-border)}
+.sum dt{font-size:var(--fs-xs);color:var(--text-label)}
+.sum dd{font-size:var(--fs-lg);font-weight:600;letter-spacing:-.01em;line-height:1.35;white-space:nowrap}
+.sum .lead-fig dd{font-size:var(--fs-xl);line-height:1.2}
+.sum small{display:block;font-size:var(--fs-xs);color:var(--text-secondary);font-weight:400;letter-spacing:0;white-space:normal}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4)}
+.pbody{padding:var(--space-4)}
+.phd{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);justify-content:space-between;align-items:baseline;margin-bottom:var(--space-3)}
+.lg{display:flex;gap:var(--space-4);font-size:var(--fs-xs);color:var(--text-secondary)}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.lg i{width:10px;height:10px;border-radius:2px}
+
+/* ---- charts ---- */
+.sb-row{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;min-height:30px;border-radius:var(--radius-sm)}
+.sb-row:hover,.sb-row:focus-visible{background:var(--row-hover)}
+.sb-plot{display:flex;align-items:center;gap:2px;border-left:1px solid var(--input-border);height:30px;padding-right:76px}
+.sb-plot b{height:14px;display:block}
+.sb-plot b.a{background:var(--chart-1)}.sb-plot b.r{background:var(--chart-2)}
+.sb-plot b:last-of-type{border-radius:0 4px 4px 0}
+.sb-plot em{font-style:normal;font-size:var(--fs-xs);color:var(--text-secondary);margin-left:6px;margin-right:-76px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.col{display:grid;grid-template-columns:34px minmax(0,1fr) 58px;font-size:var(--fs-xs);color:var(--text-label);margin-top:var(--space-2)}
+.col-y{position:relative;height:190px}.col-y span{position:absolute;right:8px;transform:translateY(50%);font-variant-numeric:tabular-nums}
+.col-p{position:relative;height:190px;display:flex;align-items:flex-end;border-bottom:1px solid var(--input-border)}
+.col-p hr{position:absolute;left:0;right:0;border:0;border-top:1px solid var(--chart-grid)}
+.col-p .avg{position:absolute;left:0;right:0;border-top:1.5px dashed var(--text-secondary);pointer-events:none}
+.col-b{position:relative;flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;padding:0 1px;background:none;border:0;cursor:default}
+.col-b i{width:100%;max-width:16px;background:var(--chart-1);border-radius:3px 3px 0 0}
+.col-b:hover,.col-b:focus-visible{background:var(--row-hover)}.col-b:focus-visible{outline-offset:-2px}
+.col-r{position:relative}.col-r span{position:absolute;left:6px;transform:translateY(50%);color:var(--text-secondary);line-height:1.25}
+.col-x{grid-column:2;display:flex;justify-content:space-between;padding-top:6px}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--card-bg);border:1px solid var(--input-border);border-radius:var(--radius-sm);box-shadow:var(--shadow-overlay);padding:var(--space-2) var(--space-3);font-size:var(--fs-xs);color:var(--text-secondary);display:none}
+.tip b{color:var(--text-primary);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
+.tip div{display:flex;align-items:center;gap:6px}.tip div i{width:10px;height:2px}
+details{margin-top:var(--space-3);font-size:var(--fs-sm)}
+summary{cursor:pointer;color:var(--accent-text);font-weight:500;width:max-content;min-height:24px}
+details table{margin-top:var(--space-2)}
+
+/* ---- tables ---- */
+table{width:100%;border-collapse:collapse}
+.tw{border-radius:0 0 var(--radius-md) var(--radius-md);position:relative;overflow-x:auto;border-top:1px solid var(--card-border)}
+.dt{min-width:820px}
+.dt th,.mini th{font-size:var(--fs-xs);font-weight:500;color:var(--text-label);text-align:left;white-space:nowrap}
+.dt th.num,.mini th.num{text-align:right}
+.dt th,.dt td{padding:0 var(--space-3);height:var(--row-h);border-bottom:1px solid var(--card-border);white-space:nowrap}
+.dt thead th{background:var(--card-bg)}
+.dt th:first-child,.dt td:first-child{position:sticky;left:0;background:var(--card-bg);padding-left:var(--space-4)}
+.dt tbody tr:hover td{background:var(--row-hover)}
+.dt tbody tr.sel td{background:var(--accent-subtle)}
+.dt tfoot td{font-weight:600;border-bottom:0}
+.dt .ra{width:1%;padding:0 var(--space-2)}
+.dt .ib{width:32px;height:32px}[data-input=touch] .dt .ib{width:44px;height:44px}
+.dt .sortb{border:0;background:none;font-weight:600;color:var(--text-primary);font-size:var(--fs-xs);display:inline-flex;align-items:center;gap:4px;min-height:24px}
+.mini th,.mini td{padding:6px var(--space-2);border-bottom:1px solid var(--card-border);font-size:var(--fs-sm)}
+.tabs{display:flex;gap:var(--space-4);padding:0 var(--space-4);border-bottom:1px solid var(--card-border);overflow-x:auto}
+.tabs button{border:0;background:none;min-height:var(--touch-min);font-weight:500;color:var(--text-secondary);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--accent-text);border-color:var(--accent-text);font-weight:600}
+.tabs button:focus-visible{outline-offset:-3px}
+.tb{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;padding:var(--space-3) var(--space-4)}
+.tb .cnt{margin-left:auto;font-size:var(--fs-sm);color:var(--text-label)}
+.srch{position:relative;flex:0 1 280px}.srch .ic{position:absolute;left:10px;top:50%;translate:0 -50%;color:var(--text-label)}
+.inp{width:100%;min-height:var(--touch-min);border:1px solid var(--input-border);border-radius:var(--radius-sm);background:var(--input-bg);padding:0 var(--space-3)}
+[data-input=touch] .inp,.phone .inp{font-size:var(--fs-md)}
+.srch .inp{padding-left:34px}
+.inp::placeholder{color:var(--text-label);opacity:1}
+.chips{display:flex;flex-wrap:wrap;gap:var(--space-1)}
+.chip{display:inline-flex;align-items:center;min-height:var(--touch-min);padding:0 10px;border:1px solid transparent;border-radius:var(--radius-sm);background:none;color:var(--text-secondary);font-size:var(--fs-sm)}
+.chip:hover{background:var(--row-hover)}
+.chip[aria-pressed=true]{background:var(--accent-subtle);color:var(--accent-text);border-color:var(--accent-text)}
+
+[data-input=touch] :is(.ni,.sortb,summary){min-height:var(--touch-min)}[data-input=touch] summary{line-height:var(--touch-min)}
+
+/* ---- badges ---- */
+.badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:4px;font-size:var(--fs-xs);font-weight:500;white-space:nowrap}
+.badge.ok{color:var(--success);background:var(--success-subtle)}.badge.wa{color:var(--warning);background:var(--warning-subtle)}
+.badge.da{color:var(--danger);background:var(--danger-subtle)}.badge.in{color:var(--info);background:var(--info-subtle)}
+.badge.ne{color:var(--text-secondary);background:var(--row-hover)}
+
+/* ---- phones ---- */
+.phones{display:flex;flex-wrap:wrap;gap:var(--space-5)}
+.phones figure{width:min(375px,100%)}
+.phones figcaption{margin-top:var(--space-2);color:var(--text-secondary);font-size:var(--fs-sm)}
+.phone{--touch-min:48px;--row-h:48px;border-radius:20px;height:700px;display:flex;flex-direction:column}
+.phone .mob{display:flex;flex:none}
+.phone .scr{flex:1;overflow-y:auto;min-height:0}
+.phone .page{padding:var(--space-4)}
+.wk{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--card-border);background:var(--card-bg)}
+.wk p{font-weight:600}.wk p span{font-weight:400;color:var(--text-secondary);font-size:var(--fs-sm);margin-left:6px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2);margin-top:var(--space-2)}
+.tri button{min-height:48px;border:1px solid var(--input-border);border-radius:var(--radius-sm);background:var(--card-bg);font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px}
+.tri button .ic{display:none}.tri button[aria-pressed=true] .ic{display:block}
+.tri button[aria-pressed=true]{font-weight:600;border-color:currentColor}
+.tri [data-s=p][aria-pressed=true]{color:var(--success);background:var(--success-subtle)}
+.tri [data-s=h][aria-pressed=true]{color:var(--warning);background:var(--warning-subtle)}
+.tri [data-s=a][aria-pressed=true]{color:var(--danger);background:var(--danger-subtle)}
+.foot{flex:none;padding:var(--space-3) var(--space-4);background:var(--navbar-bg);border-top:1px solid var(--navbar-border)}
+.foot .btn{width:100%}.foot p{font-size:var(--fs-sm);color:var(--text-secondary);margin-bottom:var(--space-2);display:flex;justify-content:space-between}
+.li{display:grid;grid-template-columns:auto 1fr auto;gap:2px var(--space-3);padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--card-border);background:var(--card-bg);width:100%;text-align:left;border-width:0 0 1px;align-items:center;min-height:64px}
+.li .bar{min-width:48px;font-size:var(--fs-md)}.li .bar i{width:20px}
+.li small{display:block;color:var(--text-secondary);font-size:var(--fs-sm)}.li .num b{font-weight:600}
+.li:focus-visible{outline-offset:-2px}
+
+/* ---- components ---- */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:var(--space-4)}
+.grid{align-items:start}.grid .panel h3{margin-bottom:var(--space-3)}
+.row{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
+.stk{display:grid;gap:var(--space-4);align-content:start}
+.row+.row{margin-top:var(--space-3)}
+.fld{margin-bottom:var(--space-3)}.fld label{display:block;font-size:var(--fs-sm);font-weight:500;margin-bottom:var(--space-1)}
+.fld .hint{font-size:var(--fs-xs);color:var(--text-secondary);margin-top:var(--space-1)}
+.fld .err{font-size:var(--fs-sm);color:var(--danger);margin-top:var(--space-1);display:flex;gap:6px;align-items:center}
+.inp[aria-invalid=true]{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
+.empty{border:1px dashed var(--input-border);border-radius:var(--radius-md);padding:var(--space-5);text-align:center}
+.empty p{color:var(--text-secondary);max-width:38ch;margin:var(--space-1) auto var(--space-3)}
+.sk{height:12px;border-radius:4px;background:var(--card-border);margin:12px 0;animation:pu 1.4s ease-in-out infinite}@keyframes pu{50%{opacity:.5}}
+.dlg{border:1px solid var(--card-border);border-radius:var(--radius-lg);background:var(--card-bg);box-shadow:var(--shadow-overlay);padding:var(--space-5)}
+.dlg p{color:var(--text-secondary);margin:var(--space-2) 0 var(--space-4)}.dlg .row{justify-content:flex-end}
+.swt{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:var(--space-3)}
+.swt div{border:1px solid var(--card-border);border-radius:var(--radius-md);overflow:hidden;background:var(--card-bg)}
+.swt i{display:flex;align-items:center;padding:0 var(--space-3);height:52px;font-style:normal;font-weight:600}
+.swt p{padding:var(--space-2) var(--space-3);font-size:var(--fs-xs);color:var(--text-secondary)}.swt p b{display:block;color:var(--text-primary);font-weight:500;font-size:var(--fs-sm)}
+.ty{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-2) var(--space-4);align-items:baseline}
+.ty span{font-size:var(--fs-xs);color:var(--text-label);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ty div{min-width:0;overflow-wrap:anywhere}
+.bars{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5)}
+.cmp{min-width:640px}.cmp th,.cmp td{padding:10px var(--space-4);text-align:left;border-bottom:1px solid var(--card-border);vertical-align:top}.cmp thead th{font-size:var(--fs-xs);color:var(--text-label);font-weight:500}.cmp tbody th{font-weight:500}.cmp tr:last-child>*{border-bottom:0}
+.cmp td:nth-child(2){color:var(--text-secondary)}
+
+@container (max-width:1080px){.sum{grid-template-columns:repeat(3,1fr)}.sum>div:nth-child(4){border-left:0}.sum>div:nth-child(n+4){border-top:1px solid var(--card-border)}}
+@container (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.app>.mob,.frame>.mob{display:flex}.two{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:560px){.page{padding:var(--space-4)}.sum{grid-template-columns:repeat(2,1fr)}.sum>div:nth-child(n){border-left:0;border-top:1px solid var(--card-border)}.sum>div:nth-child(3),.sum>div:nth-child(5){border-left:1px solid var(--card-border)}.sum>div:first-child{grid-column:1/-1;border-top:0}.sum>div:last-child{grid-column:1/-1}.ph .acts,.ph .acts .btn{width:100%}}
+@media (max-width:640px){main,.top-in{padding-left:var(--space-4);padding-right:var(--space-4)}.top{position:static}.top strong{width:100%}.ctl{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-layout-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /></symbol><symbol id="i-building-2" viewBox="0 0 24 24"><path d="M10 12h4" /> <path d="M10 8h4" /> <path d="M14 21v-3a2 2 0 0 0-4 0v3" /> <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /> <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></symbol><symbol id="i-calendar-range" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M16 2v4" /> <path d="M3 10h18" /> <path d="M8 2v4" /> <path d="M17 14h-6" /> <path d="M13 18H7" /> <path d="M7 14h.01" /> <path d="M17 18h.01" /></symbol><symbol id="i-message-square" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <polyline points="3.29 7 12 12 20.71 7" /> <path d="m7.5 4.27 9 5.15" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol><symbol id="i-square-plus" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M8 12h8" /> <path d="M12 8v8" /></symbol><symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></symbol><symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" /> <path d="m14.5 12.5 2-2" /> <path d="m11.5 9.5 2-2" /> <path d="m8.5 6.5 2-2" /> <path d="m17.5 15.5 2-2" /></symbol><symbol id="i-boxes" viewBox="0 0 24 24"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z" /> <path d="m7 16.5-4.74-2.85" /> <path d="m7 16.5 5-3" /> <path d="M7 16.5v5.17" /> <path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z" /> <path d="m17 16.5-5-3" /> <path d="m17 16.5 4.74-2.85" /> <path d="M17 16.5v5.17" /> <path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z" /> <path d="M12 8 7.26 5.15" /> <path d="m12 8 4.74-2.85" /> <path d="M12 13.5V8" /></symbol><symbol id="i-warehouse" viewBox="0 0 24 24"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11" /> <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z" /> <path d="M6 13h12" /> <path d="M6 17h12" /></symbol><symbol id="i-file-stack" viewBox="0 0 24 24"><path d="M11 21a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1" /> <path d="M16 16a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1" /> <path d="M21 6a2 2 0 0 0-.586-1.414l-2-2A2 2 0 0 0 17 2h-3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1z" /></symbol><symbol id="i-hard-hat" viewBox="0 0 24 24"><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5" /> <path d="M14 6a6 6 0 0 1 6 6v3" /> <path d="M4 15v-3a6 6 0 0 1 6-6" /> <rect x="2" y="15" width="20" height="4" rx="1" /></symbol><symbol id="i-users-round" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0" /> <circle cx="10" cy="8" r="5" /> <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" /></symbol><symbol id="i-calendar-check-2" viewBox="0 0 24 24"><path d="M8 2v4" /> <path d="M16 2v4" /> <path d="M21 14V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8" /> <path d="M3 10h18" /> <path d="m16 20 2 2 4-4" /></symbol><symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></symbol><symbol id="i-file-spreadsheet" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M8 13h2" /> <path d="M14 13h2" /> <path d="M8 17h2" /> <path d="M14 17h2" /></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /></symbol><symbol id="i-file-pen-line" viewBox="0 0 24 24"><path d="M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z" /> <path d="M14.487 7.858A1 1 0 0 1 14 7V2" /> <path d="M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516" /> <path d="M8 18h1" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /></symbol><symbol id="i-loader-circle" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></symbol></svg>
+
+<header class="top"><div class="top-in"><strong>RebarOptima design system <span class="note">proposal, sample data</span></strong>
+<div class="ctl"><span class="ctl-l" id="l-color">Theme</span><div class="seg" role="group" aria-labelledby="l-color"><button type="button" data-set="color" data-v="slate-emerald" aria-pressed="true"><i class="sw" style="background:#059669"></i>Emerald</button><button type="button" data-set="color" data-v="steel-blue" aria-pressed="false"><i class="sw" style="background:#2563eb"></i>Blue</button><button type="button" data-set="color" data-v="classic-purple" aria-pressed="false"><i class="sw" style="background:#8436ea"></i>Purple</button></div></div>
+<div class="ctl"><span class="ctl-l" id="l-mode">Mode</span><div class="seg" role="group" aria-labelledby="l-mode"><button type="button" data-set="mode" data-v="light" aria-pressed="false">Light</button><button type="button" data-set="mode" data-v="dark" aria-pressed="true">Dark</button></div></div>
+<div class="ctl"><span class="ctl-l" id="l-input">Used with</span><div class="seg" role="group" aria-labelledby="l-input"><button type="button" data-set="input" data-v="mouse" aria-pressed="true">Mouse</button><button type="button" data-set="input" data-v="touch" aria-pressed="false">Touch</button></div></div>
+</div></header>
+<main>
+<section class="doc"><h2>Overview page</h2><p class="lead">The six separate cards become one summary strip, led by live stock. Colour is kept for charts, the current page and the main action, so a warning stands out when there is one.</p>
+<div class="frame"><div class="app"><nav class="side" aria-label="Sample navigation, Overview page"><div class="brand">Rebar<b>Optima</b></div><div class="grp"><a href="#" class="ni on" aria-current="page"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-layout-dashboard"/></svg><span>Overview</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-building-2"/></svg><span>Projects</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-calendar-range"/></svg><span>Projects &amp; Tasks</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-message-square"/></svg><span>Project Chat</span></a></div><div class="grp"><p class="grp-h">Steel</p><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-package"/></svg><span>Inventory</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-book-open"/></svg><span>Ledger &amp; Procurement</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-square-plus"/></svg><span>Run Optimizer</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-clipboard-list"/></svg><span>Batch History</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-ruler"/></svg><span>BBS</span></a></div><div class="grp"><p class="grp-h">Site</p><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-boxes"/></svg><span>Casting Management</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-warehouse"/></svg><span>Site Inventory</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-file-stack"/></svg><span>Drawings</span></a></div><div class="grp"><p class="grp-h">People</p><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-hard-hat"/></svg><span>Contractors</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-users-round"/></svg><span>Manpower</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-calendar-check-2"/></svg><span>Attendance</span></a></div><div class="grp"><p class="grp-h">Business</p><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-house"/></svg><span>Real Estate CRM</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-wallet"/></svg><span>Petty Cash</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-file-spreadsheet"/></svg><span>Reports</span></a></div><div class="grp"><p class="grp-h">Admin</p><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-users"/></svg><span>User Management</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-shield"/></svg><span>Roles &amp; Permissions</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-history"/></svg><span>Activity Logs</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></a></div></nav><div class="mob"><button class="ib" aria-label="Open navigation menu"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-menu"/></svg></button><span class="brand">Rebar<b>Optima</b></span><span class="sr">Overview</span></div><div class="page">
+<div class="ph"><div><h3>Overview</h3><p>Sample Project, Tower B</p></div><div class="acts"><button class="btn pri"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-square-plus"/></svg>Run Optimizer</button></div></div>
+<dl class="panel sum" id="sum"></dl>
+<div class="two"><div class="panel pbody"><div class="phd"><h3>Live stock by diameter</h3><div class="lg"><span><i style="background:var(--chart-1)"></i>Standard bars</span><span><i style="background:var(--chart-2)"></i>Remnants</span></div></div><div id="stock"></div><details><summary>Show as table</summary><table class="mini" id="stockT"></table></details></div>
+<div class="panel pbody"><div class="phd"><h3>Daily scrap</h3><span class="note">Kilograms per day, 1 to 30 November</span></div><div id="scrap"></div><details><summary>Show as table</summary><table class="mini" id="scrapT"></table></details></div></div>
+</div></div></div></section>
+
+<section class="doc"><h2>Steel inventory table</h2><p class="lead">Filters sit directly above the rows they change. Numbers line up on the right, and the diameter column stays in view when the table scrolls sideways. The dot beside each diameter is drawn to scale, so a 32 is visibly four times an 8. Search, sorting and the diameter filters work here. The tabs and buttons are only for show.</p>
+<div class="frame"><div class="app"><nav class="side" aria-label="Sample navigation, Inventory page"><div class="brand">Rebar<b>Optima</b></div><div class="grp"><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-layout-dashboard"/></svg><span>Overview</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-building-2"/></svg><span>Projects</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-calendar-range"/></svg><span>Projects &amp; Tasks</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-message-square"/></svg><span>Project Chat</span></a></div><div class="grp"><p class="grp-h">Steel</p><a href="#" class="ni on" aria-current="page"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-package"/></svg><span>Inventory</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-book-open"/></svg><span>Ledger &amp; Procurement</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-square-plus"/></svg><span>Run Optimizer</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-clipboard-list"/></svg><span>Batch History</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-ruler"/></svg><span>BBS</span></a></div><div class="grp"><p class="grp-h">Site</p><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-boxes"/></svg><span>Casting Management</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-warehouse"/></svg><span>Site Inventory</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-file-stack"/></svg><span>Drawings</span></a></div><div class="grp"><p class="grp-h">People</p><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-hard-hat"/></svg><span>Contractors</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-users-round"/></svg><span>Manpower</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-calendar-check-2"/></svg><span>Attendance</span></a></div><div class="grp"><p class="grp-h">Business</p><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-house"/></svg><span>Real Estate CRM</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-wallet"/></svg><span>Petty Cash</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-file-spreadsheet"/></svg><span>Reports</span></a></div><div class="grp"><p class="grp-h">Admin</p><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-users"/></svg><span>User Management</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-shield"/></svg><span>Roles &amp; Permissions</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-history"/></svg><span>Activity Logs</span></a><a href="#" class="ni"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></a></div></nav><div class="mob"><button class="ib" aria-label="Open navigation menu"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-menu"/></svg></button><span class="brand">Rebar<b>Optima</b></span><span class="sr">Inventory</span></div><div class="page">
+<div class="ph"><div><h3>Inventory Stock</h3><p>Sample Project, Tower B</p></div><div class="acts"><button class="btn pri"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-plus"/></svg>Record inward delivery</button></div></div>
+<div class="panel"><div class="tabs" role="tablist" aria-label="Stock type"><button role="tab" aria-selected="true">Standard stock</button><button role="tab" aria-selected="false" tabindex="-1">Remnants</button><button role="tab" aria-selected="false" tabindex="-1">Scrap history</button></div>
+<div class="tb"><div class="srch"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg><input class="inp" type="search" id="q" placeholder="Search brand or vendor" aria-label="Search brand or vendor"></div><div class="chips" id="chips" role="group" aria-label="Filter by diameter"></div><span class="cnt" id="cnt" role="status"></span></div>
+<div class="tw" tabindex="0" role="region" aria-label="Standard stock table, scrolls sideways"><table class="dt"><thead><tr><th scope="col" aria-sort="ascending"><button class="sortb" id="sort">Diameter (mm)<span id="sortI"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-arrow-up"/></svg></span></button></th><th scope="col" class="num">Length (m)</th><th scope="col" class="num">Qty (bars)</th><th scope="col" class="num">Total weight (kg)</th><th scope="col" class="num">Cost/kg with GST (₹)</th><th scope="col">Brand</th><th scope="col">Vendor</th><th scope="col">Inward date</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody id="rows"></tbody><tfoot id="tot"></tfoot></table></div></div>
+</div></div></div></section>
+
+<section class="doc"><h2>On site, on a phone</h2><p class="lead">Every control is at least 48px tall and the main action stays at the bottom, within reach of a thumb. Try the attendance buttons.</p>
+<div class="phones">
+<figure><div class="frame phone"><div class="mob"><button class="ib" aria-label="Open navigation menu"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-menu"/></svg></button><span class="brand">Rebar<b>Optima</b></span><span class="sr">Mark Attendance</span></div><div class="scr"><div class="page"><h3 style="font-size:var(--fs-lg)">Mark Attendance</h3><p style="color:var(--text-secondary)">Today, Tower B</p></div><div id="wk"><div class="wk"><p id="w0">Worker 01<span>Bar bender</span></p><div class="tri" role="group" aria-labelledby="w0"><button data-s="p" aria-pressed="true"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>Present</button><button data-s="h" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-clock"/></svg>Half day</button><button data-s="a" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-x"/></svg>Absent</button></div></div><div class="wk"><p id="w1">Worker 02<span>Bar bender</span></p><div class="tri" role="group" aria-labelledby="w1"><button data-s="p" aria-pressed="true"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>Present</button><button data-s="h" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-clock"/></svg>Half day</button><button data-s="a" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-x"/></svg>Absent</button></div></div><div class="wk"><p id="w2">Worker 03<span>Fitter</span></p><div class="tri" role="group" aria-labelledby="w2"><button data-s="p" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>Present</button><button data-s="h" aria-pressed="true"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-clock"/></svg>Half day</button><button data-s="a" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-x"/></svg>Absent</button></div></div><div class="wk"><p id="w3">Worker 04<span>Helper</span></p><div class="tri" role="group" aria-labelledby="w3"><button data-s="p" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>Present</button><button data-s="h" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-clock"/></svg>Half day</button><button data-s="a" aria-pressed="true"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-x"/></svg>Absent</button></div></div><div class="wk"><p id="w4">Worker 05<span>Helper</span></p><div class="tri" role="group" aria-labelledby="w4"><button data-s="p" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>Present</button><button data-s="h" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-clock"/></svg>Half day</button><button data-s="a" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-x"/></svg>Absent</button></div></div><div class="wk"><p id="w5">Worker 06<span>Mason</span></p><div class="tri" role="group" aria-labelledby="w5"><button data-s="p" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>Present</button><button data-s="h" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-clock"/></svg>Half day</button><button data-s="a" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-x"/></svg>Absent</button></div></div><div class="wk"><p id="w6">Worker 07<span>Carpenter</span></p><div class="tri" role="group" aria-labelledby="w6"><button data-s="p" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>Present</button><button data-s="h" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-clock"/></svg>Half day</button><button data-s="a" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-x"/></svg>Absent</button></div></div></div></div><div class="foot"><p><span id="wc" role="status"></span></p><button class="btn pri">Save attendance</button></div></div><figcaption>One tap per worker, instead of opening a dropdown for each.</figcaption></figure>
+<figure><div class="frame phone"><div class="mob"><button class="ib" aria-label="Open navigation menu"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-menu"/></svg></button><span class="brand">Rebar<b>Optima</b></span><span class="sr">Inventory</span></div><div class="scr"><div class="page"><h3 style="font-size:var(--fs-lg)">Inventory Stock</h3><p style="color:var(--text-secondary);margin-bottom:var(--space-3)">Tower B</p><div class="srch"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg><input class="inp" type="search" placeholder="Search brand or vendor" aria-label="Search brand or vendor"></div></div><div id="plist"></div></div><div class="foot"><button class="btn pri"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-plus"/></svg>Record inward delivery</button></div></div><figcaption>Rows become a list with the three facts people check first. Tapping one opens the rest.</figcaption></figure>
+<figure><div class="frame phone"><div class="mob"><button class="ib" aria-label="Open navigation menu"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-menu"/></svg></button><span class="brand">Rebar<b>Optima</b></span><span class="sr">Overview</span></div><div class="scr"><div class="page"><h3 style="font-size:var(--fs-lg)">Overview</h3><p style="color:var(--text-secondary);margin-bottom:var(--space-3)">Sample Project, Tower B</p><dl class="panel sum" id="sum2"></dl><div class="panel pbody"><div class="phd"><h3>Live stock by diameter</h3><div class="lg"><span><i style="background:var(--chart-1)"></i>Standard</span><span><i style="background:var(--chart-2)"></i>Remnants</span></div></div><div id="stock2"></div></div></div></div></div><figcaption>The top of the Overview page, stacked in one column.</figcaption></figure>
+</div></section>
+
+<section class="doc"><h2>Components</h2><p class="lead">These restyle the shared components you already have in <code>components/ui</code>.</p>
+<div class="grid">
+<div class="stk"><div class="panel pbody"><h3>Buttons</h3><div class="row"><button class="btn pri">Save changes</button><button class="btn sec">Cancel</button><button class="btn gho">Clear filters</button></div><div class="row"><button class="btn dan"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-trash-2"/></svg>Delete entry</button><button class="btn pri" aria-busy="true"><svg class="ic spin" width="16" height="16" aria-hidden="true"><use href="#i-loader-circle"/></svg>Saving</button><button class="btn sec" disabled>Not available</button></div><p class="note" style="margin-top:var(--space-3)">One primary button per screen area.</p></div>
+<div class="panel pbody"><h3>Status</h3><div class="row"><span class="badge ok"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-circle-check"/></svg>Approved</span><span class="badge wa"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-clock"/></svg>Pending</span><span class="badge da"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-triangle-alert"/></svg>Overdue</span><span class="badge in"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-calendar"/></svg>Planned</span><span class="badge ne"><svg class="ic" width="12" height="12" aria-hidden="true"><use href="#i-file-pen-line"/></svg>Draft</span></div><p class="note" style="margin-top:var(--space-3)">Always an icon and a word. Readable in black and white print and for colour-blind users.</p></div>
+<div class="panel pbody" aria-hidden="true"><h3>Loading</h3><div class="sk" style="width:45%"></div><div class="sk"></div><div class="sk" style="width:88%"></div><div class="sk" style="width:94%"></div><div class="sk" style="width:62%"></div><p class="note">Holds the shape of the content, so the page doesn't jump.</p></div></div>
+<div class="panel pbody"><h3>Form</h3><div class="fld"><label for="f1">Vendor</label><select class="inp" id="f1"><option>Vendor A</option><option>Vendor B</option></select></div><div class="fld"><label for="f2">Quantity (bars)</label><input class="inp" id="f2" inputmode="numeric" value="0" aria-invalid="true" aria-describedby="f2e"><p class="err" id="f2e"><svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-circle-alert"/></svg>Enter at least 1 bar.</p></div><div class="fld" style="margin:0"><label for="f3">Inward date</label><input class="inp" id="f3" type="date" value="2026-11-24" aria-describedby="f3h"><p class="hint" id="f3h">The date the steel reached site.</p></div></div>
+<div class="stk"><div class="dlg"><h3>Delete this stock entry?</h3><p>40 bars of 16 mm will be removed from Tower B. This can't be undone.</p><div class="row"><button class="btn sec">Keep entry</button><button class="btn dan">Delete entry</button></div></div>
+<div class="panel pbody"><h3>Nothing to show</h3><div class="empty"><b>No remnants yet</b><p>Offcuts appear here after you run the optimizer.</p><button class="btn sec">Run Optimizer</button></div></div></div>
+</div></section>
+
+<section class="doc"><h2>Colour</h2><p class="lead">Contrast is worked out live for the theme and mode you pick above. Text needs at least 4.5, borders and chart marks at least 3.</p><div class="swt" id="swt"></div></section>
+
+<section class="doc"><h2>Type and bar sizes</h2><p class="lead">Inter only, in six sizes, with 12px as the smallest.</p><div class="grid"><div class="panel pbody"><div class="ty">
+<span>28 / 600</span><div style="font-size:var(--fs-xl);font-weight:600;letter-spacing:-.01em;line-height:1.2">Headline figure</div><span>20 / 600</span><div style="font-size:var(--fs-lg);font-weight:600">Page title</div><span>16 / 600</span><div style="font-size:var(--fs-md);font-weight:600">Section title</div><span>14 / 400</span><div>Table rows, body text and buttons</div><span>13 / 500</span><div style="font-size:var(--fs-sm);font-weight:500">Navigation and secondary text</div><span>12 / 500</span><div style="font-size:var(--fs-xs);font-weight:500">Table headers, status and captions</div></div></div>
+<div class="panel pbody"><h3>Bar section mark</h3><div class="bars"><span class="bar"><i style="--d:8"></i>8</span><span class="bar"><i style="--d:10"></i>10</span><span class="bar"><i style="--d:12"></i>12</span><span class="bar"><i style="--d:16"></i>16</span><span class="bar"><i style="--d:20"></i>20</span><span class="bar"><i style="--d:25"></i>25</span><span class="bar"><i style="--d:32"></i>32</span></div><p class="note" style="margin-top:var(--space-3)">Half a pixel per millimetre. Use it wherever a diameter appears: tables, filters, BBS, cutting results.</p></div></div></section>
+
+<section class="doc"><h2>What changes from today</h2><p class="lead">Counted in the current CSS files.</p><div class="panel" style="overflow-x:auto"><table class="cmp"><thead><tr><th scope="col">Measure</th><th scope="col">Today</th><th scope="col">Proposed</th></tr></thead><tbody>
+<tr><th scope="row">Colour pairs below the readability minimum</th><td>32 of 66 checked</td><td>0 of 240 checked</td></tr>
+<tr><th scope="row">Text sizes in use</th><td>70</td><td>6</td></tr>
+<tr><th scope="row">Text smaller than 12px</th><td>803 of 1,796 size settings</td><td>None</td></tr>
+<tr><th scope="row">Shared status badge text</th><td>9.6px capitals, no icon</td><td>12px with an icon</td></tr>
+<tr><th scope="row">Different colour codes in the CSS</th><td>261</td><td>Shared variables only</td></tr>
+<tr><th scope="row">Overview summary</th><td>6 cards in 6 decorative colours</td><td>1 strip, colour only for meaning</td></tr>
+<tr><th scope="row">Smallest touch target on phones</th><td>32px (shared small button)</td><td>48px, or 44px inside tables</td></tr>
+</tbody></table></div></section>
+</main><div class="tip" id="tip" role="tooltip"></div>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const inr=n=>Math.round(n).toLocaleString('en-IN');
+const icon=(n,s)=>{const v=document.createElementNS('http://www.w3.org/2000/svg','svg');v.setAttribute('class','ic');v.setAttribute('width',s);v.setAttribute('height',s);v.setAttribute('aria-hidden','true');const u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#i-'+n);v.append(u);return v};
+const barEl=d=>{const s=el('span','bar'),i=el('i');i.style.setProperty('--d',d);s.append(i,String(d));return s};
+/* Sample stock. Weight uses the standard d x d / 162 kg per metre. */
+const kgm=d=>d*d/162;
+const S=[[8,12,1240,'Brand A','Vendor A','24 Nov 2026',64.2],[10,12,860,'Brand A','Vendor B','24 Nov 2026',63.8],[12,12,720,'Brand B','Vendor A','19 Nov 2026',62.9],[16,12,540,'Brand A','Vendor B','19 Nov 2026',62.4],[16,9,40,'Brand B','Vendor C','11 Nov 2026',61.7],[20,12,310,'Brand B','Vendor A','11 Nov 2026',62.6],[25,12,165,'Brand A','Vendor C','6 Nov 2026',63.1],[32,12,48,'Brand B','Vendor B','6 Nov 2026',64.0]].map(([d,l,q,b,v,t,c])=>({d,l,q,b,v,t,c,kg:kgm(d)*l*q}));
+const rem={8:310,10:420,12:560,16:890,20:640,25:380,32:120};
+const dias=[8,10,12,16,20,25,32];
+const stock=dias.map(d=>({d,std:S.filter(r=>r.d===d).reduce((a,r)=>a+r.kg,0),rem:rem[d]}));
+const scrap=[42,38,51,0,47,60,55,39,44,72,0,48,36,41,58,63,49,0,52,45,38,66,57,43,0,40,54,47,61,35];
+const tStd=stock.reduce((a,r)=>a+r.std,0),tRem=stock.reduce((a,r)=>a+r.rem,0),tScrap=scrap.reduce((a,b)=>a+b,0);
+const sums=[['Live stock',((tStd+tRem)/1000).toFixed(1)+' t',inr(tStd)+' kg standard, '+inr(tRem)+' kg remnants'],['Scrap stock',inr(tScrap)+' kg','In the yard'],['Scrap percentage','2.4%','Of steel cut'],['Steel purchased','₹'+inr(tStd*1.6*63),'To date'],['Scrap sold','₹'+inr(3850*34),'3,850 kg to date'],['Lost material value','₹'+inr(tScrap*(63-34)),'Unrecovered scrap']];
+for(const id of ['sum','sum2'])for(const[i,[a,b,c]] of sums.entries()){const w=el('div',i?'':'lead-fig');w.append(el('dt','',a));const d=el('dd','',b);d.append(el('small','',c));w.append(d);$('#'+id).append(w)}
+/* tooltip */
+const tip=$('#tip');
+function show(e,t,head,lines){tip.replaceChildren(el('span','',head));for(const[c,v,l] of lines){const r=el('div'),k=el('i');k.style.background=c;r.append(k,el('b','',v),l);tip.append(r)}tip.style.display='block';const b=t.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;const x=(e.clientX||b.left+b.width/2),y=(e.clientY||b.top+10);tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x+12))+'px';tip.style.top=(y-h-12<8?y+16:y-h-12)+'px'}
+const hide=()=>tip.style.display='none';
+function hover(n,f){n.addEventListener('pointermove',f);n.addEventListener('focus',f);n.addEventListener('pointerleave',hide);n.addEventListener('blur',hide)}
+/* stock chart */
+const mx=Math.max(...stock.map(r=>r.std+r.rem));
+for(const id of ['stock','stock2'])for(const r of stock){const row=el('div','sb-row');row.tabIndex=0;row.setAttribute('role','img');row.setAttribute('aria-label',r.d+' mm: '+inr(r.std)+' kg standard, '+inr(r.rem)+' kg remnants');const p=el('div','sb-plot');const a=el('b','a'),b=el('b','r');a.style.width=r.std/mx*100+'%';b.style.width=r.rem/mx*100+'%';p.append(a,b,el('em','',inr(r.std+r.rem)+' kg'));row.append(barEl(r.d),p);hover(row,e=>show(e,row,r.d+' mm',[['var(--chart-1)',inr(r.std)+' kg','standard'],['var(--chart-2)',inr(r.rem)+' kg','remnants']]));$('#'+id).append(row)}
+const tbl=(t,h,rows)=>{const th=el('thead'),tr=el('tr');h.forEach((x,i)=>{const c=el('th',i?'num':'',x);c.scope='col';tr.append(c)});th.append(tr);const tb=el('tbody');for(const r of rows){const q=el('tr');r.forEach((x,i)=>q.append(el('td',i?'num':'',x)));tb.append(q)}t.append(th,tb)};
+tbl($('#stockT'),['Diameter (mm)','Standard (kg)','Remnants (kg)','Total (kg)'],stock.map(r=>[r.d,inr(r.std),inr(r.rem),inr(r.std+r.rem)]));
+/* scrap chart */
+{const top=80,avg=tScrap/scrap.length,g=el('div','col'),y=el('div','col-y'),p=el('div','col-p'),rt=el('div','col-r'),x=el('div','col-x');for(const v of [0,20,40,60,80]){const s=el('span','',v);s.style.bottom=v/top*100+'%';y.append(s);if(v){const h=el('hr');h.style.bottom=v/top*100+'%';p.append(h)}}
+scrap.forEach((v,i)=>{const b=el('button','col-b');b.type='button';b.setAttribute('aria-label',(i+1)+' November: '+v+' kg');const m=el('i');m.style.height=v/top*100+'%';b.append(m);hover(b,e=>show(e,b,(i+1)+' Nov',[['var(--chart-1)',v+' kg','scrap'],['var(--text-secondary)',Math.round(avg)+' kg','average']]));p.append(b)});
+const a=el('div','avg');a.style.bottom=avg/top*100+'%';p.append(a);const l=el('span','','Average '+Math.round(avg)+' kg');l.style.bottom=avg/top*100+'%';rt.append(l);for(const d of ['1 Nov','8','15','22','30 Nov'])x.append(el('span','',d));g.append(y,p,rt,x);$('#scrap').append(g);tbl($('#scrapT'),['Date','Scrap (kg)'],scrap.map((v,i)=>[(i+1)+' Nov',v]))}
+/* inventory table */
+let fd=0,dir=1;const chips=$('#chips');
+for(const d of [0,...dias]){const b=el('button','chip');b.type='button';b.setAttribute('aria-pressed',d===0);if(d)b.append(barEl(d));else b.textContent='All';b.onclick=()=>{fd=d;$$('.chip',chips).forEach(c=>c.setAttribute('aria-pressed',c===b));draw()};chips.append(b)}
+function draw(){const q=$('#q').value.trim().toLowerCase();const rs=S.filter(r=>(!fd||r.d===fd)&&(!q||(r.b+' '+r.v).toLowerCase().includes(q))).sort((a,b)=>dir*(a.d-b.d||b.l-a.l));const tb=$('#rows');tb.replaceChildren();
+for(const r of rs){const tr=el('tr');const c=el('td');c.append(barEl(r.d));tr.append(c);for(const v of [r.l,inr(r.q),inr(r.kg),r.c.toFixed(2)])tr.append(el('td','num',v));for(const v of [r.b,r.v,r.t])tr.append(el('td','',v));const ac=el('td','ra');for(const[n,l] of [['pencil','Edit'],['trash-2','Delete']]){const b=el('button','ib');b.type='button';b.setAttribute('aria-label',l+' '+r.d+' mm, '+r.l+' m entry');b.append(icon(n,16));ac.append(b)}tr.append(ac);tb.append(tr)}
+if(!rs.length){const tr=el('tr'),td=el('td','','No stock matches this search. Try another brand, vendor or diameter.');td.colSpan=9;tr.append(td);tb.append(tr)}
+$('#cnt').textContent=rs.length===S.length?S.length+' entries':rs.length+' of '+S.length+' entries';const f=el('tr');f.append(el('td','','Total'),el('td'),el('td','num',inr(rs.reduce((a,r)=>a+r.q,0))),el('td','num',inr(rs.reduce((a,r)=>a+r.kg,0))));const z=el('td');z.colSpan=5;f.append(z);$('#tot').replaceChildren(f)}
+$('#q').oninput=draw;$('#sort').onclick=e=>{dir=-dir;$('#sort').closest('th').setAttribute('aria-sort',dir>0?'ascending':'descending');$('#sortI').replaceChildren(icon(dir>0?'arrow-up':'arrow-down',12));draw()};draw();
+for(const r of S){const b=el('button','li');b.type='button';const m=el('span','',r.l+' m, '+r.b);m.append(el('small','',r.v+', '+r.t));const n=el('span','num');n.append(el('b','',inr(r.q)+' bars'),el('small','',inr(r.kg)+' kg'));b.append(barEl(r.d),m,n);$('#plist').append(b)}
+/* attendance */
+const cnt=()=>{const n=$$('#wk .wk').length,c=k=>$$('#wk [data-s='+k+'][aria-pressed=true]').length,p=c('p'),h=c('h'),a=c('a');$('#wc').textContent=(p+h+a)+' of '+n+' marked: '+p+' present, '+h+' half day, '+a+' absent'};
+$$('#wk button').forEach(b=>b.onclick=()=>{$$('button',b.parentNode).forEach(o=>o.setAttribute('aria-pressed',o===b));cnt()});cnt();
+$$('a.ni').forEach(a=>a.onclick=e=>e.preventDefault());
+/* colour swatches with live contrast */
+const lum=c=>{const v=c.match(/[\d.]+/g).slice(0,3).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+const cr=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)};
+const pr=document.createElement('i');pr.style.display='none';document.body.append(pr);const rgb=v=>{pr.style.color='var('+v+')';return getComputedStyle(pr).color};
+const W=[['Main text','--text-primary','--card-bg'],['Secondary text','--text-secondary','--card-bg'],['Labels','--text-label','--card-bg'],['Accent text','--accent-text','--card-bg'],['Primary button','--on-accent','--accent'],['Current page','--accent-text','--accent-subtle'],['Success','--success','--success-subtle'],['Warning','--warning','--warning-subtle'],['Danger','--danger','--danger-subtle'],['Information','--info','--info-subtle'],['Delete button','--on-accent','--danger-fill'],['Input border','--input-border','--card-bg',1],['Chart series 1','--chart-1','--card-bg',1],['Chart series 2','--chart-2','--card-bg',1]];
+function sw(){const h=$('#swt');h.replaceChildren();for(const[n,f,b,m] of W){const d=el('div'),i=el('i','',m?'':'Sample text');if(m)i.style.background='var('+f+')';else{i.style.background='var('+b+')';i.style.color='var('+f+')'}const p=el('p');p.append(el('b','',n),(m?f:f+' on '+b)+', '+cr(rgb(f),rgb(b)).toFixed(1));d.append(i,p);h.append(d)}}
+const attr={color:'data-color-theme',mode:'data-theme',input:'data-input'};
+function set(k,v){document.documentElement.setAttribute(attr[k],v);$$('[data-set='+k+']').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));sw()}
+$$('[data-set]').forEach(b=>b.onclick=()=>set(b.dataset.set,b.dataset.v));window.setPreview=set;sw();
+</script>
+</body>
+</html>

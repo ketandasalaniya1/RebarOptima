@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 
-export function createCrmLeadRouter(getDb: () => any, authMiddleware: any, logAudit: any) {
+export function createCrmLeadRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: (...features: string[]) => any) {
   const router = Router();
 
   const resolveCompanyId = async (req: any, db: any): Promise<ObjectId | string> => {
@@ -23,7 +23,7 @@ export function createCrmLeadRouter(getDb: () => any, authMiddleware: any, logAu
   };
 
   // 1. GET /api/crm/leads - Search & filter unit-interest pipeline
-  router.get('/', authMiddleware, async (req: any, res) => {
+  router.get('/', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -63,7 +63,7 @@ export function createCrmLeadRouter(getDb: () => any, authMiddleware: any, logAu
   });
 
   // 2. GET /api/crm/leads/pipeline-stats - Aggregate lead counts by pipeline stage
-  router.get('/pipeline-stats', authMiddleware, async (req: any, res) => {
+  router.get('/pipeline-stats', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -114,7 +114,7 @@ export function createCrmLeadRouter(getDb: () => any, authMiddleware: any, logAu
   });
 
   // 3. GET /api/crm/leads/:id - Single lead detail with customer timeline
-  router.get('/:id', authMiddleware, async (req: any, res) => {
+  router.get('/:id', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -154,7 +154,7 @@ export function createCrmLeadRouter(getDb: () => any, authMiddleware: any, logAu
 
   // 4. PUT /api/crm/leads/:id/stage - Update stage of specific lead interest
   // IMPORTANT: Changes only this interest, never modifies other customer interests!
-  router.put('/:id/stage', authMiddleware, async (req: any, res) => {
+  router.put('/:id/stage', authMiddleware, can('leads'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -209,7 +209,7 @@ export function createCrmLeadRouter(getDb: () => any, authMiddleware: any, logAu
   });
 
   // 5. POST /api/crm/leads/:id/activities - Record call, email, WhatsApp or note
-  router.post('/:id/activities', authMiddleware, async (req: any, res) => {
+  router.post('/:id/activities', authMiddleware, can('leads'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -250,7 +250,7 @@ export function createCrmLeadRouter(getDb: () => any, authMiddleware: any, logAu
   });
 
   // 6. PUT /api/crm/leads/:id/assign - Reassign lead to another salesperson
-  router.put('/:id/assign', authMiddleware, async (req: any, res) => {
+  router.put('/:id/assign', authMiddleware, can('leads'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);

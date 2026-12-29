@@ -9,7 +9,8 @@ import { resolveCompanyId } from '../projects/project-access';
 export function createReportsRouter(
   getDb: () => any,
   authMiddleware: any,
-  logAudit?: any
+  logAudit: any,
+  canViewPettyCash: (req: any) => Promise<boolean>
 ): Router {
   const router = Router();
 
@@ -95,6 +96,7 @@ export function createReportsRouter(
         config.filters.projectId = String(headerProjId);
       }
 
+      if (config.sections.payables && !(await canViewPettyCash(req))) config.sections.payables = false;
       const reportData = await service.getAggregatedReportData(companyId, req.user || {}, config);
       return res.json({ success: true, data: reportData });
     } catch (err: any) {
@@ -120,6 +122,7 @@ export function createReportsRouter(
         config.filters.projectId = String(headerProjId);
       }
 
+      if (config.sections.payables && !(await canViewPettyCash(req))) config.sections.payables = false;
       const reportData = await service.getAggregatedReportData(companyId, req.user || {}, config);
       const pdfBuffer = await ReportsPdfBuilder.generate(reportData);
 
@@ -156,6 +159,9 @@ export function createReportsRouter(
       const config: ExcelExportConfig = req.body;
       if (!config.extractType) {
         return res.status(400).json({ success: false, message: 'extractType is required for Excel export.' });
+      }
+      if (config.extractType === 'petty_cash_expenses' && !(await canViewPettyCash(req))) {
+        return res.status(403).json({ success: false, message: 'Your role does not have permission to view Petty Cash.', code: 'PERMISSION_DENIED' });
       }
 
       const headerProjId = req.headers['x-project-id'];

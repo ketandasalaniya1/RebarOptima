@@ -3,7 +3,7 @@ import { ObjectId } from 'mongodb';
 import { generateBusinessReference } from './crm.reservation.service';
 import { roundCurrency } from './crm.calculation.service';
 
-export function createCrmPaymentRouter(getDb: () => any, authMiddleware: any, logAudit: any) {
+export function createCrmPaymentRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: (...features: string[]) => any) {
   const router = Router();
 
   const resolveCompanyId = async (req: any, db: any): Promise<ObjectId | string> => {
@@ -25,7 +25,7 @@ export function createCrmPaymentRouter(getDb: () => any, authMiddleware: any, lo
   };
 
   // 1. GET /api/crm/payments - List all payment transactions
-  router.get('/', authMiddleware, async (req: any, res) => {
+  router.get('/', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -56,7 +56,7 @@ export function createCrmPaymentRouter(getDb: () => any, authMiddleware: any, lo
   });
 
   // 2. POST /api/crm/payments - Post verified customer payment & generate receipt
-  router.post('/', authMiddleware, async (req: any, res) => {
+  router.post('/', authMiddleware, can('payments'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -187,7 +187,7 @@ export function createCrmPaymentRouter(getDb: () => any, authMiddleware: any, lo
   });
 
   // 3. GET /api/crm/payments/:id/receipt - Fetch complete printable receipt data
-  router.get('/:id/receipt', authMiddleware, async (req: any, res) => {
+  router.get('/:id/receipt', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -230,7 +230,7 @@ export function createCrmPaymentRouter(getDb: () => any, authMiddleware: any, lo
   });
 
   // 4. PUT /api/crm/payments/:id/reverse - Safe payment reversal or refund (never hard-deletes!)
-  router.put('/:id/reverse', authMiddleware, async (req: any, res) => {
+  router.put('/:id/reverse', authMiddleware, can('payments'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);

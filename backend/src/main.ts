@@ -8,6 +8,7 @@ import path from 'path';
 import dns from 'dns';
 import { solve1DCSP } from './batches/optimizer.engine';
 import { assertStockBelongsToCompany } from './batches/stock-ownership';
+import { STRICT_MODULES, strictRoleAllows } from './auth/role-permission';
 import { createBBSRouter } from './bbs/bbs.routes';
 import { createCastingRouter } from './casting/casting.routes';
 import { verifyMultiDocumentTransactionRollback } from './casting/casting.inventory.service';
@@ -418,6 +419,7 @@ const PLATFORM_MODULES: Record<string, { displayName: string; features: Record<s
     features: {
       view: 'View Petty Cash',
       create: 'Record Transactions',
+      delete: 'Delete Transactions',
       manageCategories: 'Manage Categories & Persons'
     }
   },
@@ -519,6 +521,8 @@ const DEFAULT_SYSTEM_ROLES = [
     name: 'Project Partner Admin',
     description: 'Project-level administrator assigned to manage specific projects, settings, and geofences',
     permissions: {
+      pettyCash: { view: false, create: false, delete: false, manageCategories: false },
+      crm: { view: false, customers: false, leads: false, inventory: false, bookings: false, payments: false, reports: false, settings: false },
       overview: { view: true, export: true },
       projects: { view: true, create: false, edit: true, geofence: true, settings: true },
       inventory: { view: true, inward: true, edit: true, delete: false, export: true },
@@ -543,6 +547,8 @@ const DEFAULT_SYSTEM_ROLES = [
     name: 'Project Manager',
     description: 'Manages projects, inventory, optimization, and team operations',
     permissions: {
+      pettyCash: { view: true, create: true, delete: true, manageCategories: true },
+      crm: { view: true, customers: false, leads: false, inventory: false, bookings: false, payments: false, reports: true, settings: false },
       overview: { view: true, export: true },
       inventory: { view: true, inward: true, edit: true, delete: true, export: true },
       optimizer: { view: true, create: true },
@@ -564,6 +570,8 @@ const DEFAULT_SYSTEM_ROLES = [
     name: 'Senior Site Engineer',
     description: 'Senior engineer with access to inventory, optimization, and batch history',
     permissions: {
+      pettyCash: { view: true, create: false, delete: false, manageCategories: false },
+      crm: { view: false, customers: false, leads: false, inventory: false, bookings: false, payments: false, reports: false, settings: false },
       overview: { view: true, export: true },
       inventory: { view: true, inward: true, edit: true, delete: false, export: true },
       optimizer: { view: true, create: true },
@@ -583,6 +591,8 @@ const DEFAULT_SYSTEM_ROLES = [
     name: 'Junior Site Engineer',
     description: 'Junior engineer with basic access to view and run optimizer',
     permissions: {
+      pettyCash: { view: false, create: false, delete: false, manageCategories: false },
+      crm: { view: false, customers: false, leads: false, inventory: false, bookings: false, payments: false, reports: false, settings: false },
       overview: { view: true, export: false },
       inventory: { view: true, inward: true, edit: false, delete: false, export: false },
       optimizer: { view: true, create: true },
@@ -602,6 +612,8 @@ const DEFAULT_SYSTEM_ROLES = [
     name: 'Site Supervisor',
     description: 'Supervisor with inventory and batch monitoring access',
     permissions: {
+      pettyCash: { view: true, create: true, delete: false, manageCategories: false },
+      crm: { view: false, customers: false, leads: false, inventory: false, bookings: false, payments: false, reports: false, settings: false },
       overview: { view: true, export: false },
       inventory: { view: true, inward: true, edit: false, delete: false, export: false },
       optimizer: { view: true, create: false },
@@ -621,6 +633,8 @@ const DEFAULT_SYSTEM_ROLES = [
     name: 'Accountant',
     description: 'Financial operations including ledger and scrap sales management',
     permissions: {
+      pettyCash: { view: true, create: true, delete: true, manageCategories: true },
+      crm: { view: true, customers: false, leads: false, inventory: false, bookings: false, payments: true, reports: true, settings: false },
       overview: { view: true, export: true },
       inventory: { view: true, inward: false, edit: false, delete: false, export: true },
       optimizer: { view: false, create: false },
@@ -638,6 +652,8 @@ const DEFAULT_SYSTEM_ROLES = [
     name: 'Sales Executive',
     description: 'Sales operations with ledger and basic overview access',
     permissions: {
+      pettyCash: { view: false, create: false, delete: false, manageCategories: false },
+      crm: { view: true, customers: true, leads: true, inventory: true, bookings: true, payments: true, reports: true, settings: false },
       overview: { view: true, export: false },
       inventory: { view: true, inward: false, edit: false, delete: false, export: false },
       optimizer: { view: false, create: false },
@@ -655,6 +671,8 @@ const DEFAULT_SYSTEM_ROLES = [
     name: 'Purchase Manager',
     description: 'Procurement and inventory management operations',
     permissions: {
+      pettyCash: { view: false, create: false, delete: false, manageCategories: false },
+      crm: { view: false, customers: false, leads: false, inventory: false, bookings: false, payments: false, reports: false, settings: false },
       overview: { view: true, export: true },
       inventory: { view: true, inward: true, edit: true, delete: true, export: true },
       optimizer: { view: true, create: false },
@@ -672,6 +690,8 @@ const DEFAULT_SYSTEM_ROLES = [
     name: 'Store Keeper',
     description: 'Store operations with full inventory management access',
     permissions: {
+      pettyCash: { view: false, create: false, delete: false, manageCategories: false },
+      crm: { view: false, customers: false, leads: false, inventory: false, bookings: false, payments: false, reports: false, settings: false },
       overview: { view: true, export: false },
       inventory: { view: true, inward: true, edit: true, delete: true, export: true },
       optimizer: { view: false, create: false },
@@ -769,7 +789,7 @@ app.use('/api/casting', createCastingRouter(() => db, () => client, authMiddlewa
 app.use('/api/general-inventory', createGeneralInventoryRouter(() => db, () => client, authMiddleware, logAudit));
 
 // Mount Real Estate Enterprise CRM Master Routes
-app.use('/api/crm', createCrmMasterRouter(() => db, authMiddleware, logAudit));
+app.use('/api/crm', createCrmMasterRouter(() => db, authMiddleware, logAudit, (...features) => requireAnyPermission('crm', features)));
 
 // Mount Standalone Enterprise Drawing & File Management Module Routes
 app.use('/api/drawings', createDrawingsMasterRouter(() => db, authMiddleware, logAudit));
@@ -777,7 +797,7 @@ app.use('/api/drawings', createDrawingsMasterRouter(() => db, authMiddleware, lo
 // Mount Multi-Project Management & Geofencing Module Routes
 app.use('/api/projects', createProjectsRouter(() => db, authMiddleware, logAudit, () => client));
 // Mount Petty Cash / Expense Module Routes
-app.use('/api/petty-cash', createPettyCashRouter(() => db, authMiddleware, logAudit));
+app.use('/api/petty-cash', createPettyCashRouter(() => db, authMiddleware, logAudit, (...features) => requireAnyPermission('pettyCash', features)));
 // Mount Project Contractors Module Routes
 app.use('/api/contractors', createContractorsRouter(() => db, authMiddleware, logAudit));
 // Mount Manpower (company labour + contractor labour) Module Routes
@@ -846,6 +866,10 @@ async function syncSubscriptionStatus(db: Db, subscription: any): Promise<any> {
   return subscription;
 }
 
+function featureLabel(moduleName: string, featureName: string): string {
+  return PLATFORM_MODULES[moduleName]?.features[featureName] || featureName;
+}
+
 async function canAccess(
   db: Db,
   userId: string,
@@ -903,6 +927,11 @@ async function canAccess(
     // 4. Check role permissions
     if (user.roleId) {
       const role = await db.collection('roles').findOne({ _id: new ObjectId(user.roleId) });
+      if (STRICT_MODULES.has(moduleName) && role?.name !== 'Admin') {
+        return strictRoleAllows(role, moduleName, featureName || 'view')
+          ? { allowed: true, reason: 'Access granted' }
+          : { allowed: false, reason: `Your role does not have the "${featureLabel(moduleName, featureName || 'view')}" permission. Ask your administrator.` };
+      }
       if (role && role.isActive !== false) {
         if (role.name === 'Admin') {
           return { allowed: true, reason: 'Access granted' };
@@ -1012,6 +1041,18 @@ async function getEffectivePermissions(db: Db, userId: string): Promise<any> {
     }
   }
 
+  // Strict modules: show only what the role explicitly grants, exactly as canAccess enforces it
+  const hasFullAccess = ['Admin', 'OWNER', 'ADMIN'].includes(user.role) || roleInfo?.name === 'Admin';
+  if (user.roleId && !hasFullAccess) {
+    const role = await db.collection('roles').findOne({ _id: new ObjectId(user.roleId) });
+    for (const mod of STRICT_MODULES) {
+      for (const feat of Object.keys(PLATFORM_MODULES[mod].features)) {
+        if (!strictRoleAllows(role, mod, feat)) features[`${mod}.${feat}`] = false;
+      }
+      if (!features[`${mod}.view`]) modules[mod] = false;
+    }
+  }
+
   // If user is Admin or Owner and subscription is not expired, ensure users, roles, and activityLogs modules are enabled
   const isAdminOrOwner = user.role === 'Admin' || user.role === 'OWNER' || user.role === 'ADMIN' || roleInfo?.name === 'Admin';
   if (isAdminOrOwner && !subscriptionInfo?.isExpired) {
@@ -1089,7 +1130,9 @@ app.use(
 // Mount Centralized Reports Module
 app.use(
   '/api/reports',
-  createReportsRouter(() => db, authMiddleware, logAudit),
+  createReportsRouter(() => db, authMiddleware, logAudit, async (req) =>
+    req.user?.accountType === 'developer' ||
+    (await canAccess(await connectDB(), req.user.sub, 'pettyCash', 'view')).allowed),
 );
 
 // Mount Real-Time Project Chat Module

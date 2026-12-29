@@ -3,7 +3,7 @@ import { ObjectId } from 'mongodb';
 import { roundCurrency, calculateBookingFinancials } from './crm.calculation.service';
 import { evaluateUnitAvailability } from './crm.reservation.service';
 
-export function createCrmReportRouter(getDb: () => any, authMiddleware: any) {
+export function createCrmReportRouter(getDb: () => any, authMiddleware: any, can: (...features: string[]) => any) {
   const router = Router();
 
   const resolveCompanyId = async (req: any, db: any): Promise<ObjectId | string> => {
@@ -25,7 +25,7 @@ export function createCrmReportRouter(getDb: () => any, authMiddleware: any) {
   };
 
   // 1. GET /api/crm/reports/dashboard - Master Executive KPIs
-  router.get('/dashboard', authMiddleware, async (req: any, res) => {
+  router.get('/dashboard', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -152,7 +152,7 @@ export function createCrmReportRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // 2. GET /api/crm/reports/salespersons - Sales team performance metrics
-  router.get('/salespersons', authMiddleware, async (req: any, res) => {
+  router.get('/salespersons', authMiddleware, can('reports'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);

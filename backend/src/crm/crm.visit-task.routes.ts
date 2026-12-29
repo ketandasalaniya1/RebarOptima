@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 
-export function createCrmVisitTaskRouter(getDb: () => any, authMiddleware: any, logAudit: any) {
+export function createCrmVisitTaskRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: (...features: string[]) => any) {
   const router = Router();
 
   const resolveCompanyId = async (req: any, db: any): Promise<ObjectId | string> => {
@@ -25,7 +25,7 @@ export function createCrmVisitTaskRouter(getDb: () => any, authMiddleware: any, 
   // ── SITE VISITS ──────────────────────────────────────────────────────────
 
   // GET /api/crm/visits - List site visits
-  router.get('/visits', authMiddleware, async (req: any, res) => {
+  router.get('/visits', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -51,7 +51,7 @@ export function createCrmVisitTaskRouter(getDb: () => any, authMiddleware: any, 
   });
 
   // POST /api/crm/visits - Schedule a site visit
-  router.post('/visits', authMiddleware, async (req: any, res) => {
+  router.post('/visits', authMiddleware, can('leads'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -132,7 +132,7 @@ export function createCrmVisitTaskRouter(getDb: () => any, authMiddleware: any, 
   });
 
   // PUT /api/crm/visits/:id/status - Update site visit status & outcome
-  router.put('/visits/:id/status', authMiddleware, async (req: any, res) => {
+  router.put('/visits/:id/status', authMiddleware, can('leads'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -190,7 +190,7 @@ export function createCrmVisitTaskRouter(getDb: () => any, authMiddleware: any, 
   // ── FOLLOW-UP TASKS ──────────────────────────────────────────────────────
 
   // GET /api/crm/tasks - List follow-up tasks with filter for today, overdue, upcoming
-  router.get('/tasks', authMiddleware, async (req: any, res) => {
+  router.get('/tasks', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -240,7 +240,7 @@ export function createCrmVisitTaskRouter(getDb: () => any, authMiddleware: any, 
   });
 
   // POST /api/crm/tasks - Create follow-up task
-  router.post('/tasks', authMiddleware, async (req: any, res) => {
+  router.post('/tasks', authMiddleware, can('leads'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -301,7 +301,7 @@ export function createCrmVisitTaskRouter(getDb: () => any, authMiddleware: any, 
   });
 
   // PUT /api/crm/tasks/:id/complete - Quick mark task as completed
-  router.put('/tasks/:id/complete', authMiddleware, async (req: any, res) => {
+  router.put('/tasks/:id/complete', authMiddleware, can('leads'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);

@@ -3,7 +3,7 @@ import { ObjectId } from 'mongodb';
 import { generateBusinessReference, commitUnitBooking, releaseUnitSafely } from './crm.reservation.service';
 import { roundCurrency, generateInstallmentSchedule, calculateBookingFinancials } from './crm.calculation.service';
 
-export function createCrmBookingRouter(getDb: () => any, authMiddleware: any, logAudit: any) {
+export function createCrmBookingRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: (...features: string[]) => any) {
   const router = Router();
 
   const resolveCompanyId = async (req: any, db: any): Promise<ObjectId | string> => {
@@ -25,7 +25,7 @@ export function createCrmBookingRouter(getDb: () => any, authMiddleware: any, lo
   };
 
   // 1. GET /api/crm/bookings - List bookings with financial metrics
-  router.get('/', authMiddleware, async (req: any, res) => {
+  router.get('/', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -74,7 +74,7 @@ export function createCrmBookingRouter(getDb: () => any, authMiddleware: any, lo
   });
 
   // 2. POST /api/crm/bookings - Create and commit a new property booking
-  router.post('/', authMiddleware, async (req: any, res) => {
+  router.post('/', authMiddleware, can('bookings'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -261,7 +261,7 @@ export function createCrmBookingRouter(getDb: () => any, authMiddleware: any, lo
   });
 
   // 3. GET /api/crm/bookings/:id - Booking detail with schedules & transactions
-  router.get('/:id', authMiddleware, async (req: any, res) => {
+  router.get('/:id', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -304,7 +304,7 @@ export function createCrmBookingRouter(getDb: () => any, authMiddleware: any, lo
   });
 
   // 4. PUT /api/crm/bookings/:id/confirm - Confirm booking status
-  router.put('/:id/confirm', authMiddleware, async (req: any, res) => {
+  router.put('/:id/confirm', authMiddleware, can('bookings'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -355,7 +355,7 @@ export function createCrmBookingRouter(getDb: () => any, authMiddleware: any, lo
   });
 
   // 5. PUT /api/crm/bookings/:id/cancel - Safe cancellation & Unit Release
-  router.put('/:id/cancel', authMiddleware, async (req: any, res) => {
+  router.put('/:id/cancel', authMiddleware, can('bookings'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);

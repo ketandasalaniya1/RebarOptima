@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 
-export function createCrmSettingsRouter(getDb: () => any, authMiddleware: any) {
+export function createCrmSettingsRouter(getDb: () => any, authMiddleware: any, can: (...features: string[]) => any) {
   const router = Router();
 
   const resolveCompanyId = async (req: any, db: any): Promise<ObjectId | string> => {
@@ -68,7 +68,7 @@ export function createCrmSettingsRouter(getDb: () => any, authMiddleware: any) {
   };
 
   // GET /api/crm/settings - Get company CRM configurations
-  router.get('/', authMiddleware, async (req: any, res) => {
+  router.get('/', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -87,7 +87,7 @@ export function createCrmSettingsRouter(getDb: () => any, authMiddleware: any) {
   });
 
   // PUT /api/crm/settings - Update company CRM configurations
-  router.put('/', authMiddleware, async (req: any, res) => {
+  router.put('/', authMiddleware, can('settings'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);

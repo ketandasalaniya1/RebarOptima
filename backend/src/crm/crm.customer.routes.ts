@@ -3,7 +3,7 @@ import { ObjectId } from 'mongodb';
 import { checkDuplicateCustomer, generateBusinessReference } from './crm.reservation.service';
 import { calculateBookingFinancials } from './crm.calculation.service';
 
-export function createCrmCustomerRouter(getDb: () => any, authMiddleware: any, logAudit: any) {
+export function createCrmCustomerRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: (...features: string[]) => any) {
   const router = Router();
 
   const resolveCompanyId = async (req: any, db: any): Promise<ObjectId | string> => {
@@ -25,7 +25,7 @@ export function createCrmCustomerRouter(getDb: () => any, authMiddleware: any, l
   };
 
   // 1. GET /api/crm/customers - List customers with summary counts
-  router.get('/', authMiddleware, async (req: any, res) => {
+  router.get('/', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -102,7 +102,7 @@ export function createCrmCustomerRouter(getDb: () => any, authMiddleware: any, l
   });
 
   // 2. POST /api/crm/customers/check-duplicate - Check duplicate before creation
-  router.post('/check-duplicate', authMiddleware, async (req: any, res) => {
+  router.post('/check-duplicate', authMiddleware, can('customers'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -117,7 +117,7 @@ export function createCrmCustomerRouter(getDb: () => any, authMiddleware: any, l
   });
 
   // 3. POST /api/crm/customers - Create new master customer profile
-  router.post('/', authMiddleware, async (req: any, res) => {
+  router.post('/', authMiddleware, can('customers'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -259,7 +259,7 @@ export function createCrmCustomerRouter(getDb: () => any, authMiddleware: any, l
   });
 
   // 4. GET /api/crm/customers/:id - Customer 360 Full Profile
-  router.get('/:id', authMiddleware, async (req: any, res) => {
+  router.get('/:id', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -328,7 +328,7 @@ export function createCrmCustomerRouter(getDb: () => any, authMiddleware: any, l
   });
 
   // 5. PUT /api/crm/customers/:id - Update customer profile
-  router.put('/:id', authMiddleware, async (req: any, res) => {
+  router.put('/:id', authMiddleware, can('customers'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -366,7 +366,7 @@ export function createCrmCustomerRouter(getDb: () => any, authMiddleware: any, l
   });
 
   // 6. POST /api/crm/customers/:id/interests - Link another unit/project interest to customer
-  router.post('/:id/interests', authMiddleware, async (req: any, res) => {
+  router.post('/:id/interests', authMiddleware, can('leads'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -451,7 +451,7 @@ export function createCrmCustomerRouter(getDb: () => any, authMiddleware: any, l
   });
 
   // 7. POST /api/crm/customers/:id/activities - Record note, call, email, or meeting on customer timeline
-  router.post('/:id/activities', authMiddleware, async (req: any, res) => {
+  router.post('/:id/activities', authMiddleware, can('customers', 'leads'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);

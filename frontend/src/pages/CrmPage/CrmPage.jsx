@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSelector } from 'react-redux';
 import {
   Building2, Users, Target, LayoutGrid, Calendar, CheckSquare,
   FileText, CreditCard, BarChart3, Settings as SettingsIcon,
@@ -9,6 +10,8 @@ import {
   GripVertical, FileSpreadsheet, MapPin, Lock, Unlock
 } from 'lucide-react';
 import { crmApi } from '../../utils/crmApi';
+import RoleGate from '../../components/RoleGate';
+import { selectHasFeature } from '../../store/slices/permissionsSlice';
 import { useActiveProject } from '../../hooks/useActiveProject';
 import { PageHeader } from '../../components/ui';
 import './CrmPage.css';
@@ -99,6 +102,7 @@ function FloorPlanBlueprint({ unit }) {
 }
 
 export default function CrmPage() {
+  const canManageLeads = useSelector((state) => selectHasFeature(state, 'crm', 'leads'));
   const { projectId: activeProjectId, projectEpoch, selectedProject } = useActiveProject();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [loading, setLoading] = useState(false);
@@ -857,15 +861,15 @@ export default function CrmPage() {
           </select>
 
           {/* Quick Create Buttons */}
-          <button className="crm-btn-primary" onClick={() => setShowAddCustomerModal(true)}>
+          <RoleGate permission="crm.customers"><button className="crm-btn-primary" onClick={() => setShowAddCustomerModal(true)}>
             <Plus size={16} /> New Customer
-          </button>
-          <button className="crm-btn-secondary" onClick={() => setShowAddLeadModal(true)}>
+          </button></RoleGate>
+          <RoleGate permission="crm.leads"><button className="crm-btn-secondary" onClick={() => setShowAddLeadModal(true)}>
             <Target size={16} /> New Lead
-          </button>
-          <button className="crm-btn-secondary" onClick={handleSeedDemoData} title="Seed Rahul Shah & Demo Real Estate Data">
+          </button></RoleGate>
+          <RoleGate permission="crm.settings"><button className="crm-btn-secondary" onClick={handleSeedDemoData} title="Seed Rahul Shah & Demo Real Estate Data">
             <Sparkles size={16} color="var(--accent)" /> Load Demo Data
-          </button>
+          </button></RoleGate>
         </div>
       </div>
 
@@ -892,12 +896,12 @@ export default function CrmPage() {
         <button className={`crm-tab-button ${activeTab === 'bookings' ? 'active' : ''}`} onClick={() => setActiveTab('bookings')}>
           <FileText size={16} /> Bookings <span className="crm-tab-badge">{bookings.length}</span>
         </button>
-        <button className={`crm-tab-button ${activeTab === 'reports' ? 'active' : ''}`} onClick={() => setActiveTab('reports')}>
+        <RoleGate permission="crm.reports"><button className={`crm-tab-button ${activeTab === 'reports' ? 'active' : ''}`} onClick={() => setActiveTab('reports')}>
           <BarChart3 size={16} /> Reports & Analytics
-        </button>
-        <button className={`crm-tab-button ${activeTab === 'settings' ? 'active' : ''}`} onClick={() => setActiveTab('settings')}>
+        </button></RoleGate>
+        <RoleGate permission="crm.settings"><button className={`crm-tab-button ${activeTab === 'settings' ? 'active' : ''}`} onClick={() => setActiveTab('settings')}>
           <SettingsIcon size={16} /> CRM Settings
-        </button>
+        </button></RoleGate>
       </div>
 
       {/* ── TAB 1: EXECUTIVE DASHBOARD ─────────────────────────────────────── */}
@@ -1070,9 +1074,9 @@ export default function CrmPage() {
                 />
               </div>
             </div>
-            <button className="crm-btn-primary" onClick={() => setShowAddCustomerModal(true)}>
+            <RoleGate permission="crm.customers"><button className="crm-btn-primary" onClick={() => setShowAddCustomerModal(true)}>
               <Plus size={16} /> Add Customer Profile
-            </button>
+            </button></RoleGate>
           </div>
 
           <div className="crm-table-container">
@@ -1159,9 +1163,9 @@ export default function CrmPage() {
               <button className={`crm-btn-secondary ${pipelineViewMode === 'table' ? 'active' : ''}`} onClick={() => setPipelineViewMode('table')}>
                 Table View
               </button>
-              <button className="crm-btn-primary" onClick={() => setShowAddLeadModal(true)}>
+              <RoleGate permission="crm.leads"><button className="crm-btn-primary" onClick={() => setShowAddLeadModal(true)}>
                 <Plus size={16} /> New Lead Enquiry
-              </button>
+              </button></RoleGate>
             </div>
           </div>
 
@@ -1197,7 +1201,7 @@ export default function CrmPage() {
                           <div
                             key={lead._id}
                             className={`crm-kanban-card ${isBeingDragged ? 'dragging' : ''}`}
-                            draggable={true}
+                            draggable={canManageLeads}
                             onDragStart={(e) => handleDragStart(e, lead)}
                             onDragEnd={handleDragEnd}
                             onClick={() => openCustomer360(lead.customerId)}
@@ -1231,7 +1235,7 @@ export default function CrmPage() {
                             {/* Quick stage mover */}
                             <div style={{ marginTop: '0.5rem', display: 'flex', gap: '0.3rem', justifyContent: 'flex-end' }}>
                               {stageName !== 'Booked' && (
-                                <button
+                                <RoleGate permission="crm.leads"><button
                                   className="crm-btn-secondary"
                                   style={{ padding: '0.2rem 0.45rem', fontSize: '0.72rem' }}
                                   onClick={(e) => {
@@ -1243,7 +1247,7 @@ export default function CrmPage() {
                                   }}
                                 >
                                   Advance ➔
-                                </button>
+                                </button></RoleGate>
                               )}
                             </div>
                           </div>
@@ -1520,7 +1524,7 @@ export default function CrmPage() {
                     Grid
                   </button>
 
-                  <button
+                  <RoleGate permission="crm.inventory"><button
                     className="crm-btn-primary"
                     style={{ background: '#3b82f6', borderColor: '#3b82f6', padding: '0.35rem 0.75rem', fontSize: '0.78rem' }}
                     onClick={() => {
@@ -1533,9 +1537,9 @@ export default function CrmPage() {
                     title="Add a new Block / Tower to project inventory"
                   >
                     <Plus size={14} /> Add Block / Tower
-                  </button>
+                  </button></RoleGate>
 
-                  <button
+                  <RoleGate permission="crm.inventory"><button
                     className="crm-btn-secondary"
                     style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem' }}
                     onClick={() => {
@@ -1548,7 +1552,7 @@ export default function CrmPage() {
                     title="Add an individual unit"
                   >
                     <Plus size={14} /> Add Unit
-                  </button>
+                  </button></RoleGate>
 
                   <button
                     className="crm-btn-secondary"
@@ -1826,7 +1830,7 @@ export default function CrmPage() {
 
                           {/* Action Buttons Row */}
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginTop: '0.25rem' }}>
-                            <button
+                            <RoleGate permission="crm.bookings"><button
                               className="crm-btn-primary"
                               style={{ fontSize: '0.76rem', padding: '0.4rem 0.5rem', justifyContent: 'center' }}
                               onClick={() => {
@@ -1840,9 +1844,9 @@ export default function CrmPage() {
                               }}
                             >
                               <CheckCircle size={14} /> Book Unit
-                            </button>
+                            </button></RoleGate>
 
-                            <button
+                            <RoleGate permission="crm.bookings"><button
                               className="crm-btn-secondary"
                               style={{ fontSize: '0.76rem', padding: '0.4rem 0.5rem', justifyContent: 'center' }}
                               onClick={async () => {
@@ -1856,29 +1860,29 @@ export default function CrmPage() {
                               }}
                             >
                               <Clock size={14} /> Hold 48h
-                            </button>
+                            </button></RoleGate>
                           </div>
 
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
                             {(activeInspected.effectiveStatus || activeInspected.availabilityStatus) === 'Blocked' ? (
-                              <button
+                              <RoleGate permission="crm.inventory"><button
                                 className="crm-btn-primary"
                                 style={{ fontSize: '0.74rem', padding: '0.35rem 0.5rem', justifyContent: 'center', background: '#10b981', borderColor: '#10b981' }}
                                 onClick={() => handleUnblockUnit(activeInspected)}
                               >
                                 <Unlock size={13} /> Unblock Unit
-                              </button>
+                              </button></RoleGate>
                             ) : (
-                              <button
+                              <RoleGate permission="crm.inventory"><button
                                 className="crm-btn-secondary"
                                 style={{ fontSize: '0.74rem', padding: '0.35rem 0.5rem', justifyContent: 'center', color: '#94a3b8' }}
                                 onClick={() => handleInitiateBlockUnit(activeInspected)}
                               >
                                 <Lock size={13} /> Block (Hold)
-                              </button>
+                              </button></RoleGate>
                             )}
 
-                            <button
+                            <RoleGate permission="crm.leads"><button
                               className="crm-btn-secondary"
                               style={{ fontSize: '0.74rem', padding: '0.35rem 0.5rem', justifyContent: 'center' }}
                               onClick={() => {
@@ -1891,11 +1895,11 @@ export default function CrmPage() {
                               }}
                             >
                               <Plus size={13} /> Log Enquiry
-                            </button>
+                            </button></RoleGate>
                           </div>
 
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.5rem' }}>
-                            <button
+                            <RoleGate permission="crm.leads"><button
                               className="crm-btn-secondary"
                               style={{ fontSize: '0.74rem', padding: '0.35rem 0.5rem', justifyContent: 'center' }}
                               onClick={() => {
@@ -1908,7 +1912,7 @@ export default function CrmPage() {
                               }}
                             >
                               <Calendar size={13} /> Schedule Visit
-                            </button>
+                            </button></RoleGate>
                           </div>
                         </div>
                       )}
@@ -1980,6 +1984,7 @@ export default function CrmPage() {
                       <input
                         type="checkbox"
                         checked={t.status === 'Completed'}
+                        disabled={!canManageLeads}
                         onChange={() => t.status !== 'Completed' && handleCompleteTask(t._id)}
                         style={{ cursor: 'pointer', width: '16px', height: '16px' }}
                       />
@@ -2009,9 +2014,9 @@ export default function CrmPage() {
           <div className="crm-card">
             <div className="crm-card-header">
               <span className="crm-card-title"><Calendar size={18} /> Property Site Visits</span>
-              <button className="crm-btn-primary" style={{ padding: '0.35rem 0.75rem', fontSize: '0.78rem' }} onClick={() => setShowScheduleVisitModal(true)}>
+              <RoleGate permission="crm.leads"><button className="crm-btn-primary" style={{ padding: '0.35rem 0.75rem', fontSize: '0.78rem' }} onClick={() => setShowScheduleVisitModal(true)}>
                 + Schedule
-              </button>
+              </button></RoleGate>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -2049,9 +2054,9 @@ export default function CrmPage() {
         <div className="crm-card">
           <div className="crm-card-header">
             <span className="crm-card-title"><FileText size={18} /> Master Property Bookings</span>
-            <button className="crm-btn-primary" onClick={() => setShowNewBookingModal(true)}>
+            <RoleGate permission="crm.bookings"><button className="crm-btn-primary" onClick={() => setShowNewBookingModal(true)}>
               <Plus size={16} /> New Unit Booking
-            </button>
+            </button></RoleGate>
           </div>
 
           <div className="crm-table-container">
@@ -2620,7 +2625,7 @@ export default function CrmPage() {
                       <div className="crm-widget-title">
                         🏢 Property Interests ({selectedCustomer360.interests?.length || 0})
                       </div>
-                      <button
+                      <RoleGate permission="crm.leads"><button
                         className="crm-btn-secondary"
                         style={{ padding: '0.15rem 0.45rem', fontSize: '0.7rem' }}
                         onClick={() => {
@@ -2629,7 +2634,7 @@ export default function CrmPage() {
                         }}
                       >
                         + Link Unit
-                      </button>
+                      </button></RoleGate>
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
@@ -2658,7 +2663,7 @@ export default function CrmPage() {
                             {interest.projectName} • ₹{(interest.budget || 0).toLocaleString()}
                           </div>
                           {interest.stage !== 'Booked' && (
-                            <button
+                            <RoleGate permission="crm.leads"><button
                               className="crm-btn-secondary"
                               style={{ padding: '0.2rem', fontSize: '0.7rem', marginTop: '0.25rem', width: '100%' }}
                               onClick={() => {
@@ -2668,7 +2673,7 @@ export default function CrmPage() {
                               }}
                             >
                               Advance Stage ➔
-                            </button>
+                            </button></RoleGate>
                           )}
                         </div>
                       ))}
@@ -2844,24 +2849,24 @@ export default function CrmPage() {
                     </h3>
                     <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                       {selectedUnitProfile.availabilityStatus === 'Blocked' ? (
-                        <button
+                        <RoleGate permission="crm.inventory"><button
                           className="crm-btn-primary"
                           style={{ padding: '0.3rem 0.7rem', fontSize: '0.78rem', background: '#10b981', borderColor: '#10b981' }}
                           onClick={() => handleUnblockUnit(selectedUnitProfile.unit || { _id: selectedUnitProfile._id, unitCode: selectedUnitProfile.unitCode })}
                         >
                           <Unlock size={14} /> Unblock Unit
-                        </button>
+                        </button></RoleGate>
                       ) : (
-                        <button
+                        <RoleGate permission="crm.inventory"><button
                           className="crm-btn-secondary"
                           style={{ padding: '0.3rem 0.7rem', fontSize: '0.78rem', color: '#94a3b8' }}
                           onClick={() => handleInitiateBlockUnit(selectedUnitProfile.unit || { _id: selectedUnitProfile._id, unitCode: selectedUnitProfile.unitCode })}
                         >
                           <Lock size={14} /> Block (Hold)
-                        </button>
+                        </button></RoleGate>
                       )}
 
-                      <button className="crm-btn-primary" style={{ padding: '0.3rem 0.7rem', fontSize: '0.78rem' }} onClick={() => {
+                      <RoleGate permission="crm.bookings"><button className="crm-btn-primary" style={{ padding: '0.3rem 0.7rem', fontSize: '0.78rem' }} onClick={() => {
                         setBookingFormData({
                           ...bookingFormData,
                           projectId: selectedUnitProfile.unit?.projectId,
@@ -2872,7 +2877,7 @@ export default function CrmPage() {
                         setShowNewBookingModal(true);
                       }}>
                         Initiate Unit Booking
-                      </button>
+                      </button></RoleGate>
                     </div>
                   </div>
 

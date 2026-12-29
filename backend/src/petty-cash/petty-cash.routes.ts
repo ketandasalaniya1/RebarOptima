@@ -39,14 +39,15 @@ export function companyFilter(companyId: any): any {
 export function createPettyCashRouter(
   getDb: () => any,
   authMiddleware: any,
-  logAudit?: any
+  logAudit: any,
+  can: (...features: string[]) => any
 ): Router {
   const router = Router();
 
   // ════════════════════════════════════════════════════════════════════════════
   // 1. SITES / PROJECTS LIST WITH LIVE BALANCES
   // ════════════════════════════════════════════════════════════════════════════
-  router.get('/sites', authMiddleware, async (req: any, res: any) => {
+  router.get('/sites', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -130,7 +131,7 @@ export function createPettyCashRouter(
   });
 
   // POST create new custom site
-  router.post('/sites', authMiddleware, async (req: any, res: any) => {
+  router.post('/sites', authMiddleware, can('manageCategories'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -190,7 +191,7 @@ export function createPettyCashRouter(
   // ════════════════════════════════════════════════════════════════════════════
   // 2. REUSABLE MONEY PROVIDERS (PERSONS)
   // ════════════════════════════════════════════════════════════════════════════
-  router.get('/persons', authMiddleware, async (req: any, res: any) => {
+  router.get('/persons', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -217,7 +218,7 @@ export function createPettyCashRouter(
   });
 
   // POST create or update money provider
-  router.post('/persons', authMiddleware, async (req: any, res: any) => {
+  router.post('/persons', authMiddleware, can('manageCategories'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -269,7 +270,7 @@ export function createPettyCashRouter(
   });
 
   // DELETE / deactivate money provider
-  router.delete('/persons/:id', authMiddleware, async (req: any, res: any) => {
+  router.delete('/persons/:id', authMiddleware, can('manageCategories'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -289,7 +290,7 @@ export function createPettyCashRouter(
   // ════════════════════════════════════════════════════════════════════════════
   // 3. CATEGORIES & SUBCATEGORIES MANAGEMENT
   // ════════════════════════════════════════════════════════════════════════════
-  router.get('/categories', authMiddleware, async (req: any, res: any) => {
+  router.get('/categories', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -335,7 +336,7 @@ export function createPettyCashRouter(
   });
 
   // POST create or update category with subcategories
-  router.post('/categories', authMiddleware, async (req: any, res: any) => {
+  router.post('/categories', authMiddleware, can('manageCategories'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -392,7 +393,7 @@ export function createPettyCashRouter(
   });
 
   // DELETE category
-  router.delete('/categories/:id', authMiddleware, async (req: any, res: any) => {
+  router.delete('/categories/:id', authMiddleware, can('manageCategories'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -408,7 +409,7 @@ export function createPettyCashRouter(
   // ════════════════════════════════════════════════════════════════════════════
   // 4. TRANSACTIONS & STATEMENT REPORTING WITH OPENING/CLOSING BALANCE
   // ════════════════════════════════════════════════════════════════════════════
-  router.get('/transactions', authMiddleware, async (req: any, res: any) => {
+  router.get('/transactions', authMiddleware, can('view'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -525,7 +526,7 @@ export function createPettyCashRouter(
   });
 
   // POST create transaction (Credit or Debit)
-  router.post('/transactions', authMiddleware, async (req: any, res: any) => {
+  router.post('/transactions', authMiddleware, can('create'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -655,7 +656,7 @@ export function createPettyCashRouter(
   });
 
   // DELETE transaction (with audit log)
-  router.delete('/transactions/:id', authMiddleware, async (req: any, res: any) => {
+  router.delete('/transactions/:id', authMiddleware, can('delete'), async (req: any, res: any) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);

@@ -4,7 +4,7 @@ import { reserveUnitSafely, releaseUnitSafely, evaluateUnitAvailability, generat
 import { calculateBookingFinancials } from './crm.calculation.service';
 import { resolveUserAndCompany, listAccessibleGlobalProjects } from '../projects/module-project-adapter';
 
-export function createCrmProjectUnitRouter(getDb: () => any, authMiddleware: any, logAudit: any) {
+export function createCrmProjectUnitRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: (...features: string[]) => any) {
   const router = Router();
 
   const resolveCompanyId = async (req: any, db: any): Promise<ObjectId | string> => {
@@ -15,7 +15,7 @@ export function createCrmProjectUnitRouter(getDb: () => any, authMiddleware: any
   // ── PROJECTS ─────────────────────────────────────────────────────────────
 
   // GET /api/crm/projects - List global projects with unit availability summary
-  router.get('/projects', authMiddleware, async (req: any, res) => {
+  router.get('/projects', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const ctx = await resolveUserAndCompany(req, db);
@@ -63,14 +63,14 @@ export function createCrmProjectUnitRouter(getDb: () => any, authMiddleware: any
   });
 
   // POST /api/crm/projects - Create via global catalog
-  router.post('/projects', authMiddleware, async (_req: any, res) => {
+  router.post('/projects', authMiddleware, can('inventory'), async (_req: any, res) => {
     return res.status(400).json({
       message: 'Create projects via Company Projects (POST /api/projects).',
       code: 'USE_GLOBAL_PROJECTS',
     });
   });
 
-  router.post('/projects/_legacy_disabled', authMiddleware, async (req: any, res) => {
+  router.post('/projects/_legacy_disabled', authMiddleware, can('inventory'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -120,7 +120,7 @@ export function createCrmProjectUnitRouter(getDb: () => any, authMiddleware: any
   });
 
   // GET /api/crm/projects/:id - Project details with units matrix
-  router.get('/projects/:id', authMiddleware, async (req: any, res) => {
+  router.get('/projects/:id', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -142,7 +142,7 @@ export function createCrmProjectUnitRouter(getDb: () => any, authMiddleware: any
   // ── UNITS ────────────────────────────────────────────────────────────────
 
   // GET /api/crm/units - Search and filter units across projects or within a project
-  router.get('/units', authMiddleware, async (req: any, res) => {
+  router.get('/units', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -200,7 +200,7 @@ export function createCrmProjectUnitRouter(getDb: () => any, authMiddleware: any
   //   2. Booking Status
   //   3. If booking Done then their info (customer, booking financial details)
   //   4. If not Done then Lead Management (unit interest leads pipeline for this specific unit)
-  router.get('/units/:id', authMiddleware, async (req: any, res) => {
+  router.get('/units/:id', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -280,7 +280,7 @@ export function createCrmProjectUnitRouter(getDb: () => any, authMiddleware: any
   });
 
   // POST /api/crm/units - Add new unit to project inventory
-  router.post('/units', authMiddleware, async (req: any, res) => {
+  router.post('/units', authMiddleware, can('inventory'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -357,7 +357,7 @@ export function createCrmProjectUnitRouter(getDb: () => any, authMiddleware: any
   });
 
   // POST /api/crm/units/:id/reserve - Atomic unit reservation
-  router.post('/units/:id/reserve', authMiddleware, async (req: any, res) => {
+  router.post('/units/:id/reserve', authMiddleware, can('bookings', 'inventory'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -385,7 +385,7 @@ export function createCrmProjectUnitRouter(getDb: () => any, authMiddleware: any
   });
 
   // POST /api/crm/units/:id/release - Safe unit release back to Available
-  router.post('/units/:id/release', authMiddleware, async (req: any, res) => {
+  router.post('/units/:id/release', authMiddleware, can('bookings', 'inventory'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -403,7 +403,7 @@ export function createCrmProjectUnitRouter(getDb: () => any, authMiddleware: any
   });
 
   // PUT /api/crm/units/:id - Update unit details or block/unblock status
-  router.put('/units/:id', authMiddleware, async (req: any, res) => {
+  router.put('/units/:id', authMiddleware, can('inventory'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -435,7 +435,7 @@ export function createCrmProjectUnitRouter(getDb: () => any, authMiddleware: any
   // ── BLOCKS & TOWERS ──────────────────────────────────────────────────────
 
   // GET /api/crm/blocks - List distinct blocks/towers for a project
-  router.get('/blocks', authMiddleware, async (req: any, res) => {
+  router.get('/blocks', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -476,7 +476,7 @@ export function createCrmProjectUnitRouter(getDb: () => any, authMiddleware: any
   });
 
   // POST /api/crm/blocks - Create new Block / Tower and batch-generate units
-  router.post('/blocks', authMiddleware, async (req: any, res) => {
+  router.post('/blocks', authMiddleware, can('inventory'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -597,7 +597,7 @@ export function createCrmProjectUnitRouter(getDb: () => any, authMiddleware: any
   });
 
   // POST /api/crm/units/:id/block - Put unit on Management Hold / Blocked status
-  router.post('/units/:id/block', authMiddleware, async (req: any, res) => {
+  router.post('/units/:id/block', authMiddleware, can('inventory'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);
@@ -652,7 +652,7 @@ export function createCrmProjectUnitRouter(getDb: () => any, authMiddleware: any
   });
 
   // POST /api/crm/units/:id/unblock - Release unit from Blocked back to Available
-  router.post('/units/:id/unblock', authMiddleware, async (req: any, res) => {
+  router.post('/units/:id/unblock', authMiddleware, can('inventory'), async (req: any, res) => {
     try {
       const db = getDb();
       const companyId = await resolveCompanyId(req, db);

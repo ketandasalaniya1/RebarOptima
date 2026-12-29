@@ -10,21 +10,21 @@ import { createCrmReportRouter } from './crm.report.routes';
 import { createCrmSettingsRouter } from './crm.settings.routes';
 import { seedCrmSampleData } from './crm.seed.service';
 
-export function createCrmMasterRouter(getDb: () => any, authMiddleware: any, logAudit: any) {
+export function createCrmMasterRouter(getDb: () => any, authMiddleware: any, logAudit: any, can: (...features: string[]) => any) {
   const router = Router();
 
   // Sub-routers mounted under master /api/crm
-  router.use('/customers', createCrmCustomerRouter(getDb, authMiddleware, logAudit));
-  router.use('/', createCrmProjectUnitRouter(getDb, authMiddleware, logAudit));
-  router.use('/leads', createCrmLeadRouter(getDb, authMiddleware, logAudit));
-  router.use('/', createCrmVisitTaskRouter(getDb, authMiddleware, logAudit));
-  router.use('/bookings', createCrmBookingRouter(getDb, authMiddleware, logAudit));
-  router.use('/payments', createCrmPaymentRouter(getDb, authMiddleware, logAudit));
-  router.use('/reports', createCrmReportRouter(getDb, authMiddleware));
-  router.use('/settings', createCrmSettingsRouter(getDb, authMiddleware));
+  router.use('/customers', createCrmCustomerRouter(getDb, authMiddleware, logAudit, can));
+  router.use('/', createCrmProjectUnitRouter(getDb, authMiddleware, logAudit, can));
+  router.use('/leads', createCrmLeadRouter(getDb, authMiddleware, logAudit, can));
+  router.use('/', createCrmVisitTaskRouter(getDb, authMiddleware, logAudit, can));
+  router.use('/bookings', createCrmBookingRouter(getDb, authMiddleware, logAudit, can));
+  router.use('/payments', createCrmPaymentRouter(getDb, authMiddleware, logAudit, can));
+  router.use('/reports', createCrmReportRouter(getDb, authMiddleware, can));
+  router.use('/settings', createCrmSettingsRouter(getDb, authMiddleware, can));
 
   // Global search across CRM (Customers, Units, Projects, Bookings)
-  router.get('/search', authMiddleware, async (req: any, res) => {
+  router.get('/search', authMiddleware, can('view'), async (req: any, res) => {
     try {
       const db = getDb();
       const term = String(req.query.q || '').trim().toLowerCase();
@@ -82,7 +82,7 @@ export function createCrmMasterRouter(getDb: () => any, authMiddleware: any, log
   });
 
   // Seed sample enterprise CRM data (non-destructive; only adds sample projects & customers if empty)
-  router.post('/seed-sample-data', authMiddleware, async (req: any, res) => {
+  router.post('/seed-sample-data', authMiddleware, can('settings'), async (req: any, res) => {
     try {
       const db = getDb();
       let companyId: any = req.user?.companyId;

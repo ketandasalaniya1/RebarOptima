@@ -25,6 +25,7 @@ import {
   ChevronDown
 } from 'lucide-react';
 import { pettyCashApi } from '../../utils/api';
+import RoleGate from '../../components/RoleGate';
 import './PettyCashPage.css';
 
 export default function PettyCashPage() {
@@ -573,23 +574,23 @@ export default function PettyCashPage() {
                 </option>
               ))}
             </select>
-            <button
+            <RoleGate permission="pettyCash.manageCategories"><button
               className="btn-icon"
               title="Add New Construction Site"
               onClick={() => setShowNewSiteModal(true)}
             >
               <Plus size={16} />
-            </button>
+            </button></RoleGate>
           </div>
 
-          <button
+          <RoleGate permission="pettyCash.manageCategories"><button
             className="btn-secondary"
             onClick={() => setShowSettingsModal(true)}
             title="Manage Categories and Money Providers"
           >
             <SettingsIcon size={16} />
             <span>Settings</span>
-          </button>
+          </button></RoleGate>
         </div>
       </header>
 
@@ -632,7 +633,7 @@ export default function PettyCashPage() {
         </div>
 
         <div className="hero-actions">
-          <button
+          <RoleGate permission="pettyCash.create"><button
             id="btn-record-credit"
             className="btn-action btn-credit"
             onClick={() => setShowCreditModal(true)}
@@ -642,9 +643,9 @@ export default function PettyCashPage() {
               <span className="btn-action-main">+ Money Received</span>
               <span className="btn-action-sub">Record Cash Inflow (Credit)</span>
             </div>
-          </button>
+          </button></RoleGate>
 
-          <button
+          <RoleGate permission="pettyCash.create"><button
             id="btn-record-debit"
             className="btn-action btn-debit"
             onClick={() => setShowDebitModal(true)}
@@ -654,7 +655,7 @@ export default function PettyCashPage() {
               <span className="btn-action-main">+ Site Expense</span>
               <span className="btn-action-sub">Record Expense (Debit)</span>
             </div>
-          </button>
+          </button></RoleGate>
         </div>
       </section>
 
@@ -913,14 +914,14 @@ export default function PettyCashPage() {
                 : `There are no transactions recorded for ${selectedSiteName} yet. Start by recording cash received or an expense.`}
             </p>
             <div className="empty-state-actions">
-              <button className="btn-action btn-credit" onClick={() => setShowCreditModal(true)}>
+              <RoleGate permission="pettyCash.create"><button className="btn-action btn-credit" onClick={() => setShowCreditModal(true)}>
                 <ArrowDownLeft size={16} />
                 <span>+ Record Money Received</span>
-              </button>
-              <button className="btn-action btn-debit" onClick={() => setShowDebitModal(true)}>
+              </button></RoleGate>
+              <RoleGate permission="pettyCash.create"><button className="btn-action btn-debit" onClick={() => setShowDebitModal(true)}>
                 <ArrowUpRight size={16} />
                 <span>+ Record Site Expense</span>
-              </button>
+              </button></RoleGate>
             </div>
           </div>
         ) : (
@@ -996,13 +997,13 @@ export default function PettyCashPage() {
                       </span>
                     </td>
                     <td className="cell-actions">
-                      <button
+                      <RoleGate permission="pettyCash.delete"><button
                         className="btn-trash"
                         title="Delete transaction"
                         onClick={() => handleDeleteTransaction(tx.id || tx._id, tx.description, tx.amount)}
                       >
                         <Trash2 size={14} />
-                      </button>
+                      </button></RoleGate>
                     </td>
                   </tr>
                 ))}

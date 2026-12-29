@@ -92,7 +92,9 @@
   /* Charts: series 1 follows the theme, series 2 never changes */
   --chart-1: #059669; /* NEW */
   --chart-2: #ea580c; /* NEW */
+  --chart-muted: #8290a5; /* NEW: marks that are context, not the point */
   --chart-grid: #e2e8f0; /* NEW */
+  --steel: #64748b; /* NEW: cut pieces in a cutting plan, white text on it */
 
   /* Aliases kept for older page CSS */
   --border-color: var(--card-border);
@@ -144,7 +146,9 @@
   --sidebar-bg: #131c31;
 
   --chart-1: #10b981;
+  --chart-muted: #5a6f94;
   --chart-grid: #23314d;
+  --steel: #5a6f94;
 }
 
 /* Theme: steel-blue */
@@ -179,6 +183,8 @@
   --text-label: #6b6399;
   --input-border: #857db0;
   --chart-1: #7016d2;
+  --chart-muted: #857db0;
+  --steel: #6b6399;
 }
 [data-theme="dark"][data-color-theme="classic-purple"] {
   --accent: #8436ea;
@@ -198,5 +204,7 @@
   --input-bg: #0e0b17;
   --input-border: #6e6397;
   --chart-1: #9a5cf5;
+  --chart-muted: #6e6397;
   --chart-grid: #282142;
+  --steel: #6e6397;
 }

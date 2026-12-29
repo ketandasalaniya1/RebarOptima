@@ -18,6 +18,13 @@ The same people use RebarOptima in two places:
 
 Both get the same design. Touch screens get larger targets, not a different app.
 
+## Direction
+
+- **Character:** exact, sturdy, quick to read.
+- **World:** the steel yard and the cutting bench.
+- **Where the detail goes:** the daily scrap chart on Overview, and the cutting plan in Batch History and batch reports. Everything around them stays plain.
+- **Signature:** the to-scale dot beside every bar diameter.
+
 ## Principles
 
 1. **The data is the loudest thing on the page.** No gradients, glows, coloured card edges or decorative icons.
@@ -48,10 +55,12 @@ Use the variables in `tokens.css`. Never write a hex value in a page's CSS or JS
 | Solid delete button | `--danger-fill` |
 | Input outline | `--input-border` |
 | Dividers and panel edges | `--card-border` |
+| Chart bars that are only background | `--chart-muted` |
+| Cut pieces in a cutting plan | `--steel` with `--on-accent` |
 
 **Why `--accent-text` exists.** Today `--accent` is used for both text and button fills. In dark mode no single colour works for both: a shade dark enough for white button text is too dark to read as text on a dark panel.
 
-**Contrast.** Text needs at least 4.5:1. Input borders and chart marks need at least 3:1. All 240 pairs checked across the three themes and two modes pass. Recheck after changing any value.
+**Contrast.** Text needs at least 4.5:1. Input borders and chart marks need at least 3:1. All 258 pairs checked across the three themes and two modes pass. Recheck after changing any value.
 
 ## Type
 
@@ -67,16 +76,17 @@ Inter only. Numbers use Inter with `font-variant-numeric: tabular-nums`, not a m
 | `--fs-xs` | 12px | 500 | Table headers, status, captions |
 
 - Nothing is smaller than 12px.
-- Use weights 400, 500 and 600 only.
+- Use weights 400, 500 and 600 only. `<b>` and `<strong>` are 600, not the browser's 700.
 - Use sentence case. No all-capitals labels.
 - Use `px` through these variables, not `rem`. The app sets the root size to 14px, so `0.6875rem` renders at 9.6px.
 - Inputs are 16px on touch screens. iPhones zoom the page when a focused input is smaller.
 
 ## Space, shape and size
 
-- Space: 4, 8, 12, 16, 24, 32 (`--space-1` to `--space-6`).
+- Space: 4, 8, 12, 16, 24, 32 (`--space-1` to `--space-6`). Smaller steps are only for dividers (1px) and gaps inside dense lists and charts (2px).
 - Corners: 6px for controls, 8px for panels, 12px for dialogs.
 - Controls are 40px tall with a mouse and 48px on touch, through `--touch-min`. Small buttons are 32px with a mouse only.
+- Icons are 16px, or 18px in the sidebar and in icon-only touch buttons. No other sizes.
 - Table rows are 36px with a mouse and 48px on touch, through `--row-h`. Icon buttons inside rows are 32px and 44px.
 
 ## Page layout
@@ -86,7 +96,7 @@ From top to bottom:
 1. **Page header:** title, project name, one primary action.
 2. **Summary strip**, if the page has key figures. One bordered panel split by thin lines, not separate cards.
 3. **Toolbar:** search, filters, then a count of what's showing.
-4. **Table or charts.**
+4. **Table or charts.** Charts are never two equal halves. One leads at about two thirds of the width, and the other is a short list or table.
 
 Breakpoints: 900px (the sidebar becomes a drawer, panels stack) and 560px (phone layout). Move pages to these two as they are redesigned.
 
@@ -105,6 +115,14 @@ Group the pages under short headings so the list can be scanned. This only chang
 
 Drawings, Manpower and Attendance keep their sub-pages.
 
+Links are 32px tall with 2px between them. Headings have 16px above and 4px below, so each one sits with its own links. The sidebar scrolls by itself when the list is taller than the screen.
+
+### Summary strip
+
+- The first figure is the largest. The rest share one size.
+- A figure that opens a page is a link with a small arrow, as the Overview cards are today.
+- Each caption fits on one line at 1440px.
+
 ## Components
 
 ### Bar section mark
@@ -118,6 +136,15 @@ A dot beside every bar diameter, drawn at half a pixel per millimetre, so 8 mm i
 - Use Indian digit grouping (`toLocaleString('en-IN')`) and `₹`.
 - Keep the first column in view when the table scrolls sideways. Let the table scroll, never the page.
 - Only thin lines between rows. No zebra stripes or vertical lines.
+- Each row state looks different:
+
+| State | Look |
+|-------|------|
+| Pointer over it | `--row-hover` background |
+| Selected | `--accent-subtle` background and a 3px `--accent-text` bar on the left. Set `aria-selected` |
+| Keyboard focus | 2px `--accent-text` outline |
+| Being edited | An outlined input in the cell |
+
 - Sortable headers are buttons and set `aria-sort`.
 - Put totals in the table footer.
 - On phones, turn everyday tables into a list showing the two or three facts people check first. Keep a scrolling table where people need to compare columns.
@@ -125,7 +152,7 @@ A dot beside every bar diameter, drawn at half a pixel per millimetre, so 8 mm i
 
 ### Buttons
 
-`primary`, `secondary`, `ghost` and `danger`, as in `Button.jsx`. Name the action: "Record inward delivery", not "Submit". While saving, disable the button, show a spinner and say "Saving".
+`primary`, `secondary`, `ghost` and `danger`, as in `Button.jsx`. Name the action: "Add inward", not "Submit". While saving, disable the button, show a spinner and say "Saving".
 
 ### Status badges
 
@@ -146,7 +173,8 @@ A dot beside every bar diameter, drawn at half a pixel per millimetre, so 8 mm i
 - Every field has a visible label. A placeholder is not a label.
 - Show the error under its field, say how to fix it, and link it with `aria-describedby`.
 - On long forms, also list the errors at the top after a failed save and move focus there.
-- Where there are two to four fixed choices, such as Present, Half day and Absent, use buttons instead of a dropdown.
+- Where there are two to four fixed choices, use buttons instead of a dropdown.
+- Where there are more, use buttons for the common ones and a dropdown for the rest. Mark Attendance shows Present, Half day and Absent as buttons, with Leave, Weekly off and Holiday under Other.
 
 ### Dialogs
 
@@ -158,10 +186,22 @@ The title is the question: "Delete this stock entry?" The text says exactly what
 - **Loading:** grey shapes that match the content's layout. Use a spinner only inside buttons.
 - **Error:** say what failed and offer a way to try again. Keep anything the person typed.
 
+### Cutting plan
+
+This refines the plan Batch History and batch reports already draw.
+
+- Draw each stock bar to scale, 32px tall, with a 2px gap at each cut.
+- Every piece is `--steel` with its length on it. Pointing at a piece outlines the same length in the other bars. This replaces a different colour per length.
+- A remnant is outlined in `--chart-2`, the same orange as remnants everywhere else. Scrap has a dashed outline.
+- The remnant limit comes from the diameter's rule in Settings, 1,000 mm by default. Never hard-code it.
+- Repeat the cuts and the leftover as text under the bar, because short pieces have no room for a label.
+- Stock that must be bought gets a Warning badge with an icon, not an emoji.
+
 ## Charts
 
 - Series 1 is `--chart-1` and follows the theme. Series 2 is `--chart-2`, an orange that never changes.
 - Standard stock is always series 1. Remnants are always series 2.
+- In a single-series chart, bars are `--chart-muted` and only the one that matters has colour, with its value on it. The highest scrap day is `--warning`, not `--chart-1`, because green would read as good news.
 - Use bars for daily totals. Don't draw a smoothed line, because it suggests values between days that don't exist.
 - No gradients, glows or dashed gridlines. A dashed line is only for an average or a limit, with its value beside it.
 - Add a legend for two or more series, exact values on hover and keyboard focus, and a "Show as table" option.
@@ -169,7 +209,9 @@ The title is the question: "Delete this stock entry?" The text says exactly what
 ## Motion
 
 - 150ms for hover and press, 200ms for drawers and dialogs.
-- Animate opacity and position only.
+- One curve for everything, `--ease-out`.
+- Animate colour, opacity and transform only. A pressed button shrinks to 98%.
+- Only the loading shapes and the saving spinner repeat.
 - No scroll effects, counting numbers or page entrance animations.
 - Respect the reduced motion setting. `index.css` already does.
 
@@ -190,6 +232,16 @@ The first draft came from the `ui-ux-pro-max` plugin. Its page structure, plain 
 | A new grey and orange palette | The three existing themes were to stay. The orange became chart series 2 |
 | Scroll animations using GSAP | Slows down repeated work and adds a dependency |
 | "Avoid 2D-only layouts" | Advice for architecture showcase sites, not a work tool |
+
+## What was checked with unslop
+
+The design was then checked with [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (@heydamir), CC BY 4.0. It led to the single main chart, the grey bars, the sidebar spacing, the two icon sizes and the row states. These suggestions were not taken:
+
+| Suggested | Why not |
+|-----------|---------|
+| Nearly grey dark backgrounds | The three existing themes were to stay. It can still be done later in `tokens.css` alone |
+| 24px above sidebar headings | 22 links need the height, so it's 16px |
+| Weight 500 for titles and figures | 600 is easier to read in sunlight |
 
 ## Rollout
 
@@ -213,6 +265,7 @@ One pull request per step or page. Don't change data, permissions or behaviour i
 - [ ] Checked at 375, 768 and 1440px, with no sideways page scroll
 - [ ] Works with the keyboard alone, with focus always visible
 - [ ] Touch targets are at least 48px, or 44px inside tables
+- [ ] Every feature on the current page is still there: buttons, links, tabs, filters and columns
 - [ ] Empty, loading and error states exist
 - [ ] Long names and large numbers don't break the layout
 - [ ] Print and PDF output still correct, where the page has them
